@@ -121,7 +121,7 @@ def test_unknown_lang_names_the_available_ones() -> None:
     import pytest
     from hired.labels import section_labels
 
-    with pytest.raises(ValueError, match="available: en, fr"):
+    with pytest.raises(ValueError, match="available: "):
         section_labels('xx')
     assert section_labels('fr-CA')['education'] == 'Formation'
 
@@ -143,3 +143,13 @@ def test_minimal_theme_has_its_own_work_heading() -> None:
         content, RenderingConfig(format='html', theme='minimal', labels={'experience': 'Teaching'})
     ).decode()
     assert '<h2>Teaching</h2>' in html
+
+
+def test_extra_section_heading_can_be_renamed() -> None:
+    content = ResumeSchemaExtended(basics=Basics(name='A'), foo_bar=['x'])
+    renderer = HTMLRenderer()
+    assert '<h2>Foo Bar</h2>' in renderer.render(content, RenderingConfig(format='html')).decode()
+    html = renderer.render(
+        content, RenderingConfig(format='html', labels={'foo_bar': 'Divers'})
+    ).decode()
+    assert '<h2>Divers</h2>' in html

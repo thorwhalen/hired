@@ -10,7 +10,7 @@ ones, rather than silently rendering English.
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 
 DFLT_LANG = "en"
 
@@ -62,10 +62,16 @@ def primary_subtag(lang: str | None) -> str:
 
 
 def section_labels(
-    lang: str = DFLT_LANG, overrides: Mapping[str, str] | None = None
+    lang: str = DFLT_LANG,
+    overrides: Mapping[str, str] | None = None,
+    *,
+    extra_ids: Iterable[str] = (),
 ) -> dict[str, str]:
-    """The headings for ``lang``, with ``overrides`` (section id -> heading) on top."""
-    unknown = set(overrides or {}) - set(LABELS[DFLT_LANG])
+    """The headings for ``lang``, with ``overrides`` (section id -> heading) on top.
+
+    ``extra_ids`` are the ids of the resume's own extra sections, which may be renamed too.
+    """
+    unknown = set(overrides or {}) - set(LABELS[DFLT_LANG]) - set(extra_ids)
     if unknown:
         raise ValueError(
             f"Unknown section ids in labels: {sorted(unknown)}; "
@@ -79,4 +85,7 @@ def section_labels(
                 f"{', '.join(sorted(LABELS))}. Pass labels={{...}} to give your own."
             )
         base = LABELS[DFLT_LANG]  # the caller's headings win; English fills any gap
-    return {**base, **{k: str(v) for k, v in (overrides or {}).items()}}
+    bad = [k for k, v in (overrides or {}).items() if not isinstance(v, str)]
+    if bad:
+        raise ValueError(f"Section headings must be strings; not so for {sorted(bad)}")
+    return {**base, **(overrides or {})}

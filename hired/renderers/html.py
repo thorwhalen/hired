@@ -251,7 +251,13 @@ class HTMLRenderer:
     ) -> str:  # content is ResumeSchema
         ctx = self._build_context(content)
         lang = html_lang(getattr(config, "lang", None))
-        ctx.update(lang=lang, labels=section_labels(lang, getattr(config, "labels", None)))
+        extra_ids = [section["id"] for section in ctx["extra_sections"]]
+        labels = section_labels(
+            lang, getattr(config, "labels", None), extra_ids=extra_ids
+        )
+        for section in ctx["extra_sections"]:  # an extra section's heading may be renamed
+            section["title"] = labels.get(section["id"], section["title"])
+        ctx.update(lang=lang, labels=labels)
 
         # If a custom_template path is provided, and it exists, load it.
         ctpl = getattr(config, "custom_template", None)
