@@ -90,9 +90,16 @@ def mk_resume(
     *,
     output_path: Union[str, None] = None,
     strict: bool = False,
+    tailored_for: Union[str, None] = None,
+    write_manifest: bool = True,
 ) -> bytes:
     """
     Render resume content to final format.
+
+    With ``output_path`` the document is written there, and (unless ``write_manifest`` is
+    False) a ``<output_path>.manifest.json`` next to it records its sha256, when it was
+    built, what it was ``tailored_for`` and the template and inputs it came from
+    (see :mod:`hired.manifest`).
     """
     # Normalize and validate in a single place. Accept dicts or pydantic models.
     if isinstance(content, dict):
@@ -111,7 +118,37 @@ def mk_resume(
     if output_path:
         with open(output_path, "wb") as f:
             f.write(result)
+        if write_manifest:
+            _write_render_manifest(output_path, content, rendering, tailored_for)
     return result
+
+
+def _write_render_manifest(output_path, content, rendering, tailored_for) -> None:
+    """Write the manifest beside a rendered document; a failure warns and never loses the render."""
+    import dataclasses
+    import warnings
+
+    from hired.manifest import write_manifest
+
+    settings = {f.name: getattr(rendering, f.name) for f in dataclasses.fields(rendering)}
+    if settings.get("labels") is not None:
+        settings["labels"] = dict(settings["labels"])
+    template = rendering.theme
+    custom = rendering.custom_template
+    if custom:
+        template = Path(custom).name
+        if Path(custom).is_file():  # the template's text, not its (machine-bound) path
+            settings["custom_template"] = Path(custom).read_text(encoding="utf-8")
+    inputs = {
+        "content": content.model_dump() if hasattr(content, "model_dump") else content,
+        "rendering": settings,
+    }
+    try:
+        write_manifest(
+            output_path, inputs=inputs, template=template, tailored_for=tailored_for
+        )
+    except Exception as error:  # whatever fails, the document is already written
+        warnings.warn(f"The document was written, but not its manifest: {error}")
 
 
 def render_resume_with_template_and_css(

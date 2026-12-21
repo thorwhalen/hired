@@ -364,6 +364,23 @@ def skill_adjacency(
     ]
 
 
+def manifest(path: str) -> dict[str, Any]:
+    """Print the render manifest next to a document and verify its hash.
+
+    A file that no longer matches the sha256 recorded when it was built (a stale or
+    replaced document) is an error, so the command exits non-zero.
+    """
+    from hired.manifest import verify_manifest
+
+    record = verify_manifest(path)
+    if not record["verified"]:
+        raise ValueError(
+            f"{path} does not match its manifest: recorded sha256 {record['sha256']}, "
+            f"actual {record['actual_sha256']}"
+        )
+    return record
+
+
 #: The operations the ``hired`` command exposes (SSOT for every surface).
 CLI_FUNCS = [
     users,
@@ -380,4 +397,5 @@ CLI_FUNCS = [
     build_skill_index,
     skill_lookup,
     skill_adjacency,
+    manifest,
 ]
