@@ -119,15 +119,34 @@ def mk_resume(
         with open(output_path, "wb") as f:
             f.write(result)
         if write_manifest:
-            from hired.manifest import write_manifest as _write_manifest
-
-            _write_manifest(
-                output_path,
-                inputs=content.model_dump() if hasattr(content, "model_dump") else content,
-                template=rendering.custom_template or rendering.theme,
-                tailored_for=tailored_for,
-            )
+            _write_render_manifest(output_path, content, rendering, tailored_for)
     return result
+
+
+def _write_render_manifest(output_path, content, rendering, tailored_for) -> None:
+    """Write the manifest beside a rendered document; a failure warns and never loses the render."""
+    import dataclasses
+    import warnings
+
+    from hired.manifest import write_manifest
+
+    settings = dataclasses.asdict(rendering)
+    template = rendering.theme
+    custom = rendering.custom_template
+    if custom:
+        template = Path(custom).name
+        if Path(custom).is_file():  # the template's text, not its (machine-bound) path
+            settings["custom_template"] = Path(custom).read_text(encoding="utf-8")
+    inputs = {
+        "content": content.model_dump() if hasattr(content, "model_dump") else content,
+        "rendering": settings,
+    }
+    try:
+        write_manifest(
+            output_path, inputs=inputs, template=template, tailored_for=tailored_for
+        )
+    except OSError as error:
+        warnings.warn(f"The document was written, but not its manifest: {error}")
 
 
 def render_resume_with_template_and_css(

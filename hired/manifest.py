@@ -1,7 +1,9 @@
 """A render manifest next to each written document, so a message can pin the exact version.
 
 ``<output>.manifest.json`` records the document's path, sha256, when it was built, what it
-was tailored for, which template made it and a hash of the content it came from.
+was tailored for, which template made it and a hash of the content and rendering settings it came from (taken after the content is
+normalised, so only this package can recompute it). ``command`` is filled only by a
+caller that passes it.
 :func:`verify_manifest` recomputes the document's hash, so a stale or replaced file is
 caught. The manifest says nothing about the document's text.
 """
@@ -11,6 +13,7 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import os
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -51,13 +54,15 @@ def write_manifest(
 ) -> Path:
     """Write ``<document>.manifest.json`` and return its path.
 
-    :param inputs: the content the document was rendered from (hashed, never stored).
-    :param template: the theme or template that rendered it.
+    :param inputs: everything the document was rendered from (hashed, never stored).
+    :param template: the theme or template name that rendered it (a name, never a path).
     :param tailored_for: what the document was tailored for, in words.
     :param command: the command line that produced it, when there is one.
     """
     document = Path(document)
     built_at = built_at or dt.datetime.now(dt.timezone.utc)
+    if built_at.tzinfo is not None:
+        built_at = built_at.astimezone(dt.timezone.utc)
     record = {
         "path": document.name,
         "sha256": sha256_of_file(document),
@@ -68,7 +73,9 @@ def write_manifest(
         "command": command,
     }
     target = manifest_path(document)
-    target.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    scratch = target.with_name(target.name + ".tmp")
+    scratch.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+    os.replace(scratch, target)  # a reader never sees half a manifest
     return target
 
 

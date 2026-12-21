@@ -41,3 +41,39 @@ def test_same_inputs_same_hash(tmp_path):
     mk_resume(CONTENT, {"format": "html"}, output_path=str(a))
     mk_resume(CONTENT, {"format": "html"}, output_path=str(b))
     assert verify_manifest(a)["inputs_sha256"] == verify_manifest(b)["inputs_sha256"]
+
+
+def test_manifest_leaves_out_content_and_paths(tmp_path):
+    tpl = tmp_path / "my-template.html"
+    tpl.write_text("<html>{{ basics.name }}</html>")
+    out = tmp_path / "cv.html"
+    mk_resume(CONTENT, {"format": "html", "custom_template": str(tpl)}, output_path=str(out))
+    text = manifest_path(out).read_text()
+    assert "A Person" not in text and str(tmp_path) not in text
+    assert json.loads(text)["template"] == "my-template.html"
+
+
+def test_inputs_hash_follows_content_and_rendering(tmp_path):
+    a, b, c = (tmp_path / n for n in ("a.html", "b.html", "c.html"))
+    mk_resume(CONTENT, {"format": "html"}, output_path=str(a))
+    mk_resume(CONTENT, {"format": "html", "lang": "fr"}, output_path=str(b))
+    mk_resume({"basics": {"name": "Other"}}, {"format": "html"}, output_path=str(c))
+    assert len({verify_manifest(p)["inputs_sha256"] for p in (a, b, c)}) == 3
+
+
+def test_an_unwritable_manifest_does_not_lose_the_render(tmp_path):
+    out = tmp_path / ("x" * 250 + ".html")  # the .manifest.json suffix pushes the name past the limit
+    with pytest.warns(UserWarning, match="not its manifest"):
+        result = mk_resume(CONTENT, {"format": "html"}, output_path=str(out))
+    assert result and out.exists()
+
+
+def test_cli_manifest_fails_on_a_mismatch(tmp_path):
+    from hired.cli import manifest
+
+    out = tmp_path / "cv.html"
+    mk_resume(CONTENT, {"format": "html"}, output_path=str(out))
+    assert manifest(str(out))["verified"] is True
+    out.write_bytes(b"changed")
+    with pytest.raises(ValueError, match="does not match its manifest"):
+        manifest(str(out))
