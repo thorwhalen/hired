@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=423071ad"></script>
+    <script src="../_static/documentation_options.js?v=e648f5b4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.38" />
+  <meta name="docsearch:version" content="0.0.39" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -349,6 +349,7 @@
 <li class="toctree-l2"><a class="reference internal" href="hired.cover_letter.html">hired.cover_letter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.job_utils.html">hired.job_utils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.labels.html">hired.labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hired.manifest.html">hired.manifest</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.matching.html">hired.matching</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="hired.persistence.html">hired.persistence</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="hired.persistence.base.html">hired.persistence.base</a></li>
@@ -512,25 +513,28 @@ injected-LLM analyzer (<a class="reference internal" href="hired.alignment.analy
 <tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.jds" title="hired.cli.jds"><code class="xref py py-obj docutils literal notranslate"><span class="pre">jds</span></code></a>(*[, user])</p></td>
 <td><p>List a candidate's engagements (one per company; 1+ roles each).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.report" title="hired.cli.report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">report</span></code></a>(jd[, job_id, fmt, output, user])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.manifest" title="hired.cli.manifest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">manifest</span></code></a>(path)</p></td>
+<td><p>Print the render manifest next to a document and verify its hash.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.report" title="hired.cli.report"><code class="xref py py-obj docutils literal notranslate"><span class="pre">report</span></code></a>(jd[, job_id, fmt, output, user])</p></td>
 <td><p>Render a saved alignment report (<code class="docutils literal notranslate"><span class="pre">--fmt</span> <span class="pre">markdown|html</span></code>).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.reports" title="hired.cli.reports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reports</span></code></a>(jd, *[, user])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.reports" title="hired.cli.reports"><code class="xref py py-obj docutils literal notranslate"><span class="pre">reports</span></code></a>(jd, *[, user])</p></td>
 <td><p>List the job ids that have an alignment report in engagement <code class="docutils literal notranslate"><span class="pre">jd</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.skill_adjacency" title="hired.cli.skill_adjacency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skill_adjacency</span></code></a>(requirement, candidate_skills, *)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.skill_adjacency" title="hired.cli.skill_adjacency"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skill_adjacency</span></code></a>(requirement, candidate_skills, *)</p></td>
 <td><p>Rank the candidate's skills (comma-separated) by adjacency to <code class="docutils literal notranslate"><span class="pre">requirement</span></code>.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.skill_lookup" title="hired.cli.skill_lookup"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skill_lookup</span></code></a>(text, *[, k])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.skill_lookup" title="hired.cli.skill_lookup"><code class="xref py py-obj docutils literal notranslate"><span class="pre">skill_lookup</span></code></a>(text, *[, k])</p></td>
 <td><p>Taxonomy skills matching <code class="docutils literal notranslate"><span class="pre">text</span></code> (score, how matched, label, source, id).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.status" title="hired.cli.status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">status</span></code></a>(*[, user])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.status" title="hired.cli.status"><code class="xref py py-obj docutils literal notranslate"><span class="pre">status</span></code></a>(*[, user])</p></td>
 <td><p>Summarize a candidate's knowledge base: counts, pending material, engagements.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.synopsis" title="hired.cli.synopsis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">synopsis</span></code></a>(*[, regenerate, user])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.synopsis" title="hired.cli.synopsis"><code class="xref py py-obj docutils literal notranslate"><span class="pre">synopsis</span></code></a>(*[, regenerate, user])</p></td>
 <td><p>Print a candidate's synopsis (<code class="docutils literal notranslate"><span class="pre">--regenerate</span></code> rebuilds it from the facts).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.cli.users" title="hired.cli.users"><code class="xref py py-obj docutils literal notranslate"><span class="pre">users</span></code></a>()</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.cli.users" title="hired.cli.users"><code class="xref py py-obj docutils literal notranslate"><span class="pre">users</span></code></a>()</p></td>
 <td><p>List the candidates that have data (one <code class="docutils literal notranslate"><span class="pre">users/&lt;user&gt;/</span></code> directory each).</p></td>
 </tr>
 </tbody>
@@ -538,7 +542,7 @@ injected-LLM analyzer (<a class="reference internal" href="hired.alignment.analy
 </div>
 <dl class="py data">
 <dt class="sig sig-object py" id="hired.cli.CLI_FUNCS">
-<span class="sig-prename descclassname"><span class="pre">hired.cli.</span></span><span class="sig-name descname"><span class="pre">CLI_FUNCS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[&lt;function</span> <span class="pre">users&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">status&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_source&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">ingest&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">facts&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">synopsis&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">jds&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">analyze&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">align&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">reports&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">report&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">build_skill_index&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">skill_lookup&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">skill_adjacency&gt;]</span></span><a class="headerlink" href="#hired.cli.CLI_FUNCS" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">hired.cli.</span></span><span class="sig-name descname"><span class="pre">CLI_FUNCS</span></span><span class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">[&lt;function</span> <span class="pre">users&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">status&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">add_source&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">ingest&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">facts&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">synopsis&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">jds&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">analyze&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">align&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">reports&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">report&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">build_skill_index&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">skill_lookup&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">skill_adjacency&gt;,</span> <span class="pre">&lt;function</span> <span class="pre">manifest&gt;]</span></span><a class="headerlink" href="#hired.cli.CLI_FUNCS" title="Link to this definition">#</a></dt>
 <dd><p>The operations the <code class="docutils literal notranslate"><span class="pre">hired</span></code> command exposes (SSOT for every surface).</p>
 </dd></dl>
 
@@ -636,6 +640,19 @@ Without it, the facts are recorded as externally sourced.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#list" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="hired.cli.manifest">
+<span class="sig-prename descclassname"><span class="pre">hired.cli.</span></span><span class="sig-name descname"><span class="pre">manifest</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/cli.html#manifest"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.cli.manifest" title="Link to this definition">#</a></dt>
+<dd><p>Print the render manifest next to a document and verify its hash.</p>
+<p>A file that no longer matches the sha256 recorded when it was built (a stale or
+replaced document) is an error, so the command exits non-zero.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
 </dd>
 </dl>
 </dd></dl>
@@ -779,6 +796,7 @@ otherwise it is printed.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.cli.facts"><code class="docutils literal notranslate"><span class="pre">facts()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.cli.ingest"><code class="docutils literal notranslate"><span class="pre">ingest()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.cli.jds"><code class="docutils literal notranslate"><span class="pre">jds()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.cli.manifest"><code class="docutils literal notranslate"><span class="pre">manifest()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.cli.report"><code class="docutils literal notranslate"><span class="pre">report()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.cli.reports"><code class="docutils literal notranslate"><span class="pre">reports()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.cli.skill_adjacency"><code class="docutils literal notranslate"><span class="pre">skill_adjacency()</span></code></a></li>

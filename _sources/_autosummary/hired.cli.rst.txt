@@ -21,6 +21,7 @@ hired.cli
       facts
       ingest
       jds
+      manifest
       report
       reports
       skill_adjacency

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=423071ad"></script>
+    <script src="../_static/documentation_options.js?v=e648f5b4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.38" />
+  <meta name="docsearch:version" content="0.0.39" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -349,6 +349,7 @@
 <li class="toctree-l2"><a class="reference internal" href="hired.cover_letter.html">hired.cover_letter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.job_utils.html">hired.job_utils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.labels.html">hired.labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hired.manifest.html">hired.manifest</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.matching.html">hired.matching</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="hired.persistence.html">hired.persistence</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="hired.persistence.base.html">hired.persistence.base</a></li>
@@ -504,8 +505,12 @@ the entire pipeline.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="hired.tools.mk_resume">
-<span class="sig-prename descclassname"><span class="pre">hired.tools.</span></span><span class="sig-name descname"><span class="pre">mk_resume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rendering</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/tools.html#mk_resume"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.tools.mk_resume" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">hired.tools.</span></span><span class="sig-name descname"><span class="pre">mk_resume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rendering</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tailored_for</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_manifest</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/tools.html#mk_resume"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.tools.mk_resume" title="Link to this definition">#</a></dt>
 <dd><p>Render resume content to final format.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">output_path</span></code> the document is written there, and (unless <code class="docutils literal notranslate"><span class="pre">write_manifest</span></code> is
+False) a <code class="docutils literal notranslate"><span class="pre">&lt;output_path&gt;.manifest.json</span></code> next to it records its sha256, when it was
+built, what it was <code class="docutils literal notranslate"><span class="pre">tailored_for</span></code> and the template and inputs it came from
+(see <a class="reference internal" href="hired.manifest.html#module-hired.manifest" title="hired.manifest"><code class="xref py py-mod docutils literal notranslate"><span class="pre">hired.manifest</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a></span></p>

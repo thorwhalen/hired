@@ -1,4 +1,4 @@
-> built 2026-12-21 09:44 UTC from eb9ad8b (main) · hired 0.0.38. Details: build_info.json
+> built 2026-12-21 09:52 UTC from 5f156a1 (main) · hired 0.0.39. Details: build_info.json
 
 # index.html.md
 
@@ -1558,9 +1558,14 @@ Generate and render a cover letter.
 ... )
 ```
 
-### hired.mk_resume(content, rendering=None, `*`, output_path=None, strict=False)
+### hired.mk_resume(content, rendering=None, `*`, output_path=None, strict=False, tailored_for=None, write_manifest=True)
 
 Render resume content to final format.
+
+With `output_path` the document is written there, and (unless `write_manifest` is
+False) a `<output_path>.manifest.json` next to it records its sha256, when it was
+built, what it was `tailored_for` and the template and inputs it came from
+(see [`hired.manifest`](_autosummary/hired.manifest.html.md#module-hired.manifest)).
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
@@ -1606,28 +1611,29 @@ Render the report as a Markdown string.
 
 ### Modules
 
-| [`alignment`](_autosummary/hired.alignment.html.md#module-hired.alignment)                                   | JD-vs-candidate alignment: classify each requirement honestly into four buckets.   |
-|---------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [`ats_checker`](_autosummary/hired.ats_checker.html.md#module-hired.ats_checker)                               | ATS (Applicant Tracking System) compatibility checker.                             |
-| [`base`](_autosummary/hired.base.html.md#module-hired.base)                                             | Core data models and protocols for the hired package.                              |
-| [`candidate`](_autosummary/hired.candidate.html.md#module-hired.candidate)                                   | Candidate knowledge domain: accumulate open-world facts about a candidate.         |
-| [`cli`](_autosummary/hired.cli.html.md#module-hired.cli)                                               | Command-line operations for the candidate-knowledge + JD-alignment workflow.       |
-| [`config`](_autosummary/hired.config.html.md#module-hired.config)                                         | Configuration management using Mapping interfaces.                                 |
-| [`content`](_autosummary/hired.content.html.md#module-hired.content)                                       | Content generation logic and AI agent implementations.                             |
-| [`cover_letter`](_autosummary/hired.cover_letter.html.md#module-hired.cover_letter)                             | Cover letter generation functionality.                                             |
-| [`job_utils`](_autosummary/hired.job_utils.html.md#module-hired.job_utils)                                   | Utilities for working with job postings and matching them to resumes.              |
-| [`labels`](_autosummary/hired.labels.html.md#module-hired.labels)                                         | Section headings for rendered resumes, one packaged set per language.              |
-| [`matching`](_autosummary/hired.matching.html.md#module-hired.matching)                                     | Job matching and scoring utilities.                                                |
-| [`persistence`](_autosummary/hired.persistence.html.md#module-hired.persistence)                               | dol-based persistence foundation for hired (Storage v2).                           |
-| [`render`](_autosummary/hired.render.html.md#module-hired.render)                                         | Rendering pipeline and theme management.                                           |
-| [`renderers`](_autosummary/hired.renderers.html.md#module-hired.renderers)                                   | Renderer implementations package.                                                  |
-| [`resume_agent`](_autosummary/hired.resume_agent.html.md#module-hired.resume_agent)                             | Resume Generation System - Core Architecture                                       |
-| [`resumejson_pydantic_models`](_autosummary/hired.resumejson_pydantic_models.html.md#module-hired.resumejson_pydantic_models) | Pydantic models for resume json schema                                             |
-| [`search`](_autosummary/hired.search.html.md#module-hired.search)                                         | Job search functionality for the hired package.                                    |
-| [`taxonomy`](_autosummary/hired.taxonomy.html.md#module-hired.taxonomy)                                     | Skills taxonomy (ESCO + O\*NET) and skill adjacency for alignment's Axis A.        |
-| [`tools`](_autosummary/hired.tools.html.md#module-hired.tools)                                           | High-level orchestration functions - the main API.                                 |
-| [`tracking`](_autosummary/hired.tracking.html.md#module-hired.tracking)                                     | Application tracking system for managing job applications.                         |
-| [`util`](_autosummary/hired.util.html.md#module-hired.util)                                             | Utilities for external dependencies and general helpers.                           |
+| [`alignment`](_autosummary/hired.alignment.html.md#module-hired.alignment)                                   | JD-vs-candidate alignment: classify each requirement honestly into four buckets.         |
+|---------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`ats_checker`](_autosummary/hired.ats_checker.html.md#module-hired.ats_checker)                               | ATS (Applicant Tracking System) compatibility checker.                                   |
+| [`base`](_autosummary/hired.base.html.md#module-hired.base)                                             | Core data models and protocols for the hired package.                                    |
+| [`candidate`](_autosummary/hired.candidate.html.md#module-hired.candidate)                                   | Candidate knowledge domain: accumulate open-world facts about a candidate.               |
+| [`cli`](_autosummary/hired.cli.html.md#module-hired.cli)                                               | Command-line operations for the candidate-knowledge + JD-alignment workflow.             |
+| [`config`](_autosummary/hired.config.html.md#module-hired.config)                                         | Configuration management using Mapping interfaces.                                       |
+| [`content`](_autosummary/hired.content.html.md#module-hired.content)                                       | Content generation logic and AI agent implementations.                                   |
+| [`cover_letter`](_autosummary/hired.cover_letter.html.md#module-hired.cover_letter)                             | Cover letter generation functionality.                                                   |
+| [`job_utils`](_autosummary/hired.job_utils.html.md#module-hired.job_utils)                                   | Utilities for working with job postings and matching them to resumes.                    |
+| [`labels`](_autosummary/hired.labels.html.md#module-hired.labels)                                         | Section headings for rendered resumes, one packaged set per language.                    |
+| [`manifest`](_autosummary/hired.manifest.html.md#module-hired.manifest)                                     | A render manifest next to each written document, so a message can pin the exact version. |
+| [`matching`](_autosummary/hired.matching.html.md#module-hired.matching)                                     | Job matching and scoring utilities.                                                      |
+| [`persistence`](_autosummary/hired.persistence.html.md#module-hired.persistence)                               | dol-based persistence foundation for hired (Storage v2).                                 |
+| [`render`](_autosummary/hired.render.html.md#module-hired.render)                                         | Rendering pipeline and theme management.                                                 |
+| [`renderers`](_autosummary/hired.renderers.html.md#module-hired.renderers)                                   | Renderer implementations package.                                                        |
+| [`resume_agent`](_autosummary/hired.resume_agent.html.md#module-hired.resume_agent)                             | Resume Generation System - Core Architecture                                             |
+| [`resumejson_pydantic_models`](_autosummary/hired.resumejson_pydantic_models.html.md#module-hired.resumejson_pydantic_models) | Pydantic models for resume json schema                                                   |
+| [`search`](_autosummary/hired.search.html.md#module-hired.search)                                         | Job search functionality for the hired package.                                          |
+| [`taxonomy`](_autosummary/hired.taxonomy.html.md#module-hired.taxonomy)                                     | Skills taxonomy (ESCO + O\*NET) and skill adjacency for alignment's Axis A.              |
+| [`tools`](_autosummary/hired.tools.html.md#module-hired.tools)                                           | High-level orchestration functions - the main API.                                       |
+| [`tracking`](_autosummary/hired.tracking.html.md#module-hired.tracking)                                     | Application tracking system for managing job applications.                               |
+| [`util`](_autosummary/hired.util.html.md#module-hired.util)                                             | Utilities for external dependencies and general helpers.                                 |
 
 
 # _autosummary/hired.alignment.html.md
@@ -4872,6 +4878,7 @@ injected-LLM analyzer ([`hired.alignment.analyzer`](_autosummary/hired.alignment
 | [`facts`](_autosummary/hired.cli.html.md#hired.cli.facts)(\*[, category, tag, user])                   | List a candidate's current (asserted) fact statements.                                 |
 | [`ingest`](_autosummary/hired.cli.html.md#hired.cli.ingest)(records, \*[, source, user])                | Add extracted fact records (a JSON list) to a candidate's knowledge base.              |
 | [`jds`](_autosummary/hired.cli.html.md#hired.cli.jds)(\*[, user])                                    | List a candidate's engagements (one per company; 1+ roles each).                       |
+| [`manifest`](_autosummary/hired.cli.html.md#hired.cli.manifest)(path)                                     | Print the render manifest next to a document and verify its hash.                      |
 | [`report`](_autosummary/hired.cli.html.md#hired.cli.report)(jd[, job_id, fmt, output, user])            | Render a saved alignment report (`--fmt markdown|html`).                               |
 | [`reports`](_autosummary/hired.cli.html.md#hired.cli.reports)(jd, \*[, user])                            | List the job ids that have an alignment report in engagement `jd`.                     |
 | [`skill_adjacency`](_autosummary/hired.cli.html.md#hired.cli.skill_adjacency)(requirement, candidate_skills, \*) | Rank the candidate's skills (comma-separated) by adjacency to `requirement`.           |
@@ -4880,7 +4887,7 @@ injected-LLM analyzer ([`hired.alignment.analyzer`](_autosummary/hired.alignment
 | [`synopsis`](_autosummary/hired.cli.html.md#hired.cli.synopsis)(\*[, regenerate, user])                   | Print a candidate's synopsis (`--regenerate` rebuilds it from the facts).              |
 | [`users`](_autosummary/hired.cli.html.md#hired.cli.users)()                                            | List the candidates that have data (one `users/<user>/` directory each).               |
 
-### hired.cli.CLI_FUNCS *= [<function users>, <function status>, <function add_source>, <function ingest>, <function facts>, <function synopsis>, <function jds>, <function analyze>, <function align>, <function reports>, <function report>, <function build_skill_index>, <function skill_lookup>, <function skill_adjacency>]*
+### hired.cli.CLI_FUNCS *= [<function users>, <function status>, <function add_source>, <function ingest>, <function facts>, <function synopsis>, <function jds>, <function analyze>, <function align>, <function reports>, <function report>, <function build_skill_index>, <function skill_lookup>, <function skill_adjacency>, <function manifest>]*
 
 The operations the `hired` command exposes (SSOT for every surface).
 
@@ -4958,6 +4965,16 @@ List a candidate’s engagements (one per company; 1+ roles each).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### hired.cli.manifest(path)
+
+Print the render manifest next to a document and verify its hash.
+
+A file that no longer matches the sha256 recorded when it was built (a stale or
+replaced document) is an error, so the command exits non-zero.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
 ### hired.cli.report(jd, job_id=None, `*`, fmt='markdown', output=None, user=None)
 
@@ -5357,6 +5374,71 @@ The headings for `lang`, with `overrides` (section id -> heading) on top.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+
+# _autosummary/hired.manifest.html.md
+
+# hired.manifest
+
+A render manifest next to each written document, so a message can pin the exact version.
+
+`<output>.manifest.json` records the document’s path, sha256, when it was built, what it
+was tailored for, which template made it and a hash of the content and rendering settings it came from (taken after the content is
+normalised, so only this package can recompute it). `command` is filled only by a
+caller that passes it.
+[`verify_manifest()`](_autosummary/hired.manifest.html.md#hired.manifest.verify_manifest) recomputes the document’s hash, so a stale or replaced file is
+caught. The manifest says nothing about the document’s text.
+
+### Functions
+
+| [`manifest_path`](_autosummary/hired.manifest.html.md#hired.manifest.manifest_path)(document)                     | Where the manifest of `document` lives: the same path plus `.manifest.json`.      |
+|----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------|
+| [`sha256_of_data`](_autosummary/hired.manifest.html.md#hired.manifest.sha256_of_data)(data)                        | The sha256 of `data` as canonical JSON (sorted keys), for the inputs of a render. |
+| [`sha256_of_file`](_autosummary/hired.manifest.html.md#hired.manifest.sha256_of_file)(path)                        | The sha256 hex digest of a file, read in chunks.                                  |
+| [`verify_manifest`](_autosummary/hired.manifest.html.md#hired.manifest.verify_manifest)(document)                   | The manifest of `document`, with `verified` (does the file still match its hash). |
+| [`write_manifest`](_autosummary/hired.manifest.html.md#hired.manifest.write_manifest)(document, \*[, inputs, ...]) | Write `<document>.manifest.json` and return its path.                             |
+
+### hired.manifest.manifest_path(document)
+
+Where the manifest of `document` lives: the same path plus `.manifest.json`.
+
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
+
+### hired.manifest.sha256_of_data(data)
+
+The sha256 of `data` as canonical JSON (sorted keys), for the inputs of a render.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### hired.manifest.sha256_of_file(path)
+
+The sha256 hex digest of a file, read in chunks.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### hired.manifest.verify_manifest(document)
+
+The manifest of `document`, with `verified` (does the file still match its hash).
+
+Raises `FileNotFoundError` when there is no manifest next to the document.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### hired.manifest.write_manifest(document, `*`, inputs=None, template=None, tailored_for=None, command=None, built_at=None)
+
+Write `<document>.manifest.json` and return its path.
+
+* **Parameters:**
+  * **inputs** ([`Any`](https://docs.python.org/3/library/typing.html#typing.Any)) – everything the document was rendered from (hashed, never stored).
+  * **template** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – the theme or template name that rendered it (a name, never a path).
+  * **tailored_for** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – what the document was tailored for, in words.
+  * **command** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)) – the command line that produced it, when there is one.
+* **Return type:**
+  [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
 
 
 # _autosummary/hired.matching.html.md
@@ -9198,9 +9280,14 @@ Generate resume content from candidate and job information.
 >>> content = mk_content_for_resume(candidate_dict, jobs[0])
 ```
 
-### hired.tools.mk_resume(content, rendering=None, `*`, output_path=None, strict=False)
+### hired.tools.mk_resume(content, rendering=None, `*`, output_path=None, strict=False, tailored_for=None, write_manifest=True)
 
 Render resume content to final format.
+
+With `output_path` the document is written there, and (unless `write_manifest` is
+False) a `<output_path>.manifest.json` next to it records its sha256, when it was
+built, what it was `tailored_for` and the template and inputs it came from
+(see [`hired.manifest`](_autosummary/hired.manifest.html.md#module-hired.manifest)).
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
@@ -9613,16 +9700,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-21 09:44 UTC** from commit eb9ad8b on branch main, for **hired 0.0.38** (from pyproject.toml).
+This documentation was built on **2026-12-21 09:52 UTC** from commit 5f156a1 on branch main, for **hired 0.0.39** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.39) is behind the latest release on PyPI (0.0.40): `pip install hired` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | eb9ad8b45c3b7586e8668ff25f35b52359c8224a |
+| Commit              | 5f156a1fde0659c59dc8a549500522fb1a1dc488 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9633,9 +9722,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 50772673894                                                                   |
+| Run          | 50774061148                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | eb9ad8b45c3b7586e8668ff25f35b52359c8224a (in the history of the built commit) |
+| Event commit | 5f156a1fde0659c59dc8a549500522fb1a1dc488 (in the history of the built commit) |
 
 ## Tools
 
@@ -9660,13 +9749,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.38, the same as the documented version.
+Latest release: 0.0.40, newer than the documented version (0.0.39).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout eb9ad8b45c3b7586e8668ff25f35b52359c8224a
+git checkout 5f156a1fde0659c59dc8a549500522fb1a1dc488
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

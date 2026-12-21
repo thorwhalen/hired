@@ -1,0 +1,16 @@
+hired.manifest
+==============
+
+.. automodule:: hired.manifest
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      manifest_path
+      sha256_of_data
+      sha256_of_file
+      verify_manifest
+      write_manifest
+   

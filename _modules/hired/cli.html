@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=423071ad"></script>
+    <script src="../../_static/documentation_options.js?v=e648f5b4"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.38" />
+  <meta name="docsearch:version" content="0.0.39" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -1120,6 +1120,26 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<div class="viewcode-block" id="manifest">
+<a class="viewcode-back" href="../../_autosummary/hired.cli.html#hired.cli.manifest">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">manifest</span><span class="p">(</span><span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""Print the render manifest next to a document and verify its hash.</span>
+
+<span class="sd">    A file that no longer matches the sha256 recorded when it was built (a stale or</span>
+<span class="sd">    replaced document) is an error, so the command exits non-zero.</span>
+<span class="sd">    """</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">hired.manifest</span><span class="w"> </span><span class="kn">import</span> <span class="n">verify_manifest</span>
+
+    <span class="n">record</span> <span class="o">=</span> <span class="n">verify_manifest</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">record</span><span class="p">[</span><span class="s2">"verified"</span><span class="p">]:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">path</span><span class="si">}</span><span class="s2"> does not match its manifest: recorded sha256 </span><span class="si">{</span><span class="n">record</span><span class="p">[</span><span class="s1">'sha256'</span><span class="p">]</span><span class="si">}</span><span class="s2">, "</span>
+            <span class="sa">f</span><span class="s2">"actual </span><span class="si">{</span><span class="n">record</span><span class="p">[</span><span class="s1">'actual_sha256'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="k">return</span> <span class="n">record</span></div>
+
+
+
 <span class="c1">#: The operations the ``hired`` command exposes (SSOT for every surface).</span>
 <span class="n">CLI_FUNCS</span> <span class="o">=</span> <span class="p">[</span>
     <span class="n">users</span><span class="p">,</span>
@@ -1136,6 +1156,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">build_skill_index</span><span class="p">,</span>
     <span class="n">skill_lookup</span><span class="p">,</span>
     <span class="n">skill_adjacency</span><span class="p">,</span>
+    <span class="n">manifest</span><span class="p">,</span>
 <span class="p">]</span>
 </pre></div>
 

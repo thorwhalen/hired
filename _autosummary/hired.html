@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=423071ad"></script>
+    <script src="../_static/documentation_options.js?v=e648f5b4"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.38" />
+  <meta name="docsearch:version" content="0.0.39" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -349,6 +349,7 @@
 <li class="toctree-l2"><a class="reference internal" href="hired.cover_letter.html">hired.cover_letter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.job_utils.html">hired.job_utils</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.labels.html">hired.labels</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hired.manifest.html">hired.manifest</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.matching.html">hired.matching</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="hired.persistence.html">hired.persistence</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="hired.persistence.base.html">hired.persistence.base</a></li>
@@ -2270,8 +2271,12 @@ a consistent interface for users.</p>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="hired.mk_resume">
-<span class="sig-prename descclassname"><span class="pre">hired.</span></span><span class="sig-name descname"><span class="pre">mk_resume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rendering</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/tools.html#mk_resume"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.mk_resume" title="Link to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">hired.</span></span><span class="sig-name descname"><span class="pre">mk_resume</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">rendering</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">output_path</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">strict</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">tailored_for</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">write_manifest</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/tools.html#mk_resume"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.mk_resume" title="Link to this definition">#</a></dt>
 <dd><p>Render resume content to final format.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">output_path</span></code> the document is written there, and (unless <code class="docutils literal notranslate"><span class="pre">write_manifest</span></code> is
+False) a <code class="docutils literal notranslate"><span class="pre">&lt;output_path&gt;.manifest.json</span></code> next to it records its sha256, when it was
+built, what it was <code class="docutils literal notranslate"><span class="pre">tailored_for</span></code> and the template and inputs it came from
+(see <a class="reference internal" href="hired.manifest.html#module-hired.manifest" title="hired.manifest"><code class="xref py py-mod docutils literal notranslate"><span class="pre">hired.manifest</span></code></a>).</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#bytes" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">bytes</span></code></a></span></p>
@@ -2361,37 +2366,40 @@ a consistent interface for users.</p>
 <tr class="row-even"><td><p><a class="reference internal" href="hired.labels.html#module-hired.labels" title="hired.labels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">labels</span></code></a></p></td>
 <td><p>Section headings for rendered resumes, one packaged set per language.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.matching.html#module-hired.matching" title="hired.matching"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matching</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.manifest.html#module-hired.manifest" title="hired.manifest"><code class="xref py py-obj docutils literal notranslate"><span class="pre">manifest</span></code></a></p></td>
+<td><p>A render manifest next to each written document, so a message can pin the exact version.</p></td>
+</tr>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.matching.html#module-hired.matching" title="hired.matching"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matching</span></code></a></p></td>
 <td><p>Job matching and scoring utilities.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.persistence.html#module-hired.persistence" title="hired.persistence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persistence</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.persistence.html#module-hired.persistence" title="hired.persistence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persistence</span></code></a></p></td>
 <td><p>dol-based persistence foundation for hired (Storage v2).</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.render.html#module-hired.render" title="hired.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.render.html#module-hired.render" title="hired.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a></p></td>
 <td><p>Rendering pipeline and theme management.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.renderers.html#module-hired.renderers" title="hired.renderers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">renderers</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.renderers.html#module-hired.renderers" title="hired.renderers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">renderers</span></code></a></p></td>
 <td><p>Renderer implementations package.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.resume_agent.html#module-hired.resume_agent" title="hired.resume_agent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resume_agent</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.resume_agent.html#module-hired.resume_agent" title="hired.resume_agent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resume_agent</span></code></a></p></td>
 <td><p>Resume Generation System - Core Architecture</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.resumejson_pydantic_models.html#module-hired.resumejson_pydantic_models" title="hired.resumejson_pydantic_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resumejson_pydantic_models</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.resumejson_pydantic_models.html#module-hired.resumejson_pydantic_models" title="hired.resumejson_pydantic_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resumejson_pydantic_models</span></code></a></p></td>
 <td><p>Pydantic models for resume json schema</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.search.html#module-hired.search" title="hired.search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.search.html#module-hired.search" title="hired.search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search</span></code></a></p></td>
 <td><p>Job search functionality for the hired package.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.taxonomy.html#module-hired.taxonomy" title="hired.taxonomy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">taxonomy</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.taxonomy.html#module-hired.taxonomy" title="hired.taxonomy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">taxonomy</span></code></a></p></td>
 <td><p>Skills taxonomy (ESCO + O*NET) and skill adjacency for alignment's Axis A.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.tools.html#module-hired.tools" title="hired.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.tools.html#module-hired.tools" title="hired.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
 <td><p>High-level orchestration functions - the main API.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.tracking.html#module-hired.tracking" title="hired.tracking"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tracking</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.tracking.html#module-hired.tracking" title="hired.tracking"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tracking</span></code></a></p></td>
 <td><p>Application tracking system for managing job applications.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.util.html#module-hired.util" title="hired.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.util.html#module-hired.util" title="hired.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
 <td><p>Utilities for external dependencies and general helpers.</p></td>
 </tr>
 </tbody>

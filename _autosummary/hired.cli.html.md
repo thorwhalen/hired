@@ -49,6 +49,7 @@ injected-LLM analyzer ([`hired.alignment.analyzer`](hired.alignment.analyzer.htm
 | [`facts`](#hired.cli.facts)(\*[, category, tag, user])                   | List a candidate's current (asserted) fact statements.                                 |
 | [`ingest`](#hired.cli.ingest)(records, \*[, source, user])                | Add extracted fact records (a JSON list) to a candidate's knowledge base.              |
 | [`jds`](#hired.cli.jds)(\*[, user])                                    | List a candidate's engagements (one per company; 1+ roles each).                       |
+| [`manifest`](#hired.cli.manifest)(path)                                     | Print the render manifest next to a document and verify its hash.                      |
 | [`report`](#hired.cli.report)(jd[, job_id, fmt, output, user])            | Render a saved alignment report (`--fmt markdown|html`).                               |
 | [`reports`](#hired.cli.reports)(jd, \*[, user])                            | List the job ids that have an alignment report in engagement `jd`.                     |
 | [`skill_adjacency`](#hired.cli.skill_adjacency)(requirement, candidate_skills, \*) | Rank the candidate's skills (comma-separated) by adjacency to `requirement`.           |
@@ -57,7 +58,7 @@ injected-LLM analyzer ([`hired.alignment.analyzer`](hired.alignment.analyzer.htm
 | [`synopsis`](#hired.cli.synopsis)(\*[, regenerate, user])                   | Print a candidate's synopsis (`--regenerate` rebuilds it from the facts).              |
 | [`users`](#hired.cli.users)()                                            | List the candidates that have data (one `users/<user>/` directory each).               |
 
-### hired.cli.CLI_FUNCS *= [<function users>, <function status>, <function add_source>, <function ingest>, <function facts>, <function synopsis>, <function jds>, <function analyze>, <function align>, <function reports>, <function report>, <function build_skill_index>, <function skill_lookup>, <function skill_adjacency>]*
+### hired.cli.CLI_FUNCS *= [<function users>, <function status>, <function add_source>, <function ingest>, <function facts>, <function synopsis>, <function jds>, <function analyze>, <function align>, <function reports>, <function report>, <function build_skill_index>, <function skill_lookup>, <function skill_adjacency>, <function manifest>]*
 
 The operations the `hired` command exposes (SSOT for every surface).
 
@@ -135,6 +136,16 @@ List a candidate’s engagements (one per company; 1+ roles each).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
+
+### hired.cli.manifest(path)
+
+Print the render manifest next to a document and verify its hash.
+
+A file that no longer matches the sha256 recorded when it was built (a stale or
+replaced document) is an error, so the command exits non-zero.
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
 ### hired.cli.report(jd, job_id=None, `*`, fmt='markdown', output=None, user=None)
 

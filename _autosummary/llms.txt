@@ -30,6 +30,7 @@
 - [hired.cover_letter](hired.cover_letter.html.md): Cover letter generation functionality.
 - [hired.job_utils](hired.job_utils.html.md): Utilities for working with job postings and matching them to resumes.
 - [hired.labels](hired.labels.html.md): Section headings for rendered resumes, one packaged set per language.
+- [hired.manifest](hired.manifest.html.md): A render manifest next to each written document, so a message can pin the exact version.
 - [hired.matching](hired.matching.html.md): Job matching and scoring utilities.
 - [hired.persistence](hired.persistence.html.md): dol-based persistence foundation for hired (Storage v2).
 - [hired.persistence.base](hired.persistence.base.html.md): Canonical data root, filesystem codecs, and the two-level candidate layout.

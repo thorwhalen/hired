@@ -1312,9 +1312,14 @@ Generate and render a cover letter.
 ... )
 ```
 
-### hired.mk_resume(content, rendering=None, `*`, output_path=None, strict=False)
+### hired.mk_resume(content, rendering=None, `*`, output_path=None, strict=False, tailored_for=None, write_manifest=True)
 
 Render resume content to final format.
+
+With `output_path` the document is written there, and (unless `write_manifest` is
+False) a `<output_path>.manifest.json` next to it records its sha256, when it was
+built, what it was `tailored_for` and the template and inputs it came from
+(see [`hired.manifest`](hired.manifest.html.md#module-hired.manifest)).
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
@@ -1360,25 +1365,26 @@ Render the report as a Markdown string.
 
 ### Modules
 
-| [`alignment`](hired.alignment.html.md#module-hired.alignment)                                   | JD-vs-candidate alignment: classify each requirement honestly into four buckets.   |
-|---------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------|
-| [`ats_checker`](hired.ats_checker.html.md#module-hired.ats_checker)                               | ATS (Applicant Tracking System) compatibility checker.                             |
-| [`base`](hired.base.html.md#module-hired.base)                                             | Core data models and protocols for the hired package.                              |
-| [`candidate`](hired.candidate.html.md#module-hired.candidate)                                   | Candidate knowledge domain: accumulate open-world facts about a candidate.         |
-| [`cli`](hired.cli.html.md#module-hired.cli)                                               | Command-line operations for the candidate-knowledge + JD-alignment workflow.       |
-| [`config`](hired.config.html.md#module-hired.config)                                         | Configuration management using Mapping interfaces.                                 |
-| [`content`](hired.content.html.md#module-hired.content)                                       | Content generation logic and AI agent implementations.                             |
-| [`cover_letter`](hired.cover_letter.html.md#module-hired.cover_letter)                             | Cover letter generation functionality.                                             |
-| [`job_utils`](hired.job_utils.html.md#module-hired.job_utils)                                   | Utilities for working with job postings and matching them to resumes.              |
-| [`labels`](hired.labels.html.md#module-hired.labels)                                         | Section headings for rendered resumes, one packaged set per language.              |
-| [`matching`](hired.matching.html.md#module-hired.matching)                                     | Job matching and scoring utilities.                                                |
-| [`persistence`](hired.persistence.html.md#module-hired.persistence)                               | dol-based persistence foundation for hired (Storage v2).                           |
-| [`render`](hired.render.html.md#module-hired.render)                                         | Rendering pipeline and theme management.                                           |
-| [`renderers`](hired.renderers.html.md#module-hired.renderers)                                   | Renderer implementations package.                                                  |
-| [`resume_agent`](hired.resume_agent.html.md#module-hired.resume_agent)                             | Resume Generation System - Core Architecture                                       |
-| [`resumejson_pydantic_models`](hired.resumejson_pydantic_models.html.md#module-hired.resumejson_pydantic_models) | Pydantic models for resume json schema                                             |
-| [`search`](hired.search.html.md#module-hired.search)                                         | Job search functionality for the hired package.                                    |
-| [`taxonomy`](hired.taxonomy.html.md#module-hired.taxonomy)                                     | Skills taxonomy (ESCO + O\*NET) and skill adjacency for alignment's Axis A.        |
-| [`tools`](hired.tools.html.md#module-hired.tools)                                           | High-level orchestration functions - the main API.                                 |
-| [`tracking`](hired.tracking.html.md#module-hired.tracking)                                     | Application tracking system for managing job applications.                         |
-| [`util`](hired.util.html.md#module-hired.util)                                             | Utilities for external dependencies and general helpers.                           |
+| [`alignment`](hired.alignment.html.md#module-hired.alignment)                                   | JD-vs-candidate alignment: classify each requirement honestly into four buckets.         |
+|---------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------------------------|
+| [`ats_checker`](hired.ats_checker.html.md#module-hired.ats_checker)                               | ATS (Applicant Tracking System) compatibility checker.                                   |
+| [`base`](hired.base.html.md#module-hired.base)                                             | Core data models and protocols for the hired package.                                    |
+| [`candidate`](hired.candidate.html.md#module-hired.candidate)                                   | Candidate knowledge domain: accumulate open-world facts about a candidate.               |
+| [`cli`](hired.cli.html.md#module-hired.cli)                                               | Command-line operations for the candidate-knowledge + JD-alignment workflow.             |
+| [`config`](hired.config.html.md#module-hired.config)                                         | Configuration management using Mapping interfaces.                                       |
+| [`content`](hired.content.html.md#module-hired.content)                                       | Content generation logic and AI agent implementations.                                   |
+| [`cover_letter`](hired.cover_letter.html.md#module-hired.cover_letter)                             | Cover letter generation functionality.                                                   |
+| [`job_utils`](hired.job_utils.html.md#module-hired.job_utils)                                   | Utilities for working with job postings and matching them to resumes.                    |
+| [`labels`](hired.labels.html.md#module-hired.labels)                                         | Section headings for rendered resumes, one packaged set per language.                    |
+| [`manifest`](hired.manifest.html.md#module-hired.manifest)                                     | A render manifest next to each written document, so a message can pin the exact version. |
+| [`matching`](hired.matching.html.md#module-hired.matching)                                     | Job matching and scoring utilities.                                                      |
+| [`persistence`](hired.persistence.html.md#module-hired.persistence)                               | dol-based persistence foundation for hired (Storage v2).                                 |
+| [`render`](hired.render.html.md#module-hired.render)                                         | Rendering pipeline and theme management.                                                 |
+| [`renderers`](hired.renderers.html.md#module-hired.renderers)                                   | Renderer implementations package.                                                        |
+| [`resume_agent`](hired.resume_agent.html.md#module-hired.resume_agent)                             | Resume Generation System - Core Architecture                                             |
+| [`resumejson_pydantic_models`](hired.resumejson_pydantic_models.html.md#module-hired.resumejson_pydantic_models) | Pydantic models for resume json schema                                                   |
+| [`search`](hired.search.html.md#module-hired.search)                                         | Job search functionality for the hired package.                                          |
+| [`taxonomy`](hired.taxonomy.html.md#module-hired.taxonomy)                                     | Skills taxonomy (ESCO + O\*NET) and skill adjacency for alignment's Axis A.              |
+| [`tools`](hired.tools.html.md#module-hired.tools)                                           | High-level orchestration functions - the main API.                                       |
+| [`tracking`](hired.tracking.html.md#module-hired.tracking)                                     | Application tracking system for managing job applications.                               |
+| [`util`](hired.util.html.md#module-hired.util)                                             | Utilities for external dependencies and general helpers.                                 |

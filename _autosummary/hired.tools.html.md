@@ -40,9 +40,14 @@ Generate resume content from candidate and job information.
 >>> content = mk_content_for_resume(candidate_dict, jobs[0])
 ```
 
-### hired.tools.mk_resume(content, rendering=None, `*`, output_path=None, strict=False)
+### hired.tools.mk_resume(content, rendering=None, `*`, output_path=None, strict=False, tailored_for=None, write_manifest=True)
 
 Render resume content to final format.
+
+With `output_path` the document is written there, and (unless `write_manifest` is
+False) a `<output_path>.manifest.json` next to it records its sha256, when it was
+built, what it was `tailored_for` and the template and inputs it came from
+(see [`hired.manifest`](hired.manifest.html.md#module-hired.manifest)).
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)

@@ -32,6 +32,7 @@
 - [hired.cover_letter](_autosummary/hired.cover_letter.html.md): Cover letter generation functionality.
 - [hired.job_utils](_autosummary/hired.job_utils.html.md): Utilities for working with job postings and matching them to resumes.
 - [hired.labels](_autosummary/hired.labels.html.md): Section headings for rendered resumes, one packaged set per language.
+- [hired.manifest](_autosummary/hired.manifest.html.md): A render manifest next to each written document, so a message can pin the exact version.
 - [hired.matching](_autosummary/hired.matching.html.md): Job matching and scoring utilities.
 - [hired.persistence](_autosummary/hired.persistence.html.md): dol-based persistence foundation for hired (Storage v2).
 - [hired.persistence.base](_autosummary/hired.persistence.base.html.md): Canonical data root, filesystem codecs, and the two-level candidate layout.
@@ -62,7 +63,7 @@
 - [hired.tracking](_autosummary/hired.tracking.html.md): Application tracking system for managing job applications.
 - [hired.util](_autosummary/hired.util.html.md): Utilities for external dependencies and general helpers.
 - [For AI agents](ai-agents.html.md): hired ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 09:44 UTC from commit eb9ad8b on branch main, for hired 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 09:52 UTC from commit 5f156a1 on branch main, for hired 0...
 
 ## Optional
 

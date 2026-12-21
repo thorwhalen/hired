@@ -20,6 +20,7 @@
    cover_letter
    job_utils
    labels
+   manifest
    matching
    persistence
    render
