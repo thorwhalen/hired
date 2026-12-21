@@ -62,7 +62,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 The four alignment buckets.
 
-### *class* hired.alignment.base.Clarification(, requirement_id, question, fills_field='', reason='', info_gain=0.0)
+### *class* hired.alignment.base.Clarification(`*`, requirement_id, question, fills_field='', reason='', info_gain=0.0)
 
 Bases: `BaseModel`
 
@@ -88,7 +88,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 What to do with a judgment: take it as a match, as no match, or ask.
 
-### *class* hired.alignment.base.Evidence(, quote, source_document_id='', locator='')
+### *class* hired.alignment.base.Evidence(`*`, quote, source_document_id='', locator='')
 
 Bases: `BaseModel`
 
@@ -122,7 +122,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 How the candidate’s background relates to the requirement (Axis A).
 
-### *class* hired.alignment.base.NextAction(, action, addresses='', priority=1, expected_effect='')
+### *class* hired.alignment.base.NextAction(`*`, action, addresses='', priority=1, expected_effect='')
 
 Bases: `BaseModel`
 
@@ -150,7 +150,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 How decision-critical a requirement is.
 
-### *class* hired.alignment.base.RequirementRecord(, requirement, match_state=MatchState.UNKNOWN, field_completeness=FieldCompleteness.OPEN, bucket=None, match_type=MatchType.NONE, candidate_level=0, gap_size=0, source_skill=None, adjacency_basis=None, transferability=None, closeability=None, close_method=None, time_to_close=None, ai_leverage=AILeverage.NONE, confidence=ConfidenceLevel.LOW, uncertainty_reason=None, evidence=None, match_score=None, calibrated_decision=None, impact=3, info_gain=0.0, needs_clarification=False, talking_point=None)
+### *class* hired.alignment.base.RequirementRecord(`*`, requirement, match_state=MatchState.UNKNOWN, field_completeness=FieldCompleteness.OPEN, bucket=None, match_type=MatchType.NONE, candidate_level=0, gap_size=0, source_skill=None, adjacency_basis=None, transferability=None, closeability=None, close_method=None, time_to_close=None, ai_leverage=AILeverage.NONE, confidence=ConfidenceLevel.LOW, uncertainty_reason=None, evidence=None, match_score=None, calibrated_decision=None, impact=3, info_gain=0.0, needs_clarification=False, talking_point=None)
 
 Bases: `BaseModel`
 

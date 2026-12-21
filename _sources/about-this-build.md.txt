@@ -5,19 +5,17 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-11-21 17:52 UTC** from commit <a href="https://github.com/thorwhalen/hired/commit/361b80311bc1f5a1e03d89040d022aa6377c365f"><code>361b803</code></a> on branch <code>main</code>, for **hired 0.0.37** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-21 09:44 UTC** from commit <a href="https://github.com/thorwhalen/hired/commit/eb9ad8b45c3b7586e8668ff25f35b52359c8224a"><code>eb9ad8b</code></a> on branch <code>main</code>, for **hired 0.0.38** (from <code>pyproject.toml</code>).
 
-:::{warning}
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.37) is behind the latest release on PyPI (0.0.38): `pip install hired` gives newer code than these docs describe.
+:::{note}
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 :::
 
 ## Source
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/hired/commit/361b80311bc1f5a1e03d89040d022aa6377c365f"><code>361b80311bc1f5a1e03d89040d022aa6377c365f</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/hired/commit/eb9ad8b45c3b7586e8668ff25f35b52359c8224a"><code>eb9ad8b45c3b7586e8668ff25f35b52359c8224a</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -28,15 +26,15 @@ The documentation and the package may be misaligned:
 | | |
 |---|---|
 | Repository | <code>thorwhalen/hired</code> |
-| Run | <a href="https://github.com/thorwhalen/hired/actions/runs/44932253310">44932253310</a> |
+| Run | <a href="https://github.com/thorwhalen/hired/actions/runs/50772673894">50772673894</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>361b80311bc1f5a1e03d89040d022aa6377c365f</code> (in the history of the built commit) |
+| Event commit | <code>eb9ad8b45c3b7586e8668ff25f35b52359c8224a</code> (in the history of the built commit) |
 
 ## Tools
 
 | | |
 |---|---|
-| epythet | 0.2.23 |
+| epythet | 0.2.26 |
 | Sphinx | 9.1.1 |
 | docutils | 0.22.4 |
 | Python | 3.12.16 |
@@ -55,14 +53,14 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hired/0.0.38/">0.0.38</a>, newer than the documented version (0.0.37).
+Latest release: <a href="https://pypi.org/project/hired/0.0.38/">0.0.38</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 361b80311bc1f5a1e03d89040d022aa6377c365f
-pip install "epythet==0.2.23"
+git checkout eb9ad8b45c3b7586e8668ff25f35b52359c8224a
+pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
 

@@ -22,7 +22,7 @@ the `embeddings` extra.
 
 Import numpy, or raise an `ImportError` that names the extra.
 
-### hired.taxonomy.embed.sentence_transformer_embedder(model_name='sentence-transformers/all-MiniLM-L6-v2', , batch_size=256)
+### hired.taxonomy.embed.sentence_transformer_embedder(model_name='sentence-transformers/all-MiniLM-L6-v2', `*`, batch_size=256)
 
 An embedder backed by a local sentence-transformers model (loaded now).
 

@@ -30,8 +30,8 @@
   </noscript>
   
   <!-- Loaded before other Sphinx assets -->
-  <link href="../_static/styles/theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
-<link href="../_static/styles/pydata-sphinx-theme.css?digest=75c7c72ae941e8b558d8" rel="stylesheet" />
+  <link href="../_static/styles/theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
+<link href="../_static/styles/pydata-sphinx-theme.css?digest=635c5482e65e7b04ff08" rel="stylesheet" />
 
     <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d75fae25" />
     <link rel="stylesheet" type="text/css" href="../_static/sphinx_autodoc_typehints.css?v=057ac668" />
@@ -39,12 +39,12 @@
     <link rel="stylesheet" type="text/css" href="../_static/epythet.css?v=c5337052" />
   
   <!-- So that users can add custom icons -->
-  <script defer src="../_static/scripts/fontawesome.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/fontawesome.js?digest=635c5482e65e7b04ff08"></script>
   <!-- Pre-loaded scripts that we'll load fully later -->
-  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8" />
-<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8" />
+  <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
+<link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=aa2ad26f"></script>
+    <script src="../_static/documentation_options.js?v=423071ad"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.37" />
+  <meta name="docsearch:version" content="0.0.38" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -348,6 +348,7 @@
 <li class="toctree-l2"><a class="reference internal" href="hired.content.html">hired.content</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.cover_letter.html">hired.cover_letter</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.job_utils.html">hired.job_utils</a></li>
+<li class="toctree-l2"><a class="reference internal" href="hired.labels.html">hired.labels</a></li>
 <li class="toctree-l2"><a class="reference internal" href="hired.matching.html">hired.matching</a></li>
 <li class="toctree-l2 has-children"><a class="reference internal" href="hired.persistence.html">hired.persistence</a><details><summary><span class="toctree-toggle" role="presentation"><i class="fa-solid fa-chevron-down"></i></span></summary><ul>
 <li class="toctree-l3"><a class="reference internal" href="hired.persistence.base.html">hired.persistence.base</a></li>
@@ -1793,7 +1794,7 @@ requires <code class="code docutils literal notranslate"><span class="pre">opena
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hired.RenderingConfig">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.</span></span><span class="sig-name descname"><span class="pre">RenderingConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pdf'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">custom_css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">custom_template</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/base.html#RenderingConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.RenderingConfig" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.</span></span><span class="sig-name descname"><span class="pre">RenderingConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">format</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'pdf'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">theme</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'default'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">custom_css</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">custom_template</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lang</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'en'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">labels</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/base.html#RenderingConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.RenderingConfig" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Configuration for resume rendering.</p>
 <dl class="field-list simple">
@@ -2357,37 +2358,40 @@ a consistent interface for users.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="hired.job_utils.html#module-hired.job_utils" title="hired.job_utils"><code class="xref py py-obj docutils literal notranslate"><span class="pre">job_utils</span></code></a></p></td>
 <td><p>Utilities for working with job postings and matching them to resumes.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.matching.html#module-hired.matching" title="hired.matching"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matching</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.labels.html#module-hired.labels" title="hired.labels"><code class="xref py py-obj docutils literal notranslate"><span class="pre">labels</span></code></a></p></td>
+<td><p>Section headings for rendered resumes, one packaged set per language.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.matching.html#module-hired.matching" title="hired.matching"><code class="xref py py-obj docutils literal notranslate"><span class="pre">matching</span></code></a></p></td>
 <td><p>Job matching and scoring utilities.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.persistence.html#module-hired.persistence" title="hired.persistence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persistence</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.persistence.html#module-hired.persistence" title="hired.persistence"><code class="xref py py-obj docutils literal notranslate"><span class="pre">persistence</span></code></a></p></td>
 <td><p>dol-based persistence foundation for hired (Storage v2).</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.render.html#module-hired.render" title="hired.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.render.html#module-hired.render" title="hired.render"><code class="xref py py-obj docutils literal notranslate"><span class="pre">render</span></code></a></p></td>
 <td><p>Rendering pipeline and theme management.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.renderers.html#module-hired.renderers" title="hired.renderers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">renderers</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.renderers.html#module-hired.renderers" title="hired.renderers"><code class="xref py py-obj docutils literal notranslate"><span class="pre">renderers</span></code></a></p></td>
 <td><p>Renderer implementations package.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.resume_agent.html#module-hired.resume_agent" title="hired.resume_agent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resume_agent</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.resume_agent.html#module-hired.resume_agent" title="hired.resume_agent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resume_agent</span></code></a></p></td>
 <td><p>Resume Generation System - Core Architecture</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.resumejson_pydantic_models.html#module-hired.resumejson_pydantic_models" title="hired.resumejson_pydantic_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resumejson_pydantic_models</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.resumejson_pydantic_models.html#module-hired.resumejson_pydantic_models" title="hired.resumejson_pydantic_models"><code class="xref py py-obj docutils literal notranslate"><span class="pre">resumejson_pydantic_models</span></code></a></p></td>
 <td><p>Pydantic models for resume json schema</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.search.html#module-hired.search" title="hired.search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.search.html#module-hired.search" title="hired.search"><code class="xref py py-obj docutils literal notranslate"><span class="pre">search</span></code></a></p></td>
 <td><p>Job search functionality for the hired package.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.taxonomy.html#module-hired.taxonomy" title="hired.taxonomy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">taxonomy</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.taxonomy.html#module-hired.taxonomy" title="hired.taxonomy"><code class="xref py py-obj docutils literal notranslate"><span class="pre">taxonomy</span></code></a></p></td>
 <td><p>Skills taxonomy (ESCO + O*NET) and skill adjacency for alignment's Axis A.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.tools.html#module-hired.tools" title="hired.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.tools.html#module-hired.tools" title="hired.tools"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tools</span></code></a></p></td>
 <td><p>High-level orchestration functions - the main API.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="hired.tracking.html#module-hired.tracking" title="hired.tracking"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tracking</span></code></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="hired.tracking.html#module-hired.tracking" title="hired.tracking"><code class="xref py py-obj docutils literal notranslate"><span class="pre">tracking</span></code></a></p></td>
 <td><p>Application tracking system for managing job applications.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="hired.util.html#module-hired.util" title="hired.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="hired.util.html#module-hired.util" title="hired.util"><code class="xref py py-obj docutils literal notranslate"><span class="pre">util</span></code></a></p></td>
 <td><p>Utilities for external dependencies and general helpers.</p></td>
 </tr>
 </tbody>
@@ -2640,8 +2644,8 @@ a consistent interface for users.</p>
   </div>
   
   <!-- Scripts loaded after <body> so the DOM is not blocked -->
-  <script defer src="../_static/scripts/bootstrap.js?digest=75c7c72ae941e8b558d8"></script>
-<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=75c7c72ae941e8b558d8"></script>
+  <script defer src="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08"></script>
+<script defer src="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08"></script>
 
   <footer class="bd-footer">
 <div class="bd-footer__inner bd-page-width">
@@ -2653,7 +2657,7 @@ a consistent interface for users.</p>
         <div class="footer-item">
 <p class="theme-version">
   <!-- # L10n: Setting the PST URL as an argument as this does not need to be localized -->
-  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.24.0.
+  Built with the <a href="https://pydata-sphinx-theme.readthedocs.io/en/stable/index.html">PyData Sphinx Theme</a> 0.25.0.
 </p></div>
       
     </div>

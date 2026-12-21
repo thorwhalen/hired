@@ -55,7 +55,7 @@ Union of edge sets over disjoint id spaces (e.g. ESCO and O\*NET).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]]
 
-### hired.taxonomy.graph.relatedness_edges(occupations, , optional_weight=0.5, min_cooccurrence=2.0, top_k=30, min_score=0.0)
+### hired.taxonomy.graph.relatedness_edges(occupations, `*`, optional_weight=0.5, min_cooccurrence=2.0, top_k=30, min_score=0.0)
 
 Skill-relatedness edges (`SR` in `(min_score, 1]`) from co-occurrence.
 

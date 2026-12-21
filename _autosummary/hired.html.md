@@ -257,7 +257,7 @@ Update application status.
 * **Returns:**
   True if updated, False if not found
 
-### *class* hired.CandidateKnowledgeBase(user=None, , store=None)
+### *class* hired.CandidateKnowledgeBase(user=None, `*`, store=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -283,7 +283,7 @@ Persist a fact, returning its id.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### add_note(subject, text=None, , files=None)
+#### add_note(subject, text=None, `*`, files=None)
 
 Record volunteered info about a subject into its dossier.
 
@@ -295,7 +295,7 @@ sentence or a whole folder both land here.
 * **Return type:**
   [`TopicDossier`](hired.candidate.topics.html.md#hired.candidate.topics.TopicDossier)
 
-#### add_source(src, , name=None)
+#### add_source(src, `*`, name=None)
 
 Store a raw source (file path or bytes) and record its content digest.
 
@@ -310,7 +310,7 @@ re-reading everything. Facts extracted from a source cite it by this key.
 
 This candidate’s [`CalibrationLog`](hired.alignment.calibration_log.html.md#hired.alignment.calibration_log.CalibrationLog).
 
-#### facts(, category=None, tags=None, status=FactStatus.ASSERTED, include_negations=True)
+#### facts(`*`, category=None, tags=None, status=FactStatus.ASSERTED, include_negations=True)
 
 Iterate facts, optionally filtered by category/tags/status.
 
@@ -332,7 +332,7 @@ same source are superseded, and the source stops being pending. Returns
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-#### jd(jd_id, , company=None, label=None)
+#### jd(jd_id, `*`, company=None, label=None)
 
 Get-or-create the workspace for an engagement (1+ JDs of one company).
 
@@ -369,7 +369,7 @@ Raw sources new, changed, or not yet distilled into facts.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### record_qa(entry, , derived_facts=None, calibration=None)
+#### record_qa(entry, `*`, derived_facts=None, calibration=None)
 
 Append a clarifying Q&A exchange; optionally distill it into facts.
 
@@ -387,7 +387,7 @@ have enough pairs (see [`CalibrationLog`](hired.alignment.calibration_log.html.m
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### refresh(mode='soft', , ingest_fn=None, apply=True)
+#### refresh(mode='soft', `*`, ingest_fn=None, apply=True)
 
 Refresh `info` from changed sources + undistilled Q&A.
 
@@ -460,13 +460,13 @@ Convert to dictionary for template rendering.
 * **Return type:**
   [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* hired.DefaultAIAgent(, model='default', api_key=None)
+### *class* hired.DefaultAIAgent(`*`, model='default', api_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Default AI agent implementation (mock).
 
-### *class* hired.JDWorkspace(kb, jd_id, , store=None)
+### *class* hired.JDWorkspace(kb, jd_id, `*`, store=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -492,7 +492,7 @@ Keys of archived prior versions of a job’s report (chronological).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### save_alignment(draft, , job_id=None)
+#### save_alignment(draft, `*`, job_id=None)
 
 Finalize an analyst-drafted alignment report and save it; return it.
 
@@ -519,7 +519,7 @@ Persist a company/people research report (keyed by company name).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### save_report(job_id, data, , archive=True)
+#### save_report(job_id, data, `*`, archive=True)
 
 Persist the current alignment report, archiving the prior one first.
 
@@ -911,7 +911,7 @@ Convert to LangChain model kwargs.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* hired.LLMResumeAgent(, model='gpt-4o-mini', client=None, api_key=None)
+### *class* hired.LLMResumeAgent(`*`, model='gpt-4o-mini', client=None, api_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -953,7 +953,7 @@ Convert to dictionary.
 * **Return type:**
   [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* hired.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None)
+### *class* hired.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -969,7 +969,7 @@ One atomic requirement extracted verbatim from a job description.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.RequirementRecord(, requirement, match_state=MatchState.UNKNOWN, field_completeness=FieldCompleteness.OPEN, bucket=None, match_type=MatchType.NONE, candidate_level=0, gap_size=0, source_skill=None, adjacency_basis=None, transferability=None, closeability=None, close_method=None, time_to_close=None, ai_leverage=AILeverage.NONE, confidence=ConfidenceLevel.LOW, uncertainty_reason=None, evidence=None, match_score=None, calibrated_decision=None, impact=3, info_gain=0.0, needs_clarification=False, talking_point=None)
+### *class* hired.RequirementRecord(`*`, requirement, match_state=MatchState.UNKNOWN, field_completeness=FieldCompleteness.OPEN, bucket=None, match_type=MatchType.NONE, candidate_level=0, gap_size=0, source_skill=None, adjacency_basis=None, transferability=None, closeability=None, close_method=None, time_to_close=None, ai_leverage=AILeverage.NONE, confidence=ConfidenceLevel.LOW, uncertainty_reason=None, evidence=None, match_score=None, calibrated_decision=None, impact=3, info_gain=0.0, needs_clarification=False, talking_point=None)
 
 Bases: `BaseModel`
 
@@ -983,7 +983,7 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 
 alias of [`ResumeSchemaExtended`](hired.base.html.md#hired.base.ResumeSchemaExtended)
 
-### *class* hired.ResumeExpertAgent(, llm_config=None, model_registry=None)
+### *class* hired.ResumeExpertAgent(`*`, llm_config=None, model_registry=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -999,7 +999,7 @@ search, and generation operations to produce complete resumes.
 'gpt-4'
 ```
 
-#### create_resume(session, , mode='standard', max_iterations=5)
+#### create_resume(session, `*`, mode='standard', max_iterations=5)
 
 Autonomously create resume using session as tool.
 
@@ -1014,7 +1014,7 @@ Operates in plan-and-execute pattern:
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### execute_plan(session, plan, , interactive=False, approval_callback=None)
+#### execute_plan(session, plan, `*`, interactive=False, approval_callback=None)
 
 Execute a plan step by step.
 
@@ -1027,7 +1027,7 @@ Execute a plan step by step.
 * **Returns:**
   Dict with execution results and final outputs
 
-#### propose_plan(session, , mode='standard')
+#### propose_plan(session, `*`, mode='standard')
 
 Generate execution plan for resume creation.
 
@@ -1045,7 +1045,7 @@ Uses LLM to interpret instruction and modify plan accordingly.
 * **Return type:**
   [`Plan`](hired.resume_agent.html.md#hired.resume_agent.Plan)
 
-### *class* hired.ResumeSchema(, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None)
+### *class* hired.ResumeSchema(`*`, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None)
 
 Bases: `BaseModel`
 
@@ -1053,7 +1053,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.ResumeSchemaExtended(, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None, \*\*extra_data)
+### *class* hired.ResumeSchemaExtended(`*`, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None, \*\*extra_data)
 
 Bases: [`ResumeSchema`](hired.resumejson_pydantic_models.html.md#hired.resumejson_pydantic_models.ResumeSchema)
 
@@ -1066,7 +1066,7 @@ but allows additional fields to be stored for custom sections.
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.ResumeSession(job_info, candidate_info, , mode=OperationMode.MANUAL, system_prompt=None, max_recent_turns=10, llm_config=None, model_registry=None, auto_persist=True, data_dir=None, name=None)
+### *class* hired.ResumeSession(job_info, candidate_info, `*`, mode=OperationMode.MANUAL, system_prompt=None, max_recent_turns=10, llm_config=None, model_registry=None, auto_persist=True, data_dir=None, name=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -1113,7 +1113,7 @@ List all persisted sessions.
 * **Return type:**
   [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-#### *classmethod* load(session_id, , data_dir=None, llm_config=None)
+#### *classmethod* load(session_id, `*`, data_dir=None, llm_config=None)
 
 Load session from persistent storage.
 
@@ -1253,7 +1253,7 @@ Convert a JobResult to formatted text for resume generation.
 * **Returns:**
   Formatted text description
 
-### hired.mk_content_for_resume(candidate_info_src, job_info_src, , agent=None, validate=True, strict=False)
+### hired.mk_content_for_resume(candidate_info_src, job_info_src, `*`, agent=None, validate=True, strict=False)
 
 Generate resume content from candidate and job information.
 
@@ -1281,7 +1281,7 @@ Generate resume content from candidate and job information.
 >>> content = mk_content_for_resume(candidate_dict, jobs[0])
 ```
 
-### hired.mk_cover_letter(candidate_info, job_info, , tone='professional', format='text', output_path=None)
+### hired.mk_cover_letter(candidate_info, job_info, `*`, tone='professional', format='text', output_path=None)
 
 Generate and render a cover letter.
 
@@ -1312,7 +1312,7 @@ Generate and render a cover letter.
 ... )
 ```
 
-### hired.mk_resume(content, rendering=None, , output_path=None, strict=False)
+### hired.mk_resume(content, rendering=None, `*`, output_path=None, strict=False)
 
 Render resume content to final format.
 
@@ -1370,6 +1370,7 @@ Render the report as a Markdown string.
 | [`content`](hired.content.html.md#module-hired.content)                                       | Content generation logic and AI agent implementations.                             |
 | [`cover_letter`](hired.cover_letter.html.md#module-hired.cover_letter)                             | Cover letter generation functionality.                                             |
 | [`job_utils`](hired.job_utils.html.md#module-hired.job_utils)                                   | Utilities for working with job postings and matching them to resumes.              |
+| [`labels`](hired.labels.html.md#module-hired.labels)                                         | Section headings for rendered resumes, one packaged set per language.              |
 | [`matching`](hired.matching.html.md#module-hired.matching)                                     | Job matching and scoring utilities.                                                |
 | [`persistence`](hired.persistence.html.md#module-hired.persistence)                               | dol-based persistence foundation for hired (Storage v2).                           |
 | [`render`](hired.render.html.md#module-hired.render)                                         | Rendering pipeline and theme management.                                           |

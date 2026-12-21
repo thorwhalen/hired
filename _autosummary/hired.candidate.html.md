@@ -39,7 +39,7 @@ See `misc/docs/DESIGN.md` §5.
 | [`ConfidenceLevel`](#hired.candidate.ConfidenceLevel)(\*values)                          | Calibrated confidence in a claim (qualitative, not a raw probability).                   |
 | [`MatchState`](#hired.candidate.MatchState)(\*values)                               | Three-valued epistemic state — the core of the honesty contract.                         |
 
-### *class* hired.candidate.CandidateKnowledgeBase(user=None, , store=None)
+### *class* hired.candidate.CandidateKnowledgeBase(user=None, `*`, store=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -65,7 +65,7 @@ Persist a fact, returning its id.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### add_note(subject, text=None, , files=None)
+#### add_note(subject, text=None, `*`, files=None)
 
 Record volunteered info about a subject into its dossier.
 
@@ -77,7 +77,7 @@ sentence or a whole folder both land here.
 * **Return type:**
   [`TopicDossier`](hired.candidate.topics.html.md#hired.candidate.topics.TopicDossier)
 
-#### add_source(src, , name=None)
+#### add_source(src, `*`, name=None)
 
 Store a raw source (file path or bytes) and record its content digest.
 
@@ -92,7 +92,7 @@ re-reading everything. Facts extracted from a source cite it by this key.
 
 This candidate’s [`CalibrationLog`](hired.alignment.calibration_log.html.md#hired.alignment.calibration_log.CalibrationLog).
 
-#### facts(, category=None, tags=None, status=FactStatus.ASSERTED, include_negations=True)
+#### facts(`*`, category=None, tags=None, status=FactStatus.ASSERTED, include_negations=True)
 
 Iterate facts, optionally filtered by category/tags/status.
 
@@ -114,7 +114,7 @@ same source are superseded, and the source stops being pending. Returns
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-#### jd(jd_id, , company=None, label=None)
+#### jd(jd_id, `*`, company=None, label=None)
 
 Get-or-create the workspace for an engagement (1+ JDs of one company).
 
@@ -151,7 +151,7 @@ Raw sources new, changed, or not yet distilled into facts.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### record_qa(entry, , derived_facts=None, calibration=None)
+#### record_qa(entry, `*`, derived_facts=None, calibration=None)
 
 Append a clarifying Q&A exchange; optionally distill it into facts.
 
@@ -169,7 +169,7 @@ have enough pairs (see [`CalibrationLog`](hired.alignment.calibration_log.html.m
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### refresh(mode='soft', , ingest_fn=None, apply=True)
+#### refresh(mode='soft', `*`, ingest_fn=None, apply=True)
 
 Refresh `info` from changed sources + undistilled Q&A.
 
@@ -260,7 +260,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 Whether a fact is current or has been superseded by a newer one.
 
-### *class* hired.candidate.JDWorkspace(kb, jd_id, , store=None)
+### *class* hired.candidate.JDWorkspace(kb, jd_id, `*`, store=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -286,7 +286,7 @@ Keys of archived prior versions of a job’s report (chronological).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### save_alignment(draft, , job_id=None)
+#### save_alignment(draft, `*`, job_id=None)
 
 Finalize an analyst-drafted alignment report and save it; return it.
 
@@ -313,7 +313,7 @@ Persist a company/people research report (keyed by company name).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### save_report(job_id, data, , archive=True)
+#### save_report(job_id, data, `*`, archive=True)
 
 Persist the current alignment report, archiving the prior one first.
 
@@ -401,7 +401,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 Where a piece of provenance came from.
 
-### *class* hired.candidate.TopicDossier(base_dir, , name=None)
+### *class* hired.candidate.TopicDossier(base_dir, `*`, name=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -452,14 +452,14 @@ Names of attached detail files.
 
 The dossier’s overview markdown (the entry point), or `None`.
 
-### hired.candidate.fact_from_record(record, , source_kind, source_id='', subject='me')
+### hired.candidate.fact_from_record(record, `*`, source_kind, source_id='', subject='me')
 
 Build a (not-yet-persisted) [`Fact`](#hired.candidate.Fact) from a record dict.
 
 * **Return type:**
   [`Fact`](hired.candidate.base.html.md#hired.candidate.base.Fact)
 
-### hired.candidate.ingest_facts(kb, records, , source_kind, source_id='', source_text=None, drop_unverified_quotes=True)
+### hired.candidate.ingest_facts(kb, records, `*`, source_kind, source_id='', source_text=None, drop_unverified_quotes=True)
 
 Validate, quote-check, and persist fact records; return persisted ids.
 
@@ -490,7 +490,7 @@ True when there is uningested source/Q&A material — a refresh is warranted.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.candidate.refresh(kb, mode='soft', , ingest_fn=None, apply=True)
+### hired.candidate.refresh(kb, mode='soft', `*`, ingest_fn=None, apply=True)
 
 Refresh `info` from changed sources + undistilled Q&A. See module docstring.
 

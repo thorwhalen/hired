@@ -23,14 +23,14 @@ A *record* is a lightweight dict:
 | [`ingest_facts`](#hired.candidate.ingest.ingest_facts)(kb, records, \*, source_kind[, ...])  | Validate, quote-check, and persist fact records; return persisted ids. |
 | [`verify_quote`](#hired.candidate.ingest.verify_quote)(quote, source_text)                   | True if `quote` is a verbatim substring of `source_text`.              |
 
-### hired.candidate.ingest.fact_from_record(record, , source_kind, source_id='', subject='me')
+### hired.candidate.ingest.fact_from_record(record, `*`, source_kind, source_id='', subject='me')
 
 Build a (not-yet-persisted) `Fact` from a record dict.
 
 * **Return type:**
   [`Fact`](hired.candidate.base.html.md#hired.candidate.base.Fact)
 
-### hired.candidate.ingest.ingest_facts(kb, records, , source_kind, source_id='', source_text=None, drop_unverified_quotes=True)
+### hired.candidate.ingest.ingest_facts(kb, records, `*`, source_kind, source_id='', source_text=None, drop_unverified_quotes=True)
 
 Validate, quote-check, and persist fact records; return persisted ids.
 

@@ -64,7 +64,7 @@ This works in Python 3.7+ because dicts preserve insertion order.
 * **Return type:**
   [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
-### hired.util.normalize_and_validate_resume(raw, , strict=True)
+### hired.util.normalize_and_validate_resume(raw, `*`, strict=True)
 
 Normalize and validate a resume-like mapping.
 
@@ -79,7 +79,7 @@ pydantic.ValidationError on failure.
 * **Return type:**
   [`ResumeSchemaExtended`](hired.base.html.md#hired.base.ResumeSchemaExtended)
 
-### hired.util.validate_resume_content_dict(content, , raise_errors=True)
+### hired.util.validate_resume_content_dict(content, `*`, raise_errors=True)
 
 Validate resume content using ResumeSchemaExtended (which allows extra fields).
 

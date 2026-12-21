@@ -35,27 +35,27 @@ True
 | [`CalibrationLog`](#hired.alignment.calibration_log.CalibrationLog)([store, false_accept_rate, ...])   | The user's calibration pairs and fitted calibrator, kept under `info/calibration/`.   |
 |----------------------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------|
 
-### *class* hired.alignment.calibration_log.CalibrationLog(store=None, , false_accept_rate=0.05, miss_rate=0.1)
+### *class* hired.alignment.calibration_log.CalibrationLog(store=None, `*`, false_accept_rate=0.05, miss_rate=0.1)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 The user’s calibration pairs and fitted calibrator, kept under `info/calibration/`.
 
-#### add(match_score, truth, , qa_id=None)
+#### add(match_score, truth, `*`, qa_id=None)
 
 Append one pair (the score before the answer, the truth the answer established).
 
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### add_and_refit(match_score, truth, , qa_id=None)
+#### add_and_refit(match_score, truth, `*`, qa_id=None)
 
 [`add()`](#hired.alignment.calibration_log.CalibrationLog.add) a pair, then refit and persist when ready; return the calibrator.
 
 * **Return type:**
   [`MatchCalibrator`](hired.alignment.calibration.html.md#hired.alignment.calibration.MatchCalibrator) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### fit(, persist=False)
+#### fit(`*`, persist=False)
 
 Fit on the logged pairs; `None` until [`ready()`](#hired.alignment.calibration_log.CalibrationLog.ready). `persist` saves the result.
 

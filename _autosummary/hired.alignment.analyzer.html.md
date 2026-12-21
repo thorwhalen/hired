@@ -65,7 +65,7 @@ replaces the lexical [`retrieve_facts()`](#hired.alignment.analyzer.retrieve_fac
 >>> LLMAlignmentAnalyzer(client=_Fake()).analyze(jd_text, facts)
 ```
 
-#### analyze(jd_text, facts, , job_id='job', job_title='', company='', requirements=None)
+#### analyze(jd_text, facts, `*`, job_id='job', job_title='', company='', requirements=None)
 
 A draft report: decompose (unless `requirements` given), judge, aggregate.
 
@@ -93,7 +93,7 @@ The LLM’s yes/no on whether `premise` establishes `hypothesis`.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.alignment.analyzer.aggregate_verdict(records, , apply_at=0.7, stretch_at=0.4, fit_bands=((0.85, FitBand.GREAT), (0.7, FitBand.GOOD), (0.5, FitBand.FAIR), (0.3, FitBand.WEAK), (0.0, FitBand.POOR)), class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
+### hired.alignment.analyzer.aggregate_verdict(records, `*`, apply_at=0.7, stretch_at=0.4, fit_bands=((0.85, FitBand.GREAT), (0.7, FitBand.GOOD), (0.5, FitBand.FAIR), (0.3, FitBand.WEAK), (0.0, FitBand.POOR)), class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
 
 The verdict and fit band, computed from classified records alone.
 
@@ -113,7 +113,7 @@ Confidence comes from how much of the JD is resolved, not from the LLM.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Verdict`](hired.alignment.base.html.md#hired.alignment.base.Verdict), [`FitBand`](hired.alignment.base.html.md#hired.alignment.base.FitBand)]
 
-### hired.alignment.analyzer.analyze_jd(workspace, jd_text, , job_id, job_title='', analyzer=None, requirements=None)
+### hired.alignment.analyzer.analyze_jd(workspace, jd_text, `*`, job_id, job_title='', analyzer=None, requirements=None)
 
 Analyse `jd_text` against the workspace candidate’s facts and persist it.
 
@@ -124,7 +124,7 @@ an [`LLMAlignmentAnalyzer`](#hired.alignment.analyzer.LLMAlignmentAnalyzer) on t
 * **Return type:**
   [`AlignmentReport`](hired.alignment.base.html.md#hired.alignment.base.AlignmentReport)
 
-### hired.alignment.analyzer.coverage(records, , class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
+### hired.alignment.analyzer.coverage(records, `*`, class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
 
 `(coverage, resolved_share)`: weighted bucket credit over resolved records,
 and the weighted share of records that are resolved at all.
@@ -134,7 +134,7 @@ Records must be classified (see [`classify()`](hired.alignment.rubric.html.md#hi
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`float`](https://docs.python.org/3/builtins/functions.html#float)]
 
-### hired.alignment.analyzer.make_embedding_retriever(embed=None, , min_similarity=0.0)
+### hired.alignment.analyzer.make_embedding_retriever(embed=None, `*`, min_similarity=0.0)
 
 A semantic `retrieve` for [`LLMAlignmentAnalyzer`](#hired.alignment.analyzer.LLMAlignmentAnalyzer): the `k` facts most
 cosine-similar to the requirement, so adjacent skills (RabbitMQ for a Kafka
@@ -157,7 +157,7 @@ Fact vectors are cached by text, so each fact is embedded once per retriever.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Fact`](hired.candidate.base.html.md#hired.candidate.base.Fact)]]
 
-### hired.alignment.analyzer.openai_embed(, client=None, model='text-embedding-3-small')
+### hired.alignment.analyzer.openai_embed(`*`, client=None, model='text-embedding-3-small')
 
 An `Embed` over OpenAI-style `client.embeddings.create` (`ai` extra).
 
@@ -166,7 +166,7 @@ An `Embed` over OpenAI-style `client.embeddings.create` (`ai` extra).
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]], [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]]
 
-### hired.alignment.analyzer.quote_is_grounded(quote, fact, , min_words=2)
+### hired.alignment.analyzer.quote_is_grounded(quote, fact, `*`, min_words=2)
 
 True when `quote` is a verbatim span (modulo case/whitespace) of `fact`,
 at least `min_words` long.
@@ -183,7 +183,7 @@ False
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.alignment.analyzer.retrieve_facts(requirement, facts, , k=5, small_kb_passes_all=True)
+### hired.alignment.analyzer.retrieve_facts(requirement, facts, `*`, k=5, small_kb_passes_all=True)
 
 The `k` facts sharing the most words with the requirement.
 

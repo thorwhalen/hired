@@ -14,7 +14,7 @@ where deeper detail lives. Reach a dossier via
 | [`TopicDossier`](#hired.candidate.topics.TopicDossier)(base_dir, \*[, name])   | One subject's dossier: an `overview.md` plus optional attached files.   |
 |---------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
 
-### *class* hired.candidate.topics.TopicDossier(base_dir, , name=None)
+### *class* hired.candidate.topics.TopicDossier(base_dir, `*`, name=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

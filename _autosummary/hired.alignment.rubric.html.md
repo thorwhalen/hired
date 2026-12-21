@@ -19,7 +19,7 @@ See `misc/docs/DESIGN.md` §7.
 | [`classify`](#hired.alignment.rubric.classify)(record)                                    | Fill `gap_size` and `bucket` (and `needs_clarification`) in place.                                 |
 | [`compute_gap_size`](#hired.alignment.rubric.compute_gap_size)(required_level, candidate_level)   | Residual gap, floored at zero.                                                                     |
 
-### hired.alignment.rubric.apply_ai_leverage(closeability, ai_leverage, , skill_type, is_tacit=False)
+### hired.alignment.rubric.apply_ai_leverage(closeability, ai_leverage, `*`, skill_type, is_tacit=False)
 
 Soften a *codified* gap’s closeability by the candidate’s AI leverage.
 

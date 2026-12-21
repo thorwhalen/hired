@@ -23,7 +23,7 @@ Pydantic models for resume json schema
 | [`VolunteerItem`](#hired.resumejson_pydantic_models.VolunteerItem)(\*[, organization, position, ...])  |    |
 | [`WorkItem`](#hired.resumejson_pydantic_models.WorkItem)(\*[, name, location, description, ...])  |    |
 
-### *class* hired.resumejson_pydantic_models.Award(, title=None, date=None, awarder=None, summary=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Award(`*`, title=None, date=None, awarder=None, summary=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -31,7 +31,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Basics(, name=None, label=None, image=None, email=None, phone=None, url=None, summary=None, location=None, profiles=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Basics(`*`, name=None, label=None, image=None, email=None, phone=None, url=None, summary=None, location=None, profiles=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -39,7 +39,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Certificate(, name=None, date=None, url=None, issuer=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Certificate(`*`, name=None, date=None, url=None, issuer=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -47,7 +47,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.EducationItem(, institution=None, url=None, area=None, studyType=None, startDate=None, endDate=None, score=None, courses=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.EducationItem(`*`, institution=None, url=None, area=None, studyType=None, startDate=None, endDate=None, score=None, courses=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -55,7 +55,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Interest(, name=None, keywords=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Interest(`*`, name=None, keywords=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -71,7 +71,7 @@ Bases: `RootModel[Annotated[str, StringConstraints]]`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Language(, language=None, fluency=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Language(`*`, language=None, fluency=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -79,7 +79,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Location(, address=None, postalCode=None, city=None, countryCode=None, region=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Location(`*`, address=None, postalCode=None, city=None, countryCode=None, region=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -87,7 +87,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Meta(, canonical=None, version=None, lastModified=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Meta(`*`, canonical=None, version=None, lastModified=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -95,7 +95,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Profile(, network=None, username=None, url=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Profile(`*`, network=None, username=None, url=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -103,7 +103,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Project(, name=None, description=None, highlights=None, keywords=None, startDate=None, endDate=None, url=None, roles=None, entity=None, type=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Project(`*`, name=None, description=None, highlights=None, keywords=None, startDate=None, endDate=None, url=None, roles=None, entity=None, type=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -111,7 +111,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Publication(, name=None, publisher=None, releaseDate=None, url=None, summary=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Publication(`*`, name=None, publisher=None, releaseDate=None, url=None, summary=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -119,7 +119,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Reference(, name=None, reference=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Reference(`*`, name=None, reference=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -127,7 +127,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.ResumeSchema(, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None)
+### *class* hired.resumejson_pydantic_models.ResumeSchema(`*`, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None)
 
 Bases: `BaseModel`
 
@@ -135,7 +135,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.Skill(, name=None, level=None, keywords=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.Skill(`*`, name=None, level=None, keywords=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -143,7 +143,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.VolunteerItem(, organization=None, position=None, url=None, startDate=None, endDate=None, summary=None, highlights=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.VolunteerItem(`*`, organization=None, position=None, url=None, startDate=None, endDate=None, summary=None, highlights=None, \*\*extra_data)
 
 Bases: `BaseModel`
 
@@ -151,7 +151,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### *class* hired.resumejson_pydantic_models.WorkItem(, name=None, location=None, description=None, position=None, url=None, startDate=None, endDate=None, summary=None, highlights=None, \*\*extra_data)
+### *class* hired.resumejson_pydantic_models.WorkItem(`*`, name=None, location=None, description=None, position=None, url=None, startDate=None, endDate=None, summary=None, highlights=None, \*\*extra_data)
 
 Bases: `BaseModel`
 

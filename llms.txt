@@ -2,21 +2,20 @@
 
 > Streamline the job application process for job seekers - with AI obvs!
 
-
 ## Pages
 
 - [hired](index.html.md): AI-assisted job applications: tailor a resume to a job, render it (PDF/HTML),
-- [API reference](api.html.md): | &#96;hired&#96;   | Public API for the hired package.   |
+- [API reference](api.html.md): | hired | Public API for the hired package. |
 - [hired](_autosummary/hired.html.md): Public API for the hired package.
 - [hired.alignment](_autosummary/hired.alignment.html.md): JD-vs-candidate alignment: classify each requirement honestly into four buckets.
 - [hired.alignment.analyzer](_autosummary/hired.alignment.analyzer.html.md): Library-mode autonomous alignment analysis, driven by an injected LLM.
-- [hired.alignment.assemble](_autosummary/hired.alignment.assemble.html.md): Deterministically finalize an analyst-drafted &#96;AlignmentReport&#96;.
+- [hired.alignment.assemble](_autosummary/hired.alignment.assemble.html.md): Deterministically finalize an analyst-drafted AlignmentReport.
 - [hired.alignment.base](_autosummary/hired.alignment.base.html.md): Schemas for JD-vs-candidate alignment analysis.
 - [hired.alignment.calibration](_autosummary/hired.alignment.calibration.html.md): Calibrated confidence: multi-sample consistency and a conformal ask/auto-decide rule.
 - [hired.alignment.calibration_log](_autosummary/hired.alignment.calibration_log.html.md): Collect held-out (score, truth) pairs from answered clarifications and fit a calibrator.
 - [hired.alignment.diff](_autosummary/hired.alignment.diff.html.md): Deterministic diff between two alignment reports.
 - [hired.alignment.elicitation](_autosummary/hired.alignment.elicitation.html.md): The honesty loop: rank unknowns into the most informative questions first.
-- [hired.alignment.report](_autosummary/hired.alignment.report.html.md): Render an &#96;AlignmentReport&#96; to Markdown or HTML.
+- [hired.alignment.report](_autosummary/hired.alignment.report.html.md): Render an AlignmentReport to Markdown or HTML.
 - [hired.alignment.rubric](_autosummary/hired.alignment.rubric.html.md): Deterministic bucket assignment — the two-axis rubric in code.
 - [hired.ats_checker](_autosummary/hired.ats_checker.html.md): ATS (Applicant Tracking System) compatibility checker.
 - [hired.base](_autosummary/hired.base.html.md): Core data models and protocols for the hired package.
@@ -32,6 +31,7 @@
 - [hired.content](_autosummary/hired.content.html.md): Content generation logic and AI agent implementations.
 - [hired.cover_letter](_autosummary/hired.cover_letter.html.md): Cover letter generation functionality.
 - [hired.job_utils](_autosummary/hired.job_utils.html.md): Utilities for working with job postings and matching them to resumes.
+- [hired.labels](_autosummary/hired.labels.html.md): Section headings for rendered resumes, one packaged set per language.
 - [hired.matching](_autosummary/hired.matching.html.md): Job matching and scoring utilities.
 - [hired.persistence](_autosummary/hired.persistence.html.md): dol-based persistence foundation for hired (Storage v2).
 - [hired.persistence.base](_autosummary/hired.persistence.base.html.md): Canonical data root, filesystem codecs, and the two-level candidate layout.
@@ -51,18 +51,18 @@
 - [hired.search.sources.adzuna](_autosummary/hired.search.sources.adzuna.html.md): Adzuna source adapter.
 - [hired.search.sources.jobspy](_autosummary/hired.search.sources.jobspy.html.md): JobSpy source adapter.
 - [hired.search.sources.usajobs](_autosummary/hired.search.sources.usajobs.html.md): USAJobs source adapter.
-- [hired.taxonomy](_autosummary/hired.taxonomy.html.md): Skills taxonomy (ESCO + O&#92;&#42;NET) and skill adjacency for alignment’s Axis A.
-- [hired.taxonomy.base](_autosummary/hired.taxonomy.base.html.md): Schemas and on-disk layout for the skills taxonomy (ESCO + O&#92;&#42;NET).
-- [hired.taxonomy.build](_autosummary/hired.taxonomy.build.html.md): Build the skills taxonomy into the data root, and load it back as a &#96;SkillIndex&#96;.
-- [hired.taxonomy.embed](_autosummary/hired.taxonomy.embed.html.md): The label-embedding seam (the &#96;embeddings&#96; extra).
+- [hired.taxonomy](_autosummary/hired.taxonomy.html.md): Skills taxonomy (ESCO + O&#42;NET) and skill adjacency for alignment’s Axis A.
+- [hired.taxonomy.base](_autosummary/hired.taxonomy.base.html.md): Schemas and on-disk layout for the skills taxonomy (ESCO + O&#42;NET).
+- [hired.taxonomy.build](_autosummary/hired.taxonomy.build.html.md): Build the skills taxonomy into the data root, and load it back as a SkillIndex.
+- [hired.taxonomy.embed](_autosummary/hired.taxonomy.embed.html.md): The label-embedding seam (the embeddings extra).
 - [hired.taxonomy.graph](_autosummary/hired.taxonomy.graph.html.md): Skill relatedness from occupational co-occurrence (pure Python, no numpy).
 - [hired.taxonomy.index](_autosummary/hired.taxonomy.index.html.md): Query a built skills taxonomy: resolve skill text, score adjacency (Axis A).
-- [hired.taxonomy.sources](_autosummary/hired.taxonomy.sources.html.md): Fetch the ESCO and O&#92;&#42;NET taxonomies into &#96;SkillNode&#96; / &#96;Occupation&#96;.
+- [hired.taxonomy.sources](_autosummary/hired.taxonomy.sources.html.md): Fetch the ESCO and O&#42;NET taxonomies into SkillNode / Occupation.
 - [hired.tools](_autosummary/hired.tools.html.md): High-level orchestration functions - the main API.
 - [hired.tracking](_autosummary/hired.tracking.html.md): Application tracking system for managing job applications.
 - [hired.util](_autosummary/hired.util.html.md): Utilities for external dependencies and general helpers.
-- [For AI agents](ai-agents.html.md): &#96;hired&#96; ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on &#42;&#42;2026-11-21 17:52 UTC&#42;&#42; from commit &lt;a href="https://github.com/tho...
+- [For AI agents](ai-agents.html.md): hired ships artifacts for coding agents alongside its code. This page lists
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-21 09:44 UTC from commit eb9ad8b on branch main, for hired 0...
 
 ## Optional
 

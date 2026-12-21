@@ -61,7 +61,7 @@ injected-LLM analyzer ([`hired.alignment.analyzer`](hired.alignment.analyzer.htm
 
 The operations the `hired` command exposes (SSOT for every surface).
 
-### hired.cli.add_source(path, , name=None, user=None)
+### hired.cli.add_source(path, `*`, name=None, user=None)
 
 Store a raw source document (CV, bio, publication list…) for a candidate.
 
@@ -70,7 +70,7 @@ Prints the source key. Its facts are added later with `ingest`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.cli.align(jd, , jd_text, job_id=None, job_title='', company=None, model=None, n_samples=1, nli=False, user=None)
+### hired.cli.align(jd, `*`, jd_text, job_id=None, job_title='', company=None, model=None, n_samples=1, nli=False, user=None)
 
 Analyse a raw job description (the file `jd_text`) with an LLM and save the report.
 
@@ -85,7 +85,7 @@ adds an entailment check on every match.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.cli.analyze(report, jd, , job_id=None, company=None, user=None)
+### hired.cli.analyze(report, jd, `*`, job_id=None, company=None, user=None)
 
 Finalize an analyst-drafted alignment report (JSON) and save it under engagement `jd`.
 
@@ -97,7 +97,7 @@ archived). Prints the saved job id and the resulting verdict line.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.cli.build_skill_index(, embeddings=False, no_onet=False, refresh=False)
+### hired.cli.build_skill_index(`*`, embeddings=False, no_onet=False, refresh=False)
 
 Download ESCO (+ O\*NET) and build the skill-adjacency taxonomy (tens of minutes).
 
@@ -108,14 +108,14 @@ CC BY 4.0 attribution (`NOTICE.md`) go under `<data root>/taxonomy/`.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### hired.cli.facts(, category=None, tag=None, user=None)
+### hired.cli.facts(`*`, category=None, tag=None, user=None)
 
 List a candidate’s current (asserted) fact statements.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### hired.cli.ingest(records, , source=None, user=None)
+### hired.cli.ingest(records, `*`, source=None, user=None)
 
 Add extracted fact records (a JSON list) to a candidate’s knowledge base.
 
@@ -129,14 +129,14 @@ Without it, the facts are recorded as externally sourced.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### hired.cli.jds(, user=None)
+### hired.cli.jds(`*`, user=None)
 
 List a candidate’s engagements (one per company; 1+ roles each).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### hired.cli.report(jd, job_id=None, , fmt='markdown', output=None, user=None)
+### hired.cli.report(jd, job_id=None, `*`, fmt='markdown', output=None, user=None)
 
 Render a saved alignment report (`--fmt markdown|html`).
 
@@ -147,14 +147,14 @@ otherwise it is printed.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.cli.reports(jd, , user=None)
+### hired.cli.reports(jd, `*`, user=None)
 
 List the job ids that have an alignment report in engagement `jd`.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### hired.cli.skill_adjacency(requirement, candidate_skills, , k=3, alpha=0.5)
+### hired.cli.skill_adjacency(requirement, candidate_skills, `*`, k=3, alpha=0.5)
 
 Rank the candidate’s skills (comma-separated) by adjacency to `requirement`.
 
@@ -164,21 +164,21 @@ Each line: blended score, suggested transferability band, and the evidence
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### hired.cli.skill_lookup(text, , k=5)
+### hired.cli.skill_lookup(text, `*`, k=5)
 
 Taxonomy skills matching `text` (score, how matched, label, source, id).
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-### hired.cli.status(, user=None)
+### hired.cli.status(`*`, user=None)
 
 Summarize a candidate’s knowledge base: counts, pending material, engagements.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### hired.cli.synopsis(, regenerate=False, user=None)
+### hired.cli.synopsis(`*`, regenerate=False, user=None)
 
 Print a candidate’s synopsis (`--regenerate` rebuilds it from the facts).
 

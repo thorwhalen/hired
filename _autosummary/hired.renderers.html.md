@@ -9,7 +9,7 @@ Contains various renderer backends for different output formats.
 |----------------------------------------------------------------------------------------|--------------------------------------------------------------|
 | [`RenderCVRenderer`](#hired.renderers.RenderCVRenderer)([strict_validation]) | Renderer that uses RenderCV for high-quality PDF generation. |
 
-### *class* hired.renderers.HTMLRenderer(, theme_registry=None)
+### *class* hired.renderers.HTMLRenderer(`*`, theme_registry=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

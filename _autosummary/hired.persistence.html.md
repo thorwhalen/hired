@@ -39,7 +39,7 @@ See `misc/docs/DESIGN.md` §4 for the full layout and rationale.
 | [`JDStore`](#hired.persistence.JDStore)(user, jd_id, \*[, root]) | Per-engagement storage under `users/<user>/jds/<jd_id>/`.                |
 | [`Repository`](#hired.persistence.Repository)(store, \*[, model])   | Validated CRUD over a `MutableMapping` for a single pydantic model type. |
 
-### *class* hired.persistence.JDStore(user, jd_id, , root=None)
+### *class* hired.persistence.JDStore(user, jd_id, `*`, root=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -61,7 +61,7 @@ research, and interview-prep briefings for that company’s role(s).
 'Acme'
 ```
 
-### *class* hired.persistence.Repository(store, , model=None)
+### *class* hired.persistence.Repository`M: ~pydantic.main.BaseModel`(store, `*`, model=None)
 
 Bases: [`Generic`](https://docs.python.org/3/library/typing.html#typing.Generic)[`M`]
 
@@ -77,7 +77,7 @@ Derive the storage key for an item (defaults to its `id` field).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### *class* hired.persistence.UserStore(user=None, , root=None)
+### *class* hired.persistence.UserStore(user=None, `*`, root=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -128,14 +128,14 @@ A `MutableMapping` of raw `bytes`; keys are real filenames (extension kept).
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]
 
-### hired.persistence.ensure_v2(user=None, , root=None)
+### hired.persistence.ensure_v2(user=None, `*`, root=None)
 
 Migrate the user to v2 if a legacy layout is detected. Returns True if migrated.
 
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.persistence.is_legacy_layout(user=None, , root=None)
+### hired.persistence.is_legacy_layout(user=None, `*`, root=None)
 
 True iff any legacy v1 flat directory remains for this user.
 
@@ -157,7 +157,7 @@ work transparently.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### hired.persistence.list_jds(user=None, , root=None)
+### hired.persistence.list_jds(user=None, `*`, root=None)
 
 Engagement ids under `users/<user>/jds/` (sorted; empty if none).
 
@@ -199,7 +199,7 @@ unified. No-op otherwise. Returns True iff a copy happened.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.persistence.migrate_user_to_v2(user=None, , root=None, company_of=None, dry_run=False)
+### hired.persistence.migrate_user_to_v2(user=None, `*`, root=None, company_of=None, dry_run=False)
 
 Migrate one user’s flat v1 data to the v2 layout. Returns the move plan.
 
@@ -234,14 +234,14 @@ name (even `""`) is validated, never silently replaced by the default.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.persistence.user_base(user=None, , root=None)
+### hired.persistence.user_base(user=None, `*`, root=None)
 
 Filesystem base for a candidate: `<root>` or `<data>/users/<user>`.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.persistence.validate_name(name, , kind='name')
+### hired.persistence.validate_name(name, `*`, kind='name')
 
 Return `name` if it is a safe, portable single path segment, else raise.
 

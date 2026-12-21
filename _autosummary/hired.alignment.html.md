@@ -111,7 +111,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 The four alignment buckets.
 
-### *class* hired.alignment.Clarification(, requirement_id, question, fills_field='', reason='', info_gain=0.0)
+### *class* hired.alignment.Clarification(`*`, requirement_id, question, fills_field='', reason='', info_gain=0.0)
 
 Bases: `BaseModel`
 
@@ -148,7 +148,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 What to do with a judgment: take it as a match, as no match, or ask.
 
-### *class* hired.alignment.Evidence(, quote, source_document_id='', locator='')
+### *class* hired.alignment.Evidence(`*`, quote, source_document_id='', locator='')
 
 Bases: `BaseModel`
 
@@ -199,7 +199,7 @@ replaces the lexical [`retrieve_facts()`](#hired.alignment.retrieve_facts), e.g.
 >>> LLMAlignmentAnalyzer(client=_Fake()).analyze(jd_text, facts)
 ```
 
-#### analyze(jd_text, facts, , job_id='job', job_title='', company='', requirements=None)
+#### analyze(jd_text, facts, `*`, job_id='job', job_title='', company='', requirements=None)
 
 A draft report: decompose (unless `requirements` given), judge, aggregate.
 
@@ -272,7 +272,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 How the candidate’s background relates to the requirement (Axis A).
 
-### *class* hired.alignment.NextAction(, action, addresses='', priority=1, expected_effect='')
+### *class* hired.alignment.NextAction(`*`, action, addresses='', priority=1, expected_effect='')
 
 Bases: `BaseModel`
 
@@ -300,7 +300,7 @@ Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Enum`](h
 
 How decision-critical a requirement is.
 
-### *class* hired.alignment.RequirementRecord(, requirement, match_state=MatchState.UNKNOWN, field_completeness=FieldCompleteness.OPEN, bucket=None, match_type=MatchType.NONE, candidate_level=0, gap_size=0, source_skill=None, adjacency_basis=None, transferability=None, closeability=None, close_method=None, time_to_close=None, ai_leverage=AILeverage.NONE, confidence=ConfidenceLevel.LOW, uncertainty_reason=None, evidence=None, match_score=None, calibrated_decision=None, impact=3, info_gain=0.0, needs_clarification=False, talking_point=None)
+### *class* hired.alignment.RequirementRecord(`*`, requirement, match_state=MatchState.UNKNOWN, field_completeness=FieldCompleteness.OPEN, bucket=None, match_type=MatchType.NONE, candidate_level=0, gap_size=0, source_skill=None, adjacency_basis=None, transferability=None, closeability=None, close_method=None, time_to_close=None, ai_leverage=AILeverage.NONE, confidence=ConfidenceLevel.LOW, uncertainty_reason=None, evidence=None, match_score=None, calibrated_decision=None, impact=3, info_gain=0.0, needs_clarification=False, talking_point=None)
 
 Bases: `BaseModel`
 
@@ -338,7 +338,7 @@ Bases: `BaseModel`
 
 Configuration for the model, should be a dictionary conforming to [`ConfigDict`][pydantic.config.ConfigDict].
 
-### hired.alignment.aggregate_verdict(records, , apply_at=0.7, stretch_at=0.4, fit_bands=((0.85, FitBand.GREAT), (0.7, FitBand.GOOD), (0.5, FitBand.FAIR), (0.3, FitBand.WEAK), (0.0, FitBand.POOR)), class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
+### hired.alignment.aggregate_verdict(records, `*`, apply_at=0.7, stretch_at=0.4, fit_bands=((0.85, FitBand.GREAT), (0.7, FitBand.GOOD), (0.5, FitBand.FAIR), (0.3, FitBand.WEAK), (0.0, FitBand.POOR)), class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
 
 The verdict and fit band, computed from classified records alone.
 
@@ -358,7 +358,7 @@ Confidence comes from how much of the JD is resolved, not from the LLM.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`Verdict`](hired.alignment.base.html.md#hired.alignment.base.Verdict), [`FitBand`](hired.alignment.base.html.md#hired.alignment.base.FitBand)]
 
-### hired.alignment.analyze_jd(workspace, jd_text, , job_id, job_title='', analyzer=None, requirements=None)
+### hired.alignment.analyze_jd(workspace, jd_text, `*`, job_id, job_title='', analyzer=None, requirements=None)
 
 Analyse `jd_text` against the workspace candidate’s facts and persist it.
 
@@ -369,7 +369,7 @@ an [`LLMAlignmentAnalyzer`](#hired.alignment.LLMAlignmentAnalyzer) on the `ai` e
 * **Return type:**
   [`AlignmentReport`](hired.alignment.base.html.md#hired.alignment.base.AlignmentReport)
 
-### hired.alignment.apply_ai_leverage(closeability, ai_leverage, , skill_type, is_tacit=False)
+### hired.alignment.apply_ai_leverage(closeability, ai_leverage, `*`, skill_type, is_tacit=False)
 
 Soften a *codified* gap’s closeability by the candidate’s AI leverage.
 
@@ -388,7 +388,7 @@ extend *breadth of codified knowledge*, not judgment or enduring aptitude.
 * **Return type:**
   [`Closeability`](hired.alignment.base.html.md#hired.alignment.base.Closeability)
 
-### hired.alignment.apply_calibration(record, samples, , calibrator=None, meaning=None, is_match=None)
+### hired.alignment.apply_calibration(record, samples, `*`, calibrator=None, meaning=None, is_match=None)
 
 Set `record`’s confidence from sampled judgments, and its decision if calibrated.
 
@@ -424,7 +424,7 @@ absence” rule). `UNKNOWN` on a CLOSED field is treated as a real gap.
 * **Return type:**
   [`Bucket`](hired.alignment.base.html.md#hired.alignment.base.Bucket) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### hired.alignment.calibrate_match(scores, labels, , false_accept_rate=0.05, miss_rate=0.1)
+### hired.alignment.calibrate_match(scores, labels, `*`, false_accept_rate=0.05, miss_rate=0.1)
 
 Fit the ask/auto-decide rule on held-out judgments with known truth.
 
@@ -454,7 +454,7 @@ Residual gap, floored at zero.
 * **Return type:**
   [`int`](https://docs.python.org/3/builtins/functions.html#int)
 
-### hired.alignment.confidence_level(agreement, , high=0.9, medium=0.6)
+### hired.alignment.confidence_level(agreement, `*`, high=0.9, medium=0.6)
 
 A `ConfidenceLevel` from sampled agreement rather than self-report.
 
@@ -466,7 +466,7 @@ A `ConfidenceLevel` from sampled agreement rather than self-report.
 * **Return type:**
   [`ConfidenceLevel`](hired.candidate.base.html.md#hired.candidate.base.ConfidenceLevel)
 
-### hired.alignment.coverage(records, , class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
+### hired.alignment.coverage(records, `*`, class_weights={RequirementClass.DIFFERENTIATOR: 2.0, RequirementClass.GATE_KEEPER: 3.0, RequirementClass.VALUE_ADD: 1.0}, bucket_credit={Bucket.ADJACENT_TRANSFERABLE: 0.5, Bucket.GAP_HARD: 0.0, Bucket.GAP_LEARNABLE: 0.25, Bucket.STRONG_MATCH: 1.0})
 
 `(coverage, resolved_share)`: weighted bucket credit over resolved records,
 and the weighted share of records that are resolved at all.
@@ -552,7 +552,7 @@ requirements left. This is the sharpest stop criterion from the research.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.alignment.make_embedding_retriever(embed=None, , min_similarity=0.0)
+### hired.alignment.make_embedding_retriever(embed=None, `*`, min_similarity=0.0)
 
 A semantic `retrieve` for [`LLMAlignmentAnalyzer`](#hired.alignment.LLMAlignmentAnalyzer): the `k` facts most
 cosine-similar to the requirement, so adjacent skills (RabbitMQ for a Kafka
@@ -575,7 +575,7 @@ Fact vectors are cached by text, so each fact is embedded once per retriever.
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[`...`](https://docs.python.org/3/builtins/constants.html#Ellipsis), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Fact`](hired.candidate.base.html.md#hired.candidate.base.Fact)]]
 
-### hired.alignment.match_share(samples, , is_match=None)
+### hired.alignment.match_share(samples, `*`, is_match=None)
 
 The share of sampled judgments that say “match”: a score in `[0, 1]`.
 
@@ -590,7 +590,7 @@ By default a sample matches when it is (or names) `MatchState.CONFIRMED`;
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### hired.alignment.openai_embed(, client=None, model='text-embedding-3-small')
+### hired.alignment.openai_embed(`*`, client=None, model='text-embedding-3-small')
 
 An `Embed` over OpenAI-style `client.embeddings.create` (`ai` extra).
 
@@ -599,7 +599,7 @@ An `Embed` over OpenAI-style `client.embeddings.create` (`ai` extra).
 * **Return type:**
   [`Callable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Callable)[[[`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]], [`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`Sequence`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Sequence)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]]
 
-### hired.alignment.quote_is_grounded(quote, fact, , min_words=2)
+### hired.alignment.quote_is_grounded(quote, fact, `*`, min_words=2)
 
 True when `quote` is a verbatim span (modulo case/whitespace) of `fact`,
 at least `min_words` long.
@@ -616,7 +616,7 @@ False
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.alignment.rank_clarifications(records, , max_questions=None, min_info_gain=0.0)
+### hired.alignment.rank_clarifications(records, `*`, max_questions=None, min_info_gain=0.0)
 
 Produce clarifying questions for askable records, highest info-gain first.
 
@@ -666,7 +666,7 @@ Render the report as a Markdown string.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.alignment.retrieve_facts(requirement, facts, , k=5, small_kb_passes_all=True)
+### hired.alignment.retrieve_facts(requirement, facts, `*`, k=5, small_kb_passes_all=True)
 
 The `k` facts sharing the most words with the requirement.
 
@@ -689,7 +689,7 @@ sharing no word are dropped (none if none do). For large KBs, inject [`make_embe
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Fact`](hired.candidate.base.html.md#hired.candidate.base.Fact)]
 
-### hired.alignment.semantic_consistency(samples, , meaning=None)
+### hired.alignment.semantic_consistency(samples, `*`, meaning=None)
 
 The agreement of sampled answers, clustered by `meaning` (default: equality).
 

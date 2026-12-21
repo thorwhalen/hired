@@ -16,7 +16,7 @@ Implement:
 | [`FileContentSource`](#hired.content.FileContentSource)(path)                      | Implements ContentSource for file-based data.                    |
 | [`LLMResumeAgent`](#hired.content.LLMResumeAgent)(\*[, model, client, api_key]) | AI agent that tailors a candidate's profile to a job via an LLM. |
 
-### *class* hired.content.DefaultAIAgent(, model='default', api_key=None)
+### *class* hired.content.DefaultAIAgent(`*`, model='default', api_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -34,7 +34,7 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Implements ContentSource for file-based data.
 
-### *class* hired.content.LLMResumeAgent(, model='gpt-4o-mini', client=None, api_key=None)
+### *class* hired.content.LLMResumeAgent(`*`, model='gpt-4o-mini', client=None, api_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

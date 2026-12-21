@@ -13,7 +13,7 @@ HTML renderer implementation using Jinja2 templates.
 |-------------------------------------------------------------------------------------|----------------------------------|
 | [`HTMLRenderer`](#hired.renderers.html.HTMLRenderer)(\*[, theme_registry]) | Renders resume to HTML or PDF.   |
 
-### *class* hired.renderers.html.HTMLRenderer(, theme_registry=None)
+### *class* hired.renderers.html.HTMLRenderer(`*`, theme_registry=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -25,7 +25,7 @@ Process:
 > * Render via Jinja2 template.
 > * If PDF: use WeasyPrint if available, else fallback minimal PDF builder.
 
-### *class* hired.renderers.html.ThemeRegistry(, themes_path=None)
+### *class* hired.renderers.html.ThemeRegistry(`*`, themes_path=None)
 
 Bases: [`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 

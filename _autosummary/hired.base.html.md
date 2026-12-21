@@ -78,13 +78,13 @@ Register a renderer class for a specific format.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* hired.base.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None)
+### *class* hired.base.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Configuration for resume rendering.
 
-### *class* hired.base.ResumeSchemaExtended(, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None, \*\*extra_data)
+### *class* hired.base.ResumeSchemaExtended(`*`, field_schema=None, basics=None, work=None, volunteer=None, education=None, awards=None, certificates=None, publications=None, skills=None, languages=None, interests=None, references=None, projects=None, meta=None, \*\*extra_data)
 
 Bases: [`ResumeSchema`](hired.resumejson_pydantic_models.html.md#hired.resumejson_pydantic_models.ResumeSchema)
 

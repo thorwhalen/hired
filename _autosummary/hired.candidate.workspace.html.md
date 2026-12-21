@@ -16,7 +16,7 @@ Obtain one via `kb.jd(jd_id, company=..., label=...)` — never construct direct
 | [`JDWorkspace`](#hired.candidate.workspace.JDWorkspace)(kb, jd_id, \*[, store])   | Reports, company research, interview-prep briefings, and parsed jobs for one engagement.   |
 |----------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
 
-### *class* hired.candidate.workspace.JDWorkspace(kb, jd_id, , store=None)
+### *class* hired.candidate.workspace.JDWorkspace(kb, jd_id, `*`, store=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -42,7 +42,7 @@ Keys of archived prior versions of a job’s report (chronological).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### save_alignment(draft, , job_id=None)
+#### save_alignment(draft, `*`, job_id=None)
 
 Finalize an analyst-drafted alignment report and save it; return it.
 
@@ -69,7 +69,7 @@ Persist a company/people research report (keyed by company name).
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### save_report(job_id, data, , archive=True)
+#### save_report(job_id, data, `*`, archive=True)
 
 Persist the current alignment report, archiving the prior one first.
 

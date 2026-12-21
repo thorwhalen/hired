@@ -11,7 +11,7 @@ store from [`hired.persistence.base`](hired.persistence.base.html.md#module-hire
 | [`Repository`](#hired.persistence.repository.Repository)(store, \*[, model])   | Validated CRUD over a `MutableMapping` for a single pydantic model type.   |
 |-----------------------------------------------------------------------------------|----------------------------------------------------------------------------|
 
-### *class* hired.persistence.repository.Repository(store, , model=None)
+### *class* hired.persistence.repository.Repository`M: ~pydantic.main.BaseModel`(store, `*`, model=None)
 
 Bases: [`Generic`](https://docs.python.org/3/library/typing.html#typing.Generic)[`M`]
 

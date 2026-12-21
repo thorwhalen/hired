@@ -19,6 +19,7 @@
    content
    cover_letter
    job_utils
+   labels
    matching
    persistence
    render

@@ -32,7 +32,7 @@ Architecture follows supervisor-worker pattern with:
 | [`SessionStore`](#hired.resume_agent.SessionStore)(\*[, data_dir])                       | Manages automatic persistence of resume sessions.                           |
 | [`Turn`](#hired.resume_agent.Turn)(role, content[, timestamp, metadata])         | A single conversation turn.                                                 |
 
-### *class* hired.resume_agent.ConversationMemory(, max_recent_turns=10)
+### *class* hired.resume_agent.ConversationMemory(`*`, max_recent_turns=10)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -77,7 +77,7 @@ Placeholder for summarization of old history.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* hired.resume_agent.DistillationAgent(, llm_config=None)
+### *class* hired.resume_agent.DistillationAgent(`*`, llm_config=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -85,7 +85,7 @@ Distills verbose text into concise, impactful statements.
 
 Uses DSPy-optimized prompts with metrics for conciseness and clarity.
 
-#### distill(verbose_text, , max_words=None, preserve_metrics=True)
+#### distill(verbose_text, `*`, max_words=None, preserve_metrics=True)
 
 Distill verbose text into concise statement.
 
@@ -99,7 +99,7 @@ Distill verbose text into concise statement.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### *class* hired.resume_agent.ExpansionAgent(, llm_config=None)
+### *class* hired.resume_agent.ExpansionAgent(`*`, llm_config=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -107,7 +107,7 @@ Expands brief bullet points into detailed achievement descriptions.
 
 Uses DSPy-optimized prompts for consistent, high-quality expansions.
 
-#### expand(brief_text, context, , target_length='detailed')
+#### expand(brief_text, context, `*`, target_length='detailed')
 
 Expand brief text into detailed description.
 
@@ -167,7 +167,7 @@ Generate completion for prompt.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### *class* hired.resume_agent.MatchingAgent(, llm_config=None)
+### *class* hired.resume_agent.MatchingAgent(`*`, llm_config=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -277,7 +277,7 @@ Check if all dependencies are satisfied.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### *class* hired.resume_agent.ResumeExpertAgent(, llm_config=None, model_registry=None)
+### *class* hired.resume_agent.ResumeExpertAgent(`*`, llm_config=None, model_registry=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -293,7 +293,7 @@ search, and generation operations to produce complete resumes.
 'gpt-4'
 ```
 
-#### create_resume(session, , mode='standard', max_iterations=5)
+#### create_resume(session, `*`, mode='standard', max_iterations=5)
 
 Autonomously create resume using session as tool.
 
@@ -308,7 +308,7 @@ Operates in plan-and-execute pattern:
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### execute_plan(session, plan, , interactive=False, approval_callback=None)
+#### execute_plan(session, plan, `*`, interactive=False, approval_callback=None)
 
 Execute a plan step by step.
 
@@ -321,7 +321,7 @@ Execute a plan step by step.
 * **Returns:**
   Dict with execution results and final outputs
 
-#### propose_plan(session, , mode='standard')
+#### propose_plan(session, `*`, mode='standard')
 
 Generate execution plan for resume creation.
 
@@ -339,7 +339,7 @@ Uses LLM to interpret instruction and modify plan accordingly.
 * **Return type:**
   [`Plan`](#hired.resume_agent.Plan)
 
-### *class* hired.resume_agent.ResumeSession(job_info, candidate_info, , mode=OperationMode.MANUAL, system_prompt=None, max_recent_turns=10, llm_config=None, model_registry=None, auto_persist=True, data_dir=None, name=None)
+### *class* hired.resume_agent.ResumeSession(job_info, candidate_info, `*`, mode=OperationMode.MANUAL, system_prompt=None, max_recent_turns=10, llm_config=None, model_registry=None, auto_persist=True, data_dir=None, name=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -386,7 +386,7 @@ List all persisted sessions.
 * **Return type:**
   [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-#### *classmethod* load(session_id, , data_dir=None, llm_config=None)
+#### *classmethod* load(session_id, `*`, data_dir=None, llm_config=None)
 
 Load session from persistent storage.
 
@@ -429,7 +429,7 @@ Switch between manual and auto operation modes.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* hired.resume_agent.SearchAgent(, llm_config=None)
+### *class* hired.resume_agent.SearchAgent(`*`, llm_config=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -437,7 +437,7 @@ Performs web searches to expand context about companies, technologies, etc.
 
 Integrates with search APIs to gather relevant information.
 
-#### search(query, , result_count=5)
+#### search(query, `*`, result_count=5)
 
 Search web for relevant information.
 
@@ -487,7 +487,7 @@ Update state with new information.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* hired.resume_agent.SessionStore(, data_dir=None)
+### *class* hired.resume_agent.SessionStore(`*`, data_dir=None)
 
 Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
@@ -524,7 +524,7 @@ Yields session metadata dicts.
 * **Return type:**
   [`Iterable`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Iterable)[[`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]
 
-#### load_session(session_id, , llm_config=None)
+#### load_session(session_id, `*`, llm_config=None)
 
 Load session from persistent storage.
 

@@ -2,19 +2,18 @@
 
 > Streamline the job application process for job seekers - with AI obvs!
 
-
 ## Pages in this subsection
 
 - [hired](hired.html.md): Public API for the hired package.
 - [hired.alignment](hired.alignment.html.md): JD-vs-candidate alignment: classify each requirement honestly into four buckets.
 - [hired.alignment.analyzer](hired.alignment.analyzer.html.md): Library-mode autonomous alignment analysis, driven by an injected LLM.
-- [hired.alignment.assemble](hired.alignment.assemble.html.md): Deterministically finalize an analyst-drafted &#96;AlignmentReport&#96;.
+- [hired.alignment.assemble](hired.alignment.assemble.html.md): Deterministically finalize an analyst-drafted AlignmentReport.
 - [hired.alignment.base](hired.alignment.base.html.md): Schemas for JD-vs-candidate alignment analysis.
 - [hired.alignment.calibration](hired.alignment.calibration.html.md): Calibrated confidence: multi-sample consistency and a conformal ask/auto-decide rule.
 - [hired.alignment.calibration_log](hired.alignment.calibration_log.html.md): Collect held-out (score, truth) pairs from answered clarifications and fit a calibrator.
 - [hired.alignment.diff](hired.alignment.diff.html.md): Deterministic diff between two alignment reports.
 - [hired.alignment.elicitation](hired.alignment.elicitation.html.md): The honesty loop: rank unknowns into the most informative questions first.
-- [hired.alignment.report](hired.alignment.report.html.md): Render an &#96;AlignmentReport&#96; to Markdown or HTML.
+- [hired.alignment.report](hired.alignment.report.html.md): Render an AlignmentReport to Markdown or HTML.
 - [hired.alignment.rubric](hired.alignment.rubric.html.md): Deterministic bucket assignment — the two-axis rubric in code.
 - [hired.ats_checker](hired.ats_checker.html.md): ATS (Applicant Tracking System) compatibility checker.
 - [hired.base](hired.base.html.md): Core data models and protocols for the hired package.
@@ -30,6 +29,7 @@
 - [hired.content](hired.content.html.md): Content generation logic and AI agent implementations.
 - [hired.cover_letter](hired.cover_letter.html.md): Cover letter generation functionality.
 - [hired.job_utils](hired.job_utils.html.md): Utilities for working with job postings and matching them to resumes.
+- [hired.labels](hired.labels.html.md): Section headings for rendered resumes, one packaged set per language.
 - [hired.matching](hired.matching.html.md): Job matching and scoring utilities.
 - [hired.persistence](hired.persistence.html.md): dol-based persistence foundation for hired (Storage v2).
 - [hired.persistence.base](hired.persistence.base.html.md): Canonical data root, filesystem codecs, and the two-level candidate layout.
@@ -49,13 +49,13 @@
 - [hired.search.sources.adzuna](hired.search.sources.adzuna.html.md): Adzuna source adapter.
 - [hired.search.sources.jobspy](hired.search.sources.jobspy.html.md): JobSpy source adapter.
 - [hired.search.sources.usajobs](hired.search.sources.usajobs.html.md): USAJobs source adapter.
-- [hired.taxonomy](hired.taxonomy.html.md): Skills taxonomy (ESCO + O&#92;&#42;NET) and skill adjacency for alignment’s Axis A.
-- [hired.taxonomy.base](hired.taxonomy.base.html.md): Schemas and on-disk layout for the skills taxonomy (ESCO + O&#92;&#42;NET).
-- [hired.taxonomy.build](hired.taxonomy.build.html.md): Build the skills taxonomy into the data root, and load it back as a &#96;SkillIndex&#96;.
-- [hired.taxonomy.embed](hired.taxonomy.embed.html.md): The label-embedding seam (the &#96;embeddings&#96; extra).
+- [hired.taxonomy](hired.taxonomy.html.md): Skills taxonomy (ESCO + O&#42;NET) and skill adjacency for alignment’s Axis A.
+- [hired.taxonomy.base](hired.taxonomy.base.html.md): Schemas and on-disk layout for the skills taxonomy (ESCO + O&#42;NET).
+- [hired.taxonomy.build](hired.taxonomy.build.html.md): Build the skills taxonomy into the data root, and load it back as a SkillIndex.
+- [hired.taxonomy.embed](hired.taxonomy.embed.html.md): The label-embedding seam (the embeddings extra).
 - [hired.taxonomy.graph](hired.taxonomy.graph.html.md): Skill relatedness from occupational co-occurrence (pure Python, no numpy).
 - [hired.taxonomy.index](hired.taxonomy.index.html.md): Query a built skills taxonomy: resolve skill text, score adjacency (Axis A).
-- [hired.taxonomy.sources](hired.taxonomy.sources.html.md): Fetch the ESCO and O&#92;&#42;NET taxonomies into &#96;SkillNode&#96; / &#96;Occupation&#96;.
+- [hired.taxonomy.sources](hired.taxonomy.sources.html.md): Fetch the ESCO and O&#42;NET taxonomies into SkillNode / Occupation.
 - [hired.tools](hired.tools.html.md): High-level orchestration functions - the main API.
 - [hired.tracking](hired.tracking.html.md): Application tracking system for managing job applications.
 - [hired.util](hired.util.html.md): Utilities for external dependencies and general helpers.

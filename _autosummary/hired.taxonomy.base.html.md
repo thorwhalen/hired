@@ -65,7 +65,7 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 ESCO skill-reuse level (“transversal”, “cross-sector”, “sector-specific”,
 “occupation-specific”), when known — a transferability hint.
 
-### hired.taxonomy.base.attribution(sources=('esco', 'onet'), , onet_version='30.0')
+### hired.taxonomy.base.attribution(sources=('esco', 'onet'), `*`, onet_version='30.0')
 
 The CC BY 4.0 notice for the sources a build used (written as `NOTICE.md`).
 

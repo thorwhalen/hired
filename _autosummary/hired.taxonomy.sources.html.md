@@ -28,21 +28,21 @@ stopped (the ESCO occupation pages are slow — tens of seconds each).
 | [`requests_get_bytes`](#hired.taxonomy.sources.requests_get_bytes)(url, \*[, timeout, retries])    | Default O\*NET fetcher: the archive's bytes, with retries.                  |
 | [`requests_get_json`](#hired.taxonomy.sources.requests_get_json)(url, params, \*[, timeout, ...]) | Default ESCO fetcher: `requests.get(...).json()` with retries.              |
 
-### hired.taxonomy.sources.esco_occupation(record, , language='en')
+### hired.taxonomy.sources.esco_occupation(record, `*`, language='en')
 
 An `Occupation` from one ESCO search result (full or brief).
 
 * **Return type:**
   [`Occupation`](hired.taxonomy.base.html.md#hired.taxonomy.base.Occupation)
 
-### hired.taxonomy.sources.esco_skill_node(record, , language='en')
+### hired.taxonomy.sources.esco_skill_node(record, `*`, language='en')
 
 A `SkillNode` from one ESCO search result (full or brief).
 
 * **Return type:**
   [`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode)
 
-### hired.taxonomy.sources.fetch_esco(, get_json=None, cache=None, page_size=100, language='en', progress=None)
+### hired.taxonomy.sources.fetch_esco(`*`, get_json=None, cache=None, page_size=100, language='en', progress=None)
 
 All ESCO skills and occupations (with their skill links).
 
@@ -53,7 +53,7 @@ Occupation↔skill links are the union of both sides — an occupation’s
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Occupation`](hired.taxonomy.base.html.md#hired.taxonomy.base.Occupation)]]
 
-### hired.taxonomy.sources.fetch_onet(, get_bytes=None, cache=None, version='30_0', min_importance=3.5, progress=None)
+### hired.taxonomy.sources.fetch_onet(`*`, get_bytes=None, cache=None, version='30_0', min_importance=3.5, progress=None)
 
 O\*NET technology and K/S/A nodes, and occupations (downloads ~13 MB once).
 
@@ -67,21 +67,21 @@ Stable node id for an O\*NET technology example (`C++` → `onet:tech:c++`).
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.taxonomy.sources.parse_onet_archive(data, , min_importance=3.5)
+### hired.taxonomy.sources.parse_onet_archive(data, `*`, min_importance=3.5)
 
 Nodes and occupations from the bytes of an O\*NET text-database archive.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Occupation`](hired.taxonomy.base.html.md#hired.taxonomy.base.Occupation)]]
 
-### hired.taxonomy.sources.requests_get_bytes(url, , timeout=300, retries=3)
+### hired.taxonomy.sources.requests_get_bytes(url, `*`, timeout=300, retries=3)
 
 Default O\*NET fetcher: the archive’s bytes, with retries.
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### hired.taxonomy.sources.requests_get_json(url, params, , timeout=180, retries=3)
+### hired.taxonomy.sources.requests_get_json(url, params, `*`, timeout=180, retries=3)
 
 Default ESCO fetcher: `requests.get(...).json()` with retries.
 

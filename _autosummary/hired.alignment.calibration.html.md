@@ -106,7 +106,7 @@ A JSON-ready dict (an infinite threshold is written as `None`).
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### hired.alignment.calibration.apply_calibration(record, samples, , calibrator=None, meaning=None, is_match=None)
+### hired.alignment.calibration.apply_calibration(record, samples, `*`, calibrator=None, meaning=None, is_match=None)
 
 Set `record`’s confidence from sampled judgments, and its decision if calibrated.
 
@@ -130,7 +130,7 @@ does not overturn it. Returns the record, changed in place.
 * **Return type:**
   [`RequirementRecord`](hired.alignment.base.html.md#hired.alignment.base.RequirementRecord)
 
-### hired.alignment.calibration.calibrate_match(scores, labels, , false_accept_rate=0.05, miss_rate=0.1)
+### hired.alignment.calibration.calibrate_match(scores, labels, `*`, false_accept_rate=0.05, miss_rate=0.1)
 
 Fit the ask/auto-decide rule on held-out judgments with known truth.
 
@@ -144,7 +144,7 @@ scoring, or the bound does not hold.
 * **Return type:**
   [`MatchCalibrator`](#hired.alignment.calibration.MatchCalibrator)
 
-### hired.alignment.calibration.confidence_level(agreement, , high=0.9, medium=0.6)
+### hired.alignment.calibration.confidence_level(agreement, `*`, high=0.9, medium=0.6)
 
 A `ConfidenceLevel` from sampled agreement rather than self-report.
 
@@ -174,7 +174,7 @@ inf
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### hired.alignment.calibration.match_share(samples, , is_match=None)
+### hired.alignment.calibration.match_share(samples, `*`, is_match=None)
 
 The share of sampled judgments that say “match”: a score in `[0, 1]`.
 
@@ -189,7 +189,7 @@ By default a sample matches when it is (or names) `MatchState.CONFIRMED`;
 * **Return type:**
   [`float`](https://docs.python.org/3/builtins/functions.html#float)
 
-### hired.alignment.calibration.semantic_consistency(samples, , meaning=None)
+### hired.alignment.calibration.semantic_consistency(samples, `*`, meaning=None)
 
 The agreement of sampled answers, clustered by `meaning` (default: equality).
 

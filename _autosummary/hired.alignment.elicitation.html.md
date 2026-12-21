@@ -46,7 +46,7 @@ requirements left. This is the sharpest stop criterion from the research.
 * **Return type:**
   [`bool`](https://docs.python.org/3/builtins/functions.html#bool)
 
-### hired.alignment.elicitation.rank_clarifications(records, , max_questions=None, min_info_gain=0.0)
+### hired.alignment.elicitation.rank_clarifications(records, `*`, max_questions=None, min_info_gain=0.0)
 
 Produce clarifying questions for askable records, highest info-gain first.
 

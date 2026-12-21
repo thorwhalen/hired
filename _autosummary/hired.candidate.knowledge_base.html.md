@@ -18,7 +18,7 @@ interview prep — does **not** live here; it lives in a per-engagement
 | [`CandidateKnowledgeBase`](#hired.candidate.knowledge_base.CandidateKnowledgeBase)([user, store])   | Accumulated, open-world knowledge about a single candidate (user-level).   |
 |------------------------------------------------------------------------------------------|----------------------------------------------------------------------------|
 
-### *class* hired.candidate.knowledge_base.CandidateKnowledgeBase(user=None, , store=None)
+### *class* hired.candidate.knowledge_base.CandidateKnowledgeBase(user=None, `*`, store=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -44,7 +44,7 @@ Persist a fact, returning its id.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### add_note(subject, text=None, , files=None)
+#### add_note(subject, text=None, `*`, files=None)
 
 Record volunteered info about a subject into its dossier.
 
@@ -56,7 +56,7 @@ sentence or a whole folder both land here.
 * **Return type:**
   [`TopicDossier`](hired.candidate.topics.html.md#hired.candidate.topics.TopicDossier)
 
-#### add_source(src, , name=None)
+#### add_source(src, `*`, name=None)
 
 Store a raw source (file path or bytes) and record its content digest.
 
@@ -71,7 +71,7 @@ re-reading everything. Facts extracted from a source cite it by this key.
 
 This candidate’s [`CalibrationLog`](hired.alignment.calibration_log.html.md#hired.alignment.calibration_log.CalibrationLog).
 
-#### facts(, category=None, tags=None, status=FactStatus.ASSERTED, include_negations=True)
+#### facts(`*`, category=None, tags=None, status=FactStatus.ASSERTED, include_negations=True)
 
 Iterate facts, optionally filtered by category/tags/status.
 
@@ -93,7 +93,7 @@ same source are superseded, and the source stops being pending. Returns
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]
 
-#### jd(jd_id, , company=None, label=None)
+#### jd(jd_id, `*`, company=None, label=None)
 
 Get-or-create the workspace for an engagement (1+ JDs of one company).
 
@@ -130,7 +130,7 @@ Raw sources new, changed, or not yet distilled into facts.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
 
-#### record_qa(entry, , derived_facts=None, calibration=None)
+#### record_qa(entry, `*`, derived_facts=None, calibration=None)
 
 Append a clarifying Q&A exchange; optionally distill it into facts.
 
@@ -148,7 +148,7 @@ have enough pairs (see [`CalibrationLog`](hired.alignment.calibration_log.html.m
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-#### refresh(mode='soft', , ingest_fn=None, apply=True)
+#### refresh(mode='soft', `*`, ingest_fn=None, apply=True)
 
 Refresh `info` from changed sources + undistilled Q&A.
 

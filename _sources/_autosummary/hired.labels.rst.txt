@@ -1,0 +1,14 @@
+hired.labels
+============
+
+.. automodule:: hired.labels
+
+   
+   .. rubric:: Functions
+
+   .. autosummary::
+   
+      html_lang
+      primary_subtag
+      section_labels
+   

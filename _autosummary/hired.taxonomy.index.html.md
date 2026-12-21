@@ -85,7 +85,7 @@ The band `score` falls in (see [`transferability_band()`](#hired.taxonomy.index.
 * **Return type:**
   [`Transferability`](hired.alignment.base.html.md#hired.alignment.base.Transferability)
 
-### *class* hired.taxonomy.index.SkillIndex(nodes, edges, , vectors=None, vector_ids=None, embedder=None, meta=None, bridge_k=3, bridge_min_score=0.5, graph_trust=0.2, kind_weights=None)
+### *class* hired.taxonomy.index.SkillIndex(nodes, edges, `*`, vectors=None, vector_ids=None, embedder=None, meta=None, bridge_k=3, bridge_min_score=0.5, graph_trust=0.2, kind_weights=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -116,7 +116,7 @@ Equivalent nodes count fully; cross-source bridges count with their weight.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-#### lookup(text, , k=5, min_score=0.5)
+#### lookup(text, `*`, k=5, min_score=0.5)
 
 Nodes best matching `text`: exact label, alt label, token overlap, embedding.
 
@@ -138,35 +138,35 @@ score. `Match.score` stays the stage’s own score.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Match`](#hired.taxonomy.index.Match)]
 
-#### neighbors(text, , k=10)
+#### neighbors(text, `*`, k=10)
 
 The skills most related to `text` in the co-occurrence graph.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-#### proximity(a, b, , alpha=0.5)
+#### proximity(a, b, `*`, alpha=0.5)
 
 Blended adjacency of two skill texts (or node ids).
 
 * **Return type:**
   [`Proximity`](#hired.taxonomy.index.Proximity)
 
-#### resolve(text, , min_score=0.5)
+#### resolve(text, `*`, min_score=0.5)
 
 The single best node for `text` (or `None`).
 
 * **Return type:**
   [`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### suggest_adjacency(requirement, candidate_skills, , k=3, alpha=0.5)
+#### suggest_adjacency(requirement, candidate_skills, `*`, k=3, alpha=0.5)
 
 The candidate’s skills closest to `requirement`, strongest first.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Proximity`](#hired.taxonomy.index.Proximity)]
 
-### hired.taxonomy.index.transferability_band(score, , bands=((0.75, Transferability.DIRECT), (0.5, Transferability.CONTEXTUAL), (0.25, Transferability.FOUNDATIONAL)))
+### hired.taxonomy.index.transferability_band(score, `*`, bands=((0.75, Transferability.DIRECT), (0.5, Transferability.CONTEXTUAL), (0.25, Transferability.FOUNDATIONAL)))
 
 The `Transferability` band a proximity `score` falls in.
 

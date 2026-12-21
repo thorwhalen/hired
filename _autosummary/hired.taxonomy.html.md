@@ -80,7 +80,7 @@ The band `score` falls in (see [`transferability_band()`](#hired.taxonomy.transf
 * **Return type:**
   [`Transferability`](hired.alignment.base.html.md#hired.alignment.base.Transferability)
 
-### *class* hired.taxonomy.SkillIndex(nodes, edges, , vectors=None, vector_ids=None, embedder=None, meta=None, bridge_k=3, bridge_min_score=0.5, graph_trust=0.2, kind_weights=None)
+### *class* hired.taxonomy.SkillIndex(nodes, edges, `*`, vectors=None, vector_ids=None, embedder=None, meta=None, bridge_k=3, bridge_min_score=0.5, graph_trust=0.2, kind_weights=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -111,7 +111,7 @@ Equivalent nodes count fully; cross-source bridges count with their weight.
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`float`](https://docs.python.org/3/builtins/functions.html#float), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
-#### lookup(text, , k=5, min_score=0.5)
+#### lookup(text, `*`, k=5, min_score=0.5)
 
 Nodes best matching `text`: exact label, alt label, token overlap, embedding.
 
@@ -133,28 +133,28 @@ score. `Match.score` stays the stage’s own score.
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Match`](hired.taxonomy.index.html.md#hired.taxonomy.index.Match)]
 
-#### neighbors(text, , k=10)
+#### neighbors(text, `*`, k=10)
 
 The skills most related to `text` in the co-occurrence graph.
 
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
-#### proximity(a, b, , alpha=0.5)
+#### proximity(a, b, `*`, alpha=0.5)
 
 Blended adjacency of two skill texts (or node ids).
 
 * **Return type:**
   [`Proximity`](hired.taxonomy.index.html.md#hired.taxonomy.index.Proximity)
 
-#### resolve(text, , min_score=0.5)
+#### resolve(text, `*`, min_score=0.5)
 
 The single best node for `text` (or `None`).
 
 * **Return type:**
   [`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode) | [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-#### suggest_adjacency(requirement, candidate_skills, , k=3, alpha=0.5)
+#### suggest_adjacency(requirement, candidate_skills, `*`, k=3, alpha=0.5)
 
 The candidate’s skills closest to `requirement`, strongest first.
 
@@ -183,7 +183,7 @@ Configuration for the model, should be a dictionary conforming to [`ConfigDict`]
 ESCO skill-reuse level (“transversal”, “cross-sector”, “sector-specific”,
 “occupation-specific”), when known — a transferability hint.
 
-### hired.taxonomy.build_skill_index(, sources=('esco', 'onet'), embeddings=False, embedder=None, embedding_model='sentence-transformers/all-MiniLM-L6-v2', root=None, refresh=False, onet_version='30_0', graph_kwargs=None, get_json=None, get_bytes=None, progress=None)
+### hired.taxonomy.build_skill_index(`*`, sources=('esco', 'onet'), embeddings=False, embedder=None, embedding_model='sentence-transformers/all-MiniLM-L6-v2', root=None, refresh=False, onet_version='30_0', graph_kwargs=None, get_json=None, get_bytes=None, progress=None)
 
 Fetch, compute and persist the taxonomy; return its `meta` summary.
 
@@ -193,7 +193,7 @@ node label. `graph_kwargs` go to [`relatedness_edges()`](hired.taxonomy.graph.ht
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### hired.taxonomy.fetch_esco(, get_json=None, cache=None, page_size=100, language='en', progress=None)
+### hired.taxonomy.fetch_esco(`*`, get_json=None, cache=None, page_size=100, language='en', progress=None)
 
 All ESCO skills and occupations (with their skill links).
 
@@ -204,14 +204,14 @@ Occupation↔skill links are the union of both sides — an occupation’s
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Occupation`](hired.taxonomy.base.html.md#hired.taxonomy.base.Occupation)]]
 
-### hired.taxonomy.fetch_onet(, get_bytes=None, cache=None, version='30_0', min_importance=3.5, progress=None)
+### hired.taxonomy.fetch_onet(`*`, get_bytes=None, cache=None, version='30_0', min_importance=3.5, progress=None)
 
 O\*NET technology and K/S/A nodes, and occupations (downloads ~13 MB once).
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Occupation`](hired.taxonomy.base.html.md#hired.taxonomy.base.Occupation)]]
 
-### hired.taxonomy.load_skill_index(, root=None, embedder='auto', \*\*index_kwargs)
+### hired.taxonomy.load_skill_index(`*`, root=None, embedder='auto', \*\*index_kwargs)
 
 Load the built taxonomy (raises `FileNotFoundError` with the build hint).
 
@@ -244,21 +244,21 @@ Case-, accent- and punctuation-insensitive form of a label, for matching.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.taxonomy.parse_onet_archive(data, , min_importance=3.5)
+### hired.taxonomy.parse_onet_archive(data, `*`, min_importance=3.5)
 
 Nodes and occupations from the bytes of an O\*NET text-database archive.
 
 * **Return type:**
   [`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`SkillNode`](hired.taxonomy.base.html.md#hired.taxonomy.base.SkillNode)], [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Occupation`](hired.taxonomy.base.html.md#hired.taxonomy.base.Occupation)]]
 
-### hired.taxonomy.relatedness_edges(occupations, , optional_weight=0.5, min_cooccurrence=2.0, top_k=30, min_score=0.0)
+### hired.taxonomy.relatedness_edges(occupations, `*`, optional_weight=0.5, min_cooccurrence=2.0, top_k=30, min_score=0.0)
 
 Skill-relatedness edges (`SR` in `(min_score, 1]`) from co-occurrence.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`tuple`](https://docs.python.org/3/builtins/stdtypes.html#tuple)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`float`](https://docs.python.org/3/builtins/functions.html#float)]]]
 
-### hired.taxonomy.sentence_transformer_embedder(model_name='sentence-transformers/all-MiniLM-L6-v2', , batch_size=256)
+### hired.taxonomy.sentence_transformer_embedder(model_name='sentence-transformers/all-MiniLM-L6-v2', `*`, batch_size=256)
 
 An embedder backed by a local sentence-transformers model (loaded now).
 
@@ -272,7 +272,7 @@ Directory of the built taxonomy: `root` or `<data root>/taxonomy`.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.taxonomy.transferability_band(score, , bands=((0.75, Transferability.DIRECT), (0.5, Transferability.CONTEXTUAL), (0.25, Transferability.FOUNDATIONAL)))
+### hired.taxonomy.transferability_band(score, `*`, bands=((0.75, Transferability.DIRECT), (0.5, Transferability.CONTEXTUAL), (0.25, Transferability.FOUNDATIONAL)))
 
 The `Transferability` band a proximity `score` falls in.
 

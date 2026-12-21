@@ -12,7 +12,7 @@ the entire pipeline.
 | [`mk_resume`](#hired.tools.mk_resume)(content[, rendering, output_path, ...]) | Render resume content to final format.                                                                     |
 | [`render_resume_with_template_and_css`](#hired.tools.render_resume_with_template_and_css)(content, ...) | Render a resume dict (or pydantic model) to PDF using a specific HTML template file and optional CSS file. |
 
-### hired.tools.mk_content_for_resume(candidate_info_src, job_info_src, , agent=None, validate=True, strict=False)
+### hired.tools.mk_content_for_resume(candidate_info_src, job_info_src, `*`, agent=None, validate=True, strict=False)
 
 Generate resume content from candidate and job information.
 
@@ -40,14 +40,14 @@ Generate resume content from candidate and job information.
 >>> content = mk_content_for_resume(candidate_dict, jobs[0])
 ```
 
-### hired.tools.mk_resume(content, rendering=None, , output_path=None, strict=False)
+### hired.tools.mk_resume(content, rendering=None, `*`, output_path=None, strict=False)
 
 Render resume content to final format.
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, , format='pdf', strict=False)
+### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, `*`, format='pdf', strict=False)
 
 Render a resume dict (or pydantic model) to PDF using a specific
 HTML template file and optional CSS file.

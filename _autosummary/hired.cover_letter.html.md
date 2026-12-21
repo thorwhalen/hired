@@ -51,7 +51,7 @@ Generate cover letter content from candidate and job information.
 ... )
 ```
 
-### hired.cover_letter.mk_cover_letter(candidate_info, job_info, , tone='professional', format='text', output_path=None)
+### hired.cover_letter.mk_cover_letter(candidate_info, job_info, `*`, tone='professional', format='text', output_path=None)
 
 Generate and render a cover letter.
 

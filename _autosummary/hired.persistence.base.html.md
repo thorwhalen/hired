@@ -83,7 +83,7 @@ A store of raw `bytes`, keyed by real filenames.
 
 alias of [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)]
 
-### *class* hired.persistence.base.JDStore(user, jd_id, , root=None)
+### *class* hired.persistence.base.JDStore(user, jd_id, `*`, root=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -121,7 +121,7 @@ alias of [`MutableMapping`](https://docs.python.org/3/library/collections.abc.ht
 
 Environment variable naming the active candidate when no `user` is passed.
 
-### *class* hired.persistence.base.UserStore(user=None, , root=None)
+### *class* hired.persistence.base.UserStore(user=None, `*`, root=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -183,7 +183,7 @@ work transparently.
 * **Return type:**
   [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.MutableMapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### hired.persistence.base.list_jds(user=None, , root=None)
+### hired.persistence.base.list_jds(user=None, `*`, root=None)
 
 Engagement ids under `users/<user>/jds/` (sorted; empty if none).
 
@@ -263,14 +263,14 @@ name (even `""`) is validated, never silently replaced by the default.
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.persistence.base.user_base(user=None, , root=None)
+### hired.persistence.base.user_base(user=None, `*`, root=None)
 
 Filesystem base for a candidate: `<root>` or `<data>/users/<user>`.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.persistence.base.validate_name(name, , kind='name')
+### hired.persistence.base.validate_name(name, `*`, kind='name')
 
 Return `name` if it is a safe, portable single path segment, else raise.
 
