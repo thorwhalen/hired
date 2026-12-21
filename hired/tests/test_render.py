@@ -92,3 +92,64 @@ def test_html_renderer_legacy_company_key_still_renders() -> None:
             content, RenderingConfig(format='html', theme=theme)
         ).decode('utf-8')
         assert 'Legacy Co' in html, theme
+
+
+def test_french_headings_and_html_lang() -> None:
+    content = ResumeSchemaExtended(
+        basics=Basics(name='A'),
+        work=[{'name': 'Acme', 'position': 'Dev'}],
+        education=[{'institution': 'U', 'area': 'X'}],
+    )
+    html = HTMLRenderer().render(content, RenderingConfig(format='html', lang='fr')).decode()
+    assert '<html lang="fr">' in html
+    assert 'Expérience professionnelle' in html and 'Formation' in html
+    assert '<h2>Work</h2>' not in html
+
+
+def test_labels_override_and_default_stay_english() -> None:
+    content = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
+    renderer = HTMLRenderer()
+    default = renderer.render(content, RenderingConfig(format='html')).decode()
+    assert '<html lang="en">' in default and '<h2>Work</h2>' in default
+    custom = renderer.render(
+        content, RenderingConfig(format='html', labels={'work': 'Teaching'})
+    ).decode()
+    assert '<h2>Teaching</h2>' in custom
+
+
+def test_unknown_lang_names_the_available_ones() -> None:
+    import pytest
+    from hired.labels import section_labels
+
+    with pytest.raises(ValueError, match="available: "):
+        section_labels('xx')
+    assert section_labels('fr-CA')['education'] == 'Formation'
+
+
+def test_lang_forms_and_labels_for_a_language_without_packaged_set() -> None:
+    from hired.labels import html_lang, section_labels
+
+    assert [html_lang(x) for x in ('fr_CA', ' FR ', None, '')] == ['fr-CA', 'fr', 'en', 'en']
+    assert section_labels('de', {'work': 'Berufserfahrung'})['work'] == 'Berufserfahrung'
+    import pytest
+
+    with pytest.raises(ValueError, match="Unknown section ids"):
+        section_labels('en', {'Work': 'x'})
+
+
+def test_minimal_theme_has_its_own_work_heading() -> None:
+    content = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
+    html = HTMLRenderer().render(
+        content, RenderingConfig(format='html', theme='minimal', labels={'experience': 'Teaching'})
+    ).decode()
+    assert '<h2>Teaching</h2>' in html
+
+
+def test_extra_section_heading_can_be_renamed() -> None:
+    content = ResumeSchemaExtended(basics=Basics(name='A'), foo_bar=['x'])
+    renderer = HTMLRenderer()
+    assert '<h2>Foo Bar</h2>' in renderer.render(content, RenderingConfig(format='html')).decode()
+    html = renderer.render(
+        content, RenderingConfig(format='html', labels={'foo_bar': 'Divers'})
+    ).decode()
+    assert '<h2>Divers</h2>' in html
