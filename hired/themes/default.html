@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ lang }}">
 <head>
 <meta charset="utf-8" />
-<title>{{ basics.name or '' }} - Resume</title>
+<title>{{ basics.name or '' }} - {{ labels.resume }}</title>
 <style>{{ css|default('') }}</style>
 </head>
 <body>
@@ -21,7 +21,7 @@
   </header>
   {% if work %}
   <section id="work">
-    <h2>Work</h2>
+    <h2>{{ labels.work }}</h2>
     <ul>
     {% for w in work %}
       <li>
@@ -35,7 +35,7 @@
   {% endif %}
   {% if education %}
   <section id="education">
-    <h2>Education</h2>
+    <h2>{{ labels.education }}</h2>
     <ul>
     {% for e in education %}
       <li><strong>{{ e.institution }}</strong> {{ e.area or '' }}</li>
@@ -45,7 +45,7 @@
   {% endif %}
   {% if skills %}
   <section id="skills">
-    <h2>Skills</h2>
+    <h2>{{ labels.skills }}</h2>
     <ul>
     {% for s in skills %}
       <li><strong>{{ s.name or '' }}</strong>{% if s.keywords %}: {{ s.keywords|join(', ') }}{% endif %}</li>
@@ -55,7 +55,7 @@
   {% endif %}
   {% if projects %}
   <section id="projects">
-    <h2>Projects</h2>
+    <h2>{{ labels.projects }}</h2>
     <ul>
     {% for p in projects %}
       <li>
@@ -69,7 +69,7 @@
   {% endif %}
   {% if publications %}
   <section id="publications">
-    <h2>Publications</h2>
+    <h2>{{ labels.publications }}</h2>
     <ul>
     {% for p in publications %}
       <li><strong>{{ p.name or '' }}</strong>{% if p.publisher %} — {{ p.publisher }}{% endif %}</li>
@@ -79,7 +79,7 @@
   {% endif %}
   {% if languages %}
   <section id="languages">
-    <h2>Languages</h2>
+    <h2>{{ labels.languages }}</h2>
     <ul>
     {% for l in languages %}
       <li>{{ l.language or '' }}{% if l.fluency %} ({{ l.fluency }}){% endif %}</li>
@@ -89,7 +89,7 @@
   {% endif %}
   {% if awards %}
   <section id="awards">
-    <h2>Awards</h2>
+    <h2>{{ labels.awards }}</h2>
     <ul>
     {% for a in awards %}
       <li><strong>{{ a.title or '' }}</strong>{% if a.awarder %} — {{ a.awarder }}{% endif %}</li>
@@ -99,7 +99,7 @@
   {% endif %}
   {% if certificates %}
   <section id="certificates">
-    <h2>Certificates</h2>
+    <h2>{{ labels.certificates }}</h2>
     <ul>
     {% for c in certificates %}
       <li><strong>{{ c.name or '' }}</strong>{% if c.issuer %} — {{ c.issuer }}{% endif %}</li>
@@ -109,7 +109,7 @@
   {% endif %}
   {% if volunteer %}
   <section id="volunteer">
-    <h2>Volunteer</h2>
+    <h2>{{ labels.volunteer }}</h2>
     <ul>
     {% for v in volunteer %}
       <li><strong>{{ v.organization or '' }}</strong> {{ v.position or '' }}</li>
@@ -119,7 +119,7 @@
   {% endif %}
   {% if interests %}
   <section id="interests">
-    <h2>Interests</h2>
+    <h2>{{ labels.interests }}</h2>
     <ul>
     {% for i in interests %}
       <li>{{ i.name or '' }}</li>
@@ -129,7 +129,7 @@
   {% endif %}
   {% if references %}
   <section id="references">
-    <h2>References</h2>
+    <h2>{{ labels.references }}</h2>
     <ul>
     {% for r in references %}
       <li><strong>{{ r.name or '' }}</strong>{% if r.reference %}: {{ r.reference }}{% endif %}</li>

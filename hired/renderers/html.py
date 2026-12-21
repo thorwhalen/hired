@@ -2,11 +2,12 @@
 
 from typing import Any
 from collections.abc import Iterable, Iterator, Mapping
-import re, os, importlib
+import re, os, sys, warnings, importlib
 from functools import lru_cache
 import html as html_mod
 from collections.abc import Mapping as ABCMapping
 from hired.base import Renderer, RenderingConfig
+from hired.labels import section_labels
 
 __all__ = ["ThemeRegistry", "HTMLRenderer", "html_to_pdf"]
 
@@ -169,9 +170,28 @@ def _load_weasyprint() -> Any:
     """
     try:
         import weasyprint  # type: ignore
-    except Exception:  # pragma: no cover - absence path
+    except Exception as error:  # pragma: no cover - absence path
+        _warn_if_homebrew_libs_unfound(error)
         return None
     return weasyprint
+
+
+HOMEBREW_LIB_DIR = "/opt/homebrew/lib"  # where Homebrew puts pango/cairo on Apple silicon
+
+
+def _warn_if_homebrew_libs_unfound(error: Exception) -> None:
+    """On macOS, say how to fix WeasyPrint failing to load a Homebrew library.
+
+    Without this the PDF silently falls back to the minimal text PDF.
+    """
+    if sys.platform == "darwin" and os.path.isdir(HOMEBREW_LIB_DIR) and "lib" in str(error):
+        warnings.warn(
+            f"WeasyPrint could not load a system library ({str(error).split(":")[0]}); the PDF falls back "
+            f"to a minimal text PDF. Homebrew's libraries are in {HOMEBREW_LIB_DIR}: run "
+            f"with DYLD_FALLBACK_LIBRARY_PATH={HOMEBREW_LIB_DIR} set.",
+            RuntimeWarning,
+            stacklevel=3,
+        )
 
 
 def html_to_pdf(html: str, css: str | None) -> bytes:
@@ -230,6 +250,8 @@ class HTMLRenderer:
         self, content: Any, theme: dict, config: RenderingConfig
     ) -> str:  # content is ResumeSchema
         ctx = self._build_context(content)
+        lang = getattr(config, "lang", "en")
+        ctx.update(lang=lang, labels=section_labels(lang, getattr(config, "labels", None)))
 
         # If a custom_template path is provided, and it exists, load it.
         ctpl = getattr(config, "custom_template", None)

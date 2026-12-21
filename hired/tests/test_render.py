@@ -92,3 +92,35 @@ def test_html_renderer_legacy_company_key_still_renders() -> None:
             content, RenderingConfig(format='html', theme=theme)
         ).decode('utf-8')
         assert 'Legacy Co' in html, theme
+
+
+def test_french_headings_and_html_lang() -> None:
+    content = ResumeSchemaExtended(
+        basics=Basics(name='A'),
+        work=[{'name': 'Acme', 'position': 'Dev'}],
+        education=[{'institution': 'U', 'area': 'X'}],
+    )
+    html = HTMLRenderer().render(content, RenderingConfig(format='html', lang='fr')).decode()
+    assert '<html lang="fr">' in html
+    assert 'Expérience professionnelle' in html and 'Formation' in html
+    assert '<h2>Work</h2>' not in html
+
+
+def test_labels_override_and_default_stay_english() -> None:
+    content = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
+    renderer = HTMLRenderer()
+    default = renderer.render(content, RenderingConfig(format='html')).decode()
+    assert '<html lang="en">' in default and '<h2>Work</h2>' in default
+    custom = renderer.render(
+        content, RenderingConfig(format='html', labels={'work': 'Teaching'})
+    ).decode()
+    assert '<h2>Teaching</h2>' in custom
+
+
+def test_unknown_lang_names_the_available_ones() -> None:
+    import pytest
+    from hired.labels import section_labels
+
+    with pytest.raises(ValueError, match="available: en, fr"):
+        section_labels('xx')
+    assert section_labels('fr-CA')['education'] == 'Formation'
