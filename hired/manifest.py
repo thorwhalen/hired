@@ -96,4 +96,8 @@ def verify_manifest(document: str | Path) -> dict[str, Any]:
         raise FileNotFoundError(f"No manifest next to {document}: expected {target}")
     record: Mapping[str, Any] = json.loads(target.read_text(encoding="utf-8"))
     actual = sha256_of_file(document)
-    return {**record, "actual_sha256": actual, "verified": actual == record.get("sha256")}
+    return {
+        **record,
+        "actual_sha256": actual,
+        "verified": actual == record.get("sha256"),
+    }

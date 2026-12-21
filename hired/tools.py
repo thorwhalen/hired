@@ -130,7 +130,9 @@ def _write_render_manifest(output_path, content, rendering, tailored_for) -> Non
 
     from hired.manifest import write_manifest
 
-    settings = {f.name: getattr(rendering, f.name) for f in dataclasses.fields(rendering)}
+    settings = {
+        f.name: getattr(rendering, f.name) for f in dataclasses.fields(rendering)
+    }
     if settings.get("labels") is not None:
         settings["labels"] = dict(settings["labels"])
     template = rendering.theme
