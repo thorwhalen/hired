@@ -111,4 +111,6 @@ class RenderingConfig:
     custom_css: str | None = None
     custom_template: str | None = None
     lang: str = "en"  # <html lang>, and which packaged section headings (en, fr) to use
-    labels: Mapping[str, str] | None = None  # section id -> heading, over the packaged set
+    labels: Mapping[str, str] | None = (
+        None  # section id -> heading, over the packaged set
+    )

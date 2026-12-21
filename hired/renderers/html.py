@@ -176,7 +176,9 @@ def _load_weasyprint() -> Any:
     return weasyprint
 
 
-HOMEBREW_LIB_DIR = "/opt/homebrew/lib"  # where Homebrew puts pango/cairo on Apple silicon
+HOMEBREW_LIB_DIR = (
+    "/opt/homebrew/lib"  # where Homebrew puts pango/cairo on Apple silicon
+)
 
 
 def _warn_if_homebrew_libs_unfound(error: Exception) -> None:
@@ -184,7 +186,12 @@ def _warn_if_homebrew_libs_unfound(error: Exception) -> None:
 
     Without this the PDF silently falls back to the minimal text PDF.
     """
-    if sys.platform == "darwin" and os.path.isdir(HOMEBREW_LIB_DIR) and "library" in str(error) and not os.environ.get("DYLD_FALLBACK_LIBRARY_PATH"):
+    if (
+        sys.platform == "darwin"
+        and os.path.isdir(HOMEBREW_LIB_DIR)
+        and "library" in str(error)
+        and not os.environ.get("DYLD_FALLBACK_LIBRARY_PATH")
+    ):
         warnings.warn(
             f"WeasyPrint could not load a system library ({str(error).split(chr(58))[0]}); the PDF falls back "
             f"to a minimal text PDF. Homebrew's libraries are in {HOMEBREW_LIB_DIR}: run "
@@ -255,7 +262,9 @@ class HTMLRenderer:
         labels = section_labels(
             lang, getattr(config, "labels", None), extra_ids=extra_ids
         )
-        for section in ctx["extra_sections"]:  # an extra section's heading may be renamed
+        for section in ctx[
+            "extra_sections"
+        ]:  # an extra section's heading may be renamed
             section["title"] = labels.get(section["id"], section["title"])
         ctx.update(lang=lang, labels=labels)
 
