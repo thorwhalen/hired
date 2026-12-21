@@ -77,3 +77,21 @@ def test_cli_manifest_fails_on_a_mismatch(tmp_path):
     out.write_bytes(b"changed")
     with pytest.raises(ValueError, match="does not match its manifest"):
         manifest(str(out))
+
+
+def test_mapping_proxy_labels_and_utc_stamp_and_no_scratch_file(tmp_path):
+    import datetime as dt
+    from types import MappingProxyType
+
+    from hired.manifest import write_manifest
+
+    out = tmp_path / "cv.html"
+    mk_resume(
+        CONTENT, {"format": "html", "labels": MappingProxyType({"work": "Teaching"})},
+        output_path=str(out),
+    )
+    assert verify_manifest(out)["verified"]
+    paris = dt.timezone(dt.timedelta(hours=1))
+    write_manifest(out, built_at=dt.datetime(2026, 1, 1, 12, tzinfo=paris))
+    assert verify_manifest(out)["built_at"] == "2026-01-01T11:00:00Z"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["cv.html", "cv.html.manifest.json"]

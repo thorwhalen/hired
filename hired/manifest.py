@@ -14,6 +14,7 @@ import datetime as dt
 import hashlib
 import json
 import os
+import tempfile
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
@@ -61,7 +62,7 @@ def write_manifest(
     """
     document = Path(document)
     built_at = built_at or dt.datetime.now(dt.timezone.utc)
-    if built_at.tzinfo is not None:
+    if built_at.tzinfo is not None:  # a naive time is taken to be UTC already
         built_at = built_at.astimezone(dt.timezone.utc)
     record = {
         "path": document.name,
@@ -73,9 +74,14 @@ def write_manifest(
         "command": command,
     }
     target = manifest_path(document)
-    scratch = target.with_name(target.name + ".tmp")
-    scratch.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
-    os.replace(scratch, target)  # a reader never sees half a manifest
+    fd, scratch = tempfile.mkstemp(dir=target.parent, prefix=target.name, suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            f.write(json.dumps(record, indent=2) + "\n")
+        os.replace(scratch, target)  # a reader never sees half a manifest
+    finally:
+        if os.path.exists(scratch):
+            os.unlink(scratch)
     return target
 
 

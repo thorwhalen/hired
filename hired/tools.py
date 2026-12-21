@@ -130,7 +130,9 @@ def _write_render_manifest(output_path, content, rendering, tailored_for) -> Non
 
     from hired.manifest import write_manifest
 
-    settings = dataclasses.asdict(rendering)
+    settings = {f.name: getattr(rendering, f.name) for f in dataclasses.fields(rendering)}
+    if settings.get("labels") is not None:
+        settings["labels"] = dict(settings["labels"])
     template = rendering.theme
     custom = rendering.custom_template
     if custom:
@@ -145,7 +147,7 @@ def _write_render_manifest(output_path, content, rendering, tailored_for) -> Non
         write_manifest(
             output_path, inputs=inputs, template=template, tailored_for=tailored_for
         )
-    except OSError as error:
+    except Exception as error:  # whatever fails, the document is already written
         warnings.warn(f"The document was written, but not its manifest: {error}")
 
 
