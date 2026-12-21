@@ -7,7 +7,7 @@ from functools import lru_cache
 import html as html_mod
 from collections.abc import Mapping as ABCMapping
 from hired.base import Renderer, RenderingConfig
-from hired.labels import section_labels
+from hired.labels import html_lang, section_labels
 
 __all__ = ["ThemeRegistry", "HTMLRenderer", "html_to_pdf"]
 
@@ -184,9 +184,9 @@ def _warn_if_homebrew_libs_unfound(error: Exception) -> None:
 
     Without this the PDF silently falls back to the minimal text PDF.
     """
-    if sys.platform == "darwin" and os.path.isdir(HOMEBREW_LIB_DIR) and "lib" in str(error):
+    if sys.platform == "darwin" and os.path.isdir(HOMEBREW_LIB_DIR) and "library" in str(error) and not os.environ.get("DYLD_FALLBACK_LIBRARY_PATH"):
         warnings.warn(
-            f"WeasyPrint could not load a system library ({str(error).split(":")[0]}); the PDF falls back "
+            f"WeasyPrint could not load a system library ({str(error).split(chr(58))[0]}); the PDF falls back "
             f"to a minimal text PDF. Homebrew's libraries are in {HOMEBREW_LIB_DIR}: run "
             f"with DYLD_FALLBACK_LIBRARY_PATH={HOMEBREW_LIB_DIR} set.",
             RuntimeWarning,
@@ -250,7 +250,7 @@ class HTMLRenderer:
         self, content: Any, theme: dict, config: RenderingConfig
     ) -> str:  # content is ResumeSchema
         ctx = self._build_context(content)
-        lang = getattr(config, "lang", "en")
+        lang = html_lang(getattr(config, "lang", None))
         ctx.update(lang=lang, labels=section_labels(lang, getattr(config, "labels", None)))
 
         # If a custom_template path is provided, and it exists, load it.

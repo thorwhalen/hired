@@ -124,3 +124,22 @@ def test_unknown_lang_names_the_available_ones() -> None:
     with pytest.raises(ValueError, match="available: en, fr"):
         section_labels('xx')
     assert section_labels('fr-CA')['education'] == 'Formation'
+
+
+def test_lang_forms_and_labels_for_a_language_without_packaged_set() -> None:
+    from hired.labels import html_lang, section_labels
+
+    assert [html_lang(x) for x in ('fr_CA', ' FR ', None, '')] == ['fr-CA', 'fr', 'en', 'en']
+    assert section_labels('de', {'work': 'Berufserfahrung'})['work'] == 'Berufserfahrung'
+    import pytest
+
+    with pytest.raises(ValueError, match="Unknown section ids"):
+        section_labels('en', {'Work': 'x'})
+
+
+def test_minimal_theme_has_its_own_work_heading() -> None:
+    content = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
+    html = HTMLRenderer().render(
+        content, RenderingConfig(format='html', theme='minimal', labels={'experience': 'Teaching'})
+    ).decode()
+    assert '<h2>Teaching</h2>' in html
