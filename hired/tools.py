@@ -19,6 +19,7 @@ from hired.util import (
     ensure_resume_content_dict,
     normalize_and_validate_resume,
 )
+from hired.labels import DFLT_LANG
 from hired.render import _get_renderer_for_format
 from hired.config import ConfigStore
 
@@ -160,6 +161,8 @@ def render_resume_with_template_and_css(
     *,
     format: str = "pdf",
     strict: bool = False,
+    lang: str = DFLT_LANG,
+    labels: Union[Mapping[str, str], None] = None,
 ) -> bytes:
     """Render a resume dict (or pydantic model) to PDF using a specific
     HTML template file and optional CSS file.
@@ -171,6 +174,8 @@ def render_resume_with_template_and_css(
             the renderer as `custom_css` so PDF rendering picks up the styles.
         format: Output format, 'pdf' or 'html'. Default is 'pdf'.
         strict: If True, enable stricter schema validation.
+        lang: Language tag for ``{{ lang }}`` and the ``{{ labels.x }}`` headings.
+        labels: Section id -> heading, over the packaged set for ``lang``.
 
     Returns:
         PDF file bytes.
@@ -201,6 +206,8 @@ def render_resume_with_template_and_css(
         theme="default",
         custom_template=str(tpl_path),
         custom_css=css_text,
+        lang=lang,
+        labels=labels,
     )
 
     return mk_resume(content, rendering, strict=strict)

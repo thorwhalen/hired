@@ -2,6 +2,10 @@
 Minimal unit tests for hired.render
 """
 
+import warnings
+import pytest
+from hired.renderers.rendercv import _warn_if_localisation_ignored
+from hired.tools import render_resume_with_template_and_css
 from hired.renderers.html import ThemeRegistry, HTMLRenderer
 from hired.base import RenderingConfig, ResumeSchemaExtended
 from hired.resumejson_pydantic_models import Basics, WorkItem, Skill, Project
@@ -12,26 +16,26 @@ ResumeContent = ResumeSchemaExtended
 
 def test_theme_registry() -> None:
     reg = ThemeRegistry()
-    assert 'default' in reg
-    assert isinstance(reg['default'], dict)
+    assert "default" in reg
+    assert isinstance(reg["default"], dict)
 
 
 def test_html_renderer_html() -> None:
-    basics = Basics(name='A', email='a@example.com')
+    basics = Basics(name="A", email="a@example.com")
     content = ResumeSchemaExtended(basics=basics)
-    config = RenderingConfig(format='html')
+    config = RenderingConfig(format="html")
     renderer = HTMLRenderer()
     html = renderer.render(content, config)
-    assert b'<html' in html
+    assert b"<html" in html
 
 
 def test_html_renderer_pdf() -> None:
-    basics = Basics(name='A', email='a@example.com')
+    basics = Basics(name="A", email="a@example.com")
     content = ResumeSchemaExtended(basics=basics)
-    config = RenderingConfig(format='pdf')
+    config = RenderingConfig(format="pdf")
     renderer = HTMLRenderer()
     pdf = renderer.render(content, config)
-    assert pdf.startswith(b'%PDF')
+    assert pdf.startswith(b"%PDF")
 
 
 def test_html_renderer_full_sections() -> None:
@@ -40,40 +44,40 @@ def test_html_renderer_full_sections() -> None:
     and work items must key off `name` (JSON Resume schema), not `company`.
     """
     basics = Basics(
-        name='Jane Doe',
-        email='jane@example.com',
-        label='Software Engineer',
-        summary='A concise professional summary.',
+        name="Jane Doe",
+        email="jane@example.com",
+        label="Software Engineer",
+        summary="A concise professional summary.",
     )
     content = ResumeSchemaExtended(
         basics=basics,
         work=[
             WorkItem(
-                name='Acme Corp',
-                position='Engineer',
-                summary='Led the widget team.',
-                highlights=['Shipped widget v2'],
+                name="Acme Corp",
+                position="Engineer",
+                summary="Led the widget team.",
+                highlights=["Shipped widget v2"],
             )
         ],
-        skills=[Skill(name='Python', keywords=['pandas', 'numpy'])],
-        projects=[Project(name='Cool Project', description='A cool project.')],
+        skills=[Skill(name="Python", keywords=["pandas", "numpy"])],
+        projects=[Project(name="Cool Project", description="A cool project.")],
     )
-    config = RenderingConfig(format='html', theme='default')
+    config = RenderingConfig(format="html", theme="default")
     renderer = HTMLRenderer()
-    html = renderer.render(content, config).decode('utf-8')
+    html = renderer.render(content, config).decode("utf-8")
 
     # basics extras
-    assert 'Software Engineer' in html
-    assert 'A concise professional summary.' in html
+    assert "Software Engineer" in html
+    assert "A concise professional summary." in html
     # work: name (not the stale `company` field), summary, highlights
-    assert 'Acme Corp' in html
-    assert 'Led the widget team.' in html
-    assert 'Shipped widget v2' in html
+    assert "Acme Corp" in html
+    assert "Led the widget team." in html
+    assert "Shipped widget v2" in html
     # previously-dropped core sections
-    assert 'Python' in html
-    assert 'pandas' in html
-    assert 'Cool Project' in html
-    assert 'A cool project.' in html
+    assert "Python" in html
+    assert "pandas" in html
+    assert "Cool Project" in html
+    assert "A cool project." in html
 
 
 def test_html_renderer_legacy_company_key_still_renders() -> None:
@@ -83,38 +87,42 @@ def test_html_renderer_legacy_company_key_still_renders() -> None:
     ``fixtures/candidate.json`` uses it).
     """
     content = ResumeSchemaExtended(
-        basics=Basics(name='Jane Doe'),
-        work=[{'company': 'Legacy Co', 'position': 'Engineer'}],
+        basics=Basics(name="Jane Doe"),
+        work=[{"company": "Legacy Co", "position": "Engineer"}],
     )
     renderer = HTMLRenderer()
-    for theme in ('default', 'minimal'):
+    for theme in ("default", "minimal"):
         html = renderer.render(
-            content, RenderingConfig(format='html', theme=theme)
-        ).decode('utf-8')
-        assert 'Legacy Co' in html, theme
+            content, RenderingConfig(format="html", theme=theme)
+        ).decode("utf-8")
+        assert "Legacy Co" in html, theme
 
 
 def test_french_headings_and_html_lang() -> None:
     content = ResumeSchemaExtended(
-        basics=Basics(name='A'),
-        work=[{'name': 'Acme', 'position': 'Dev'}],
-        education=[{'institution': 'U', 'area': 'X'}],
+        basics=Basics(name="A"),
+        work=[{"name": "Acme", "position": "Dev"}],
+        education=[{"institution": "U", "area": "X"}],
     )
-    html = HTMLRenderer().render(content, RenderingConfig(format='html', lang='fr')).decode()
+    html = (
+        HTMLRenderer()
+        .render(content, RenderingConfig(format="html", lang="fr"))
+        .decode()
+    )
     assert '<html lang="fr">' in html
-    assert 'Expérience professionnelle' in html and 'Formation' in html
-    assert '<h2>Work</h2>' not in html
+    assert "Expérience professionnelle" in html and "Formation" in html
+    assert "<h2>Work</h2>" not in html
 
 
 def test_labels_override_and_default_stay_english() -> None:
-    content = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
+    content = ResumeSchemaExtended(basics=Basics(name="A"), work=[{"name": "Acme"}])
     renderer = HTMLRenderer()
-    default = renderer.render(content, RenderingConfig(format='html')).decode()
-    assert '<html lang="en">' in default and '<h2>Work</h2>' in default
+    default = renderer.render(content, RenderingConfig(format="html")).decode()
+    assert '<html lang="en">' in default and "<h2>Work</h2>" in default
     custom = renderer.render(
-        content, RenderingConfig(format='html', labels={'work': 'Teaching'})
+        content, RenderingConfig(format="html", labels={"work": "Teaching"})
     ).decode()
-    assert '<h2>Teaching</h2>' in custom
+    assert "<h2>Teaching</h2>" in custom
 
 
 def test_unknown_lang_names_the_available_ones() -> None:
@@ -122,55 +130,132 @@ def test_unknown_lang_names_the_available_ones() -> None:
     from hired.labels import section_labels
 
     with pytest.raises(ValueError, match="available: "):
-        section_labels('xx')
-    assert section_labels('fr-CA')['education'] == 'Formation'
+        section_labels("xx")
+    assert section_labels("fr-CA")["education"] == "Formation"
 
 
 def test_lang_forms_and_labels_for_a_language_without_packaged_set() -> None:
     from hired.labels import html_lang, section_labels
 
-    assert [html_lang(x) for x in ('fr_CA', ' FR ', None, '')] == ['fr-CA', 'fr', 'en', 'en']
-    assert section_labels('de', {'work': 'Berufserfahrung'})['work'] == 'Berufserfahrung'
+    assert [html_lang(x) for x in ("fr_CA", " FR ", None, "")] == [
+        "fr-CA",
+        "fr",
+        "en",
+        "en",
+    ]
+    assert (
+        section_labels("de", {"work": "Berufserfahrung"})["work"] == "Berufserfahrung"
+    )
     import pytest
 
     with pytest.raises(ValueError, match="Unknown section ids"):
-        section_labels('en', {'Work': 'x'})
+        section_labels("en", {"Work": "x"})
 
 
 def test_minimal_theme_has_its_own_work_heading() -> None:
-    content = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
-    html = HTMLRenderer().render(
-        content, RenderingConfig(format='html', theme='minimal', labels={'experience': 'Teaching'})
-    ).decode()
-    assert '<h2>Teaching</h2>' in html
+    content = ResumeSchemaExtended(basics=Basics(name="A"), work=[{"name": "Acme"}])
+    html = (
+        HTMLRenderer()
+        .render(
+            content,
+            RenderingConfig(
+                format="html", theme="minimal", labels={"experience": "Teaching"}
+            ),
+        )
+        .decode()
+    )
+    assert "<h2>Teaching</h2>" in html
 
 
 def test_extra_section_heading_can_be_renamed() -> None:
-    content = ResumeSchemaExtended(basics=Basics(name='A'), foo_bar=['x'])
+    content = ResumeSchemaExtended(basics=Basics(name="A"), foo_bar=["x"])
     renderer = HTMLRenderer()
-    assert '<h2>Foo Bar</h2>' in renderer.render(content, RenderingConfig(format='html')).decode()
+    assert (
+        "<h2>Foo Bar</h2>"
+        in renderer.render(content, RenderingConfig(format="html")).decode()
+    )
     html = renderer.render(
-        content, RenderingConfig(format='html', labels={'foo_bar': 'Divers'})
+        content, RenderingConfig(format="html", labels={"foo_bar": "Divers"})
     ).decode()
-    assert '<h2>Divers</h2>' in html
+    assert "<h2>Divers</h2>" in html
 
 
 def test_startbootstrap_theme_follows_lang_and_labels() -> None:
     content = ResumeSchemaExtended(
-        basics=Basics(name='A'),
-        work=[{'name': 'Acme', 'position': 'Dev'}],
-        education=[{'institution': 'U', 'area': 'X'}],
+        basics=Basics(name="A"),
+        work=[{"name": "Acme", "position": "Dev"}],
+        education=[{"institution": "U", "area": "X"}],
     )
     renderer = HTMLRenderer()
 
     def html(**config):
-        config = RenderingConfig(format='html', theme='startbootstrap', **config)
+        config = RenderingConfig(format="html", theme="startbootstrap", **config)
         return renderer.render(content, config).decode()
 
-    french = html(lang='fr')
+    french = html(lang="fr")
     assert '<html lang="fr">' in french
-    assert '<h2>Expérience professionnelle</h2>' in french
-    assert '<h2>Formation</h2>' in french
+    assert "<h2>Expérience professionnelle</h2>" in french
+    assert "<h2>Formation</h2>" in french
     english = html()
-    assert '<html lang="en">' in english and '<h2>Work</h2>' in english
-    assert '<h2>Teaching</h2>' in html(labels={'work': 'Teaching'})
+    assert '<html lang="en">' in english and "<h2>Work</h2>" in english
+    assert "<h2>Teaching</h2>" in html(labels={"work": "Teaching"})
+
+
+@pytest.mark.parametrize(
+    "theme, work_heading",
+    [
+        ("awesomecv-lite", "Expérience professionnelle"),
+        ("elegant", "Expérience"),
+        ("startbootstrap", "Expérience professionnelle"),
+    ],
+)
+def test_data_themes_localise_and_name_the_employer(theme, work_heading) -> None:
+    renderer = HTMLRenderer()
+
+    def html(content, **config):
+        config = RenderingConfig(format="html", theme=theme, **config)
+        return renderer.render(content, config).decode()
+
+    content = ResumeSchemaExtended(
+        basics=Basics(name="A"), work=[{"name": "Acme", "position": "Dev"}]
+    )
+    french = html(content, lang="fr")
+    assert '<html lang="fr">' in french
+    assert f">{work_heading}</h" in french
+    assert "Acme" in french and "Présent" in french
+    assert "Present" in html(content)
+    empty = html(ResumeSchemaExtended(basics=Basics(name="A")), lang="fr")
+    assert work_heading not in empty and "Formation" not in empty
+
+
+def test_custom_template_function_takes_lang_and_labels(tmp_path) -> None:
+    template = tmp_path / "t.html"
+    template.write_text('<html lang="{{ lang }}"><h2>{{ labels.work }}</h2></html>')
+
+    def html(**kwargs):
+        return render_resume_with_template_and_css(
+            {"basics": {"name": "A"}}, template, format="html", **kwargs
+        ).decode()
+
+    as_model = render_resume_with_template_and_css(
+        ResumeSchemaExtended(basics=Basics(name="A")), template, format="html"
+    )
+    assert b"<h2>Work</h2>" in as_model
+    assert 'lang="fr"' in html(lang="fr")
+    assert "<h2>Teaching</h2>" in html(labels={"work": "Teaching"})
+
+
+@pytest.mark.parametrize(
+    "config, warns",
+    [
+        ({}, False),
+        ({"lang": "en-GB"}, False),
+        ({"lang": "fr"}, True),
+        ({"labels": {"work": "x"}}, True),
+    ],
+)
+def test_rendercv_says_when_localisation_is_ignored(config, warns) -> None:
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter("always")
+        _warn_if_localisation_ignored(RenderingConfig(**config))
+    assert bool(seen) is warns

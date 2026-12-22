@@ -1,8 +1,8 @@
 <!doctype html>
-<html>
+<html lang="{{ lang }}">
   <head>
     <meta charset="utf-8" />
-    <title>{{ basics.name or 'Resume' }}</title>
+    <title>{{ basics.name or labels.resume }}</title>
     <style>
       body{font-family: Georgia, serif; color:#111; padding:24px}
       .name{font-size:26px;font-weight:700}
@@ -13,17 +13,19 @@
     <div class="name">{{ basics.name }}</div>
     <div class="contact">{{ basics.email }} {% if basics.phone %} • {{ basics.phone }}{% endif %}</div>
 
+    {% if work %}
     <section>
-      <h3>Experience</h3>
+      <h3>{{ labels.experience }}</h3>
       {% for w in work %}
       <div>
-        <strong>{{ w.position }}</strong> — {{ w.company }}<br />
-        <small>{{ w.startDate }} — {{ w.endDate or 'Present' }}</small>
+        <strong>{{ w.position }}</strong> — {{ w.name }}<br />
+        <small>{{ w.startDate }} — {{ w.endDate or labels.present }}</small>
         {% if w.highlights %}
         <ul>{% for h in w.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
         {% endif %}
       </div>
       {% endfor %}
     </section>
+    {% endif %}
   </body>
 </html>

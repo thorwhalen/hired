@@ -160,6 +160,8 @@ def ensure_resume_content_dict(content_src: ResumeSource) -> ResumeDict:
     Get a schema-valid resume dict from various sources
     (json file, json string, dict, ...)
     """
+    if hasattr(content_src, "model_dump"):
+        content_src = content_src.model_dump(exclude_none=True)
     if isinstance(content_src, Path):
         content_src = str(content_src.expanduser())
     if isinstance(content_src, str):
@@ -175,6 +177,8 @@ def ensure_resume_content_dict(content_src: ResumeSource) -> ResumeDict:
         raise TypeError(
             f"Content source must be a dict or a valid JSON string/filename: {content_src}"
         )
+    else:
+        content = content_src
     return validate_resume_content_dict(content)
 
 
