@@ -138,7 +138,7 @@ def _write_render_manifest(output_path, content, rendering, tailored_for) -> Non
         settings["labels"] = dict(settings["labels"])
     groups = settings.pop("work_groups", None)  # absent, so older manifests still match
     if groups:  # pairs: their order is the print order, which a hashed dict loses
-        settings["work_groups"] = [list(pair) for pair in groups.items()]
+        settings["work_groups"] = [list(pair) for pair in dict(groups).items()]
     template = rendering.theme
     custom = rendering.custom_template
     if custom:

@@ -220,7 +220,7 @@ def html_to_pdf(html: str, css: str | None) -> bytes:
     weasyprint = _load_weasyprint()
     if weasyprint is None:
         error = _weasyprint_error
-        reason = str(error).split(":")[0] if error else "not available"
+        reason = str(error).split(":")[0] or type(error).__name__
         _warn_minimal_pdf(
             f"WeasyPrint cannot be loaded ({reason})", hint=_homebrew_hint(error)
         )
@@ -441,7 +441,7 @@ def _work_sections(
     ]
     if bad:
         raise ValueError(
-            f"work_groups needs non-blank string keys and headings; not so for {bad!r}"
+            f"work_groups needs non-empty string keys and non-blank headings; not so for {bad!r}"
         )
     entries: dict = {key: [] for key in work_groups}
     ungrouped: list = []

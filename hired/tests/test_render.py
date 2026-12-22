@@ -373,3 +373,13 @@ def test_group_order_is_recorded_and_passed_through(tmp_path) -> None:
         content, template, format='html', work_groups={'b': 'Bee'}
     )
     assert b'<h2>Bee</h2>' in page
+
+
+def test_a_manifest_survives_groups_a_renderer_never_checked(tmp_path) -> None:
+    from hired.tools import _write_render_manifest
+
+    out = tmp_path / 'r.pdf'
+    out.write_bytes(b'%PDF')
+    config = RenderingConfig(format='pdf', work_groups=[('b', 'Bee')])
+    _write_render_manifest(out, {'basics': {'name': 'A'}}, config, None)
+    assert Path(f'{out}.manifest.json').exists()
