@@ -2,9 +2,10 @@
 
 from typing import Any
 from collections.abc import Iterable, Iterator, Mapping
-import re, os, sys, warnings, importlib
+import re, os, sys, textwrap, warnings, importlib
 from functools import lru_cache
 import html as html_mod
+from html.parser import HTMLParser
 from collections.abc import Mapping as ABCMapping
 from hired.base import Renderer, RenderingConfig
 from hired.labels import html_lang, section_labels
@@ -12,7 +13,12 @@ from hired.labels import html_lang, section_labels
 __all__ = ["ThemeRegistry", "HTMLRenderer", "html_to_pdf"]
 
 try:
-    from jinja2 import Environment, FileSystemLoader, select_autoescape
+    from jinja2 import (
+        Environment,
+        FileSystemLoader,
+        TemplateNotFound,
+        select_autoescape,
+    )
 except (
     ImportError
 ) as e:  # pragma: no cover - jinja2 should be present or this errors clearly
@@ -207,7 +213,7 @@ def _homebrew_hint(error: Exception | None) -> str:
 def _warn_minimal_pdf(reason: str, *, hint: str = "") -> None:
     """Say that the PDF about to be returned is the plain fallback, and how to fix it."""
     warnings.warn(
-        f"{reason}: returning a minimal one-page plain-text PDF, without layout or styles. "
+        f"{reason}: returning a minimal plain-text PDF, without layout or styles. "
         "Install the extra (pip install 'hired[pdf]') and its system libraries "
         f"(cairo, pango), or render format='html' and print it.{hint}",
         RuntimeWarning,
@@ -280,9 +286,9 @@ class HTMLRenderer:
     ) -> str:  # content is ResumeSchema
         ctx = self._build_context(content)
         lang = html_lang(getattr(config, "lang", None))
-        extra_ids = [section["id"] for section in ctx["extra_sections"]]
-        labels = section_labels(
-            lang, getattr(config, "labels", None), extra_ids=extra_ids
+        extra_ids = _extra_section_ids(content)
+        labels = section_labels(  # one label set may serve several resumes
+            lang, getattr(config, "labels", None), extra_ids=extra_ids, strict=False
         )
         for section in ctx[
             "extra_sections"
@@ -303,13 +309,19 @@ class HTMLRenderer:
                 template = self._env.from_string(template_text)
                 return template.render(**ctx)
             else:
-                # Not a file — assume it's a template name in the themes path
+                # Not a file — assume it's a template name in the themes path.
+                # Only the lookup may fall back: a template that fails, fails loudly.
                 try:
                     template = self._env.get_template(ctpl)
+                except TemplateNotFound:
+                    warnings.warn(
+                        f"custom_template {ctpl!r} is neither a file nor a template in "
+                        f"the themes path: rendering theme {config.theme!r} instead.",
+                        UserWarning,
+                        stacklevel=3,
+                    )
+                else:
                     return template.render(**ctx)
-                except Exception:
-                    # Fall through to theme template
-                    pass
 
         template = self._env.get_template(theme["template"])
         return template.render(**ctx)
@@ -353,25 +365,9 @@ class HTMLRenderer:
         }
 
         # Handle extra sections (anything not in the core schema)
-        core_sections = {
-            "basics",
-            "work",
-            "education",
-            "volunteer",
-            "awards",
-            "certificates",
-            "publications",
-            "skills",
-            "languages",
-            "interests",
-            "references",
-            "projects",
-            "meta",
-            "field_schema",
-        }
         extra_sections = list(
             _iter_extra_sections(
-                {k: v for k, v in content_dict.items() if k not in core_sections}
+                {k: content_dict[k] for k in _extra_section_ids(content_dict)}
             )
         )
 
@@ -390,6 +386,33 @@ class HTMLRenderer:
 
 
 # ---------------------------- helpers ---------------------------- #
+
+
+CORE_SECTIONS = frozenset(
+    {
+        "basics",
+        "work",
+        "education",
+        "volunteer",
+        "awards",
+        "certificates",
+        "publications",
+        "skills",
+        "languages",
+        "interests",
+        "references",
+        "projects",
+        "meta",
+        "field_schema",
+    }
+)
+
+
+def _extra_section_ids(content: Any) -> list[str]:
+    """The names of a resume's sections outside the core schema, empty ones included."""
+    if hasattr(content, "model_dump"):
+        content = content.model_dump(exclude_none=True)
+    return [name for name in content if name not in CORE_SECTIONS]
 
 
 def _with_employer_name(work_item: Any) -> Any:
@@ -528,75 +551,104 @@ def _iter_extra_sections(extra: Mapping[str, Any]) -> Iterable[dict]:
         yield {"id": section_id, "title": title, "html": fragment}
 
 
+_HIDDEN_TAGS = frozenset({"script", "style", "title"})
+_BLOCK_TAGS = frozenset(
+    "address article aside blockquote body br dd div dl dt footer h1 h2 h3 h4 h5 h6 "
+    "header hr li main nav ol p pre section table tr ul".split()
+)
+
+
+class _VisibleText(HTMLParser):
+    """Collects the text a reader would see, with a newline at each block boundary."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.parts: list[str] = []
+        self._hidden = 0
+
+    def _boundary(self, tag: str) -> None:
+        self.parts.append("\n" if tag in _BLOCK_TAGS else " ")
+
+    def handle_starttag(self, tag: str, attrs: list) -> None:
+        self._hidden += tag in _HIDDEN_TAGS
+        self._boundary(tag)
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in _HIDDEN_TAGS and self._hidden:
+            self._hidden -= 1
+        self._boundary(tag)
+
+    def handle_data(self, data: str) -> None:
+        if not self._hidden:
+            self.parts.append(re.sub(r"\s+", " ", data))
+
+
 def _extract_text_from_html(html: str) -> str:
-    # Remove tags
-    txt = re.sub(r"<[^>]+>", " ", html)
-    # Unescape entities
-    txt = html_mod.unescape(txt)
-    # Collapse whitespace
-    txt = re.sub(r"\s+", " ", txt).strip()
-    return txt[:4000]  # keep it bounded
+    """The visible text of ``html``, one line per block.
 
-
-def _build_minimal_pdf(text: str) -> bytes:
-    """Build a minimal, valid single-page PDF containing the given text.
-
-    Not layout-aware; wraps at ~90 chars manually.
+    >>> _extract_text_from_html('<style>p {}</style><h1>A &amp; B</h1><p>c <b>d</b></p>')
+    'A & B\\nc d'
     """
-    # Escape parentheses and backslashes
-    safe = text.replace("\\", r"\\").replace("(", r"\(").replace(")", r"\)")
-    # Wrap lines
-    width = 90
-    lines = [safe[i : i + width] for i in range(0, len(safe), width)] or [""]
-    # PDF content stream commands: start text, move for each line
-    y = 720
-    line_gap = 14
-    parts = [f"BT /F1 12 Tf 72 {y} Td ({lines[0]} ) Tj"]  # first line
-    for line in lines[1:]:
-        y -= line_gap
-        if y < 50:  # simple overflow guard
-            parts.append("(… truncated …) Tj")
-            break
-        parts.append(f"T* ({line} ) Tj")
-    parts.append("ET")
-    stream_text = " ".join(parts)
-    stream_bytes = stream_text.encode("utf-8")
+    parser = _VisibleText()
+    parser.feed(html)
+    parser.close()
+    lines = (" ".join(line.split()) for line in "".join(parser.parts).split("\n"))
+    return "\n".join(filter(None, lines))
 
-    objects = []  # (number, bytes)
 
-    def obj(n: int, body: str | bytes) -> bytes:
-        if isinstance(body, str):
-            body = body.encode("utf-8")
-        return f"{n} 0 obj\n".encode() + body + b"\nendobj\n"
+def _build_minimal_pdf(
+    text: str, *, line_width: int = 80, lines_per_page: int = 49
+) -> bytes:
+    """Build a minimal, valid PDF of the given plain text, on as many pages as needed.
 
-    # 1 Catalog, 2 Pages, 3 Page, 4 Font, 5 Contents
-    objects.append(obj(1, "<< /Type /Catalog /Pages 2 0 R >>"))
-    objects.append(obj(2, "<< /Type /Pages /Count 1 /Kids [3 0 R] >>"))
-    objects.append(
-        obj(
-            3,
-            "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>",
+    Not layout-aware: each line of ``text`` is wrapped at ``line_width`` characters.
+    The font is Helvetica in WinAnsi (cp1252); other characters print as ``?``.
+    """
+    lines = [
+        piece for line in text.split("\n") for piece in textwrap.wrap(line, line_width)
+    ] or [""]
+    pages = [
+        lines[i : i + lines_per_page] for i in range(0, len(lines), lines_per_page)
+    ]
+
+    def literal(line: str) -> bytes:
+        raw = line.encode("cp1252", errors="replace")
+        for char in (b"\\", b"(", b")"):  # the backslash first
+            raw = raw.replace(char, b"\\" + char)
+        return b"(" + raw + b") Tj"
+
+    def content_stream(page_lines: list[str]) -> bytes:
+        # TL sets the leading that T* (next line) moves by
+        body = b" T* ".join(map(literal, page_lines))
+        stream = b"BT /F1 12 Tf 14 TL 72 734 Td " + body + b" ET"
+        return b"<< /Length %d >>\nstream\n%s\nendstream" % (len(stream), stream)
+
+    # 1 Catalog, 2 Pages, 3 Font, then a (Page, Contents) pair for each page
+    page_numbers = range(4, 4 + 2 * len(pages), 2)
+    kids = " ".join(f"{n} 0 R" for n in page_numbers)
+    bodies = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        f"<< /Type /Pages /Count {len(pages)} /Kids [{kids}] >>".encode(),
+        b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica "
+        b"/Encoding /WinAnsiEncoding >>",
+    ]
+    for number, page_lines in zip(page_numbers, pages):
+        bodies.append(
+            f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] "
+            f"/Resources << /Font << /F1 3 0 R >> >> /Contents {number + 1} 0 R >>".encode()
         )
-    )
-    objects.append(obj(4, "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"))
-    objects.append(
-        obj(
-            5,
-            f"<< /Length {len(stream_bytes)} >>\nstream\n{stream_text}\nendstream",
-        )
-    )
+        bodies.append(content_stream(page_lines))
 
     pdf = b"%PDF-1.4\n"
-    offsets = [0]  # object 0
-    for ob in objects:
+    offsets = []
+    for number, body in enumerate(bodies, 1):
         offsets.append(len(pdf))
-        pdf += ob
+        pdf += b"%d 0 obj\n%s\nendobj\n" % (number, body)
     # xref
     xref_offset = len(pdf)
-    count = len(objects) + 1
+    count = len(bodies) + 1
     xref_lines = ["xref", f"0 {count}", "0000000000 65535 f "]
-    for off in offsets[1:]:
-        xref_lines.append(f"{off:010d} 00000 n ")
+    xref_lines += [f"{off:010d} 00000 n " for off in offsets]
     pdf += ("\n".join(xref_lines) + "\n").encode()
     pdf += "trailer\n<< /Size {size} /Root 1 0 R >>\nstartxref\n{start}\n%%EOF".format(
         size=count, start=xref_offset

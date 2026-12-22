@@ -313,7 +313,7 @@ def test_an_unknown_group_is_refused() -> None:
 
 def test_the_plain_pdf_fallback_says_so(monkeypatch) -> None:
     monkeypatch.setattr(html_module, '_load_weasyprint', lambda: None)
-    with pytest.warns(RuntimeWarning, match='minimal one-page'):
+    with pytest.warns(RuntimeWarning, match='minimal plain-text'):
         assert html_module.html_to_pdf('<p>x</p>', None).startswith(b'%PDF')
 
     class Broken:

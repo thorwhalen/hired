@@ -1,5 +1,6 @@
 """RenderCV renderer implementation using the RenderCV backend."""
 
+import copy
 import importlib.util
 import tempfile
 import os
@@ -161,9 +162,9 @@ class RenderCVRenderer(Renderer):
 
         # Convert Pydantic model to dict
         content_dict = (
-            content.model_dump(exclude_none=True)
+            content.model_dump(mode="json", exclude_none=True)  # dates -> strings
             if hasattr(content, "model_dump")
-            else content
+            else copy.deepcopy(content)  # defaults are filled in below
         )
 
         # Extract basics section
@@ -329,8 +330,6 @@ class RenderCVRenderer(Renderer):
         """Fix common issues that cause conversion failures."""
 
         # Make a copy to avoid modifying original
-        import copy
-
         fixed_resume = copy.deepcopy(json_resume)
 
         # Fix empty arrays that cause issues

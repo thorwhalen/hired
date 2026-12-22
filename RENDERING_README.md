@@ -124,16 +124,17 @@ pdf_bytes = mk_resume(resume, RenderingConfig(format="pdf", theme="startbootstra
 pdf_path = out_dir / "test_resume_pdf_startbootstrap.pdf"
 pdf_path.write_bytes(pdf_bytes)
 
-# 3) Render to Markdown — two options:
-#   a) Use mk_resume with a custom template name that produces markdown (if
-#      your theme provides a .j2.md template), or
-#   b) Use a small inline Jinja template that emits markdown and render via
-#      HTMLRenderer.from_string (advanced). Example (a):
-md_bytes = mk_resume(
-    resume,
-    RenderingConfig(format="html", theme="elegant", custom_template="Header.j2.md"),
+# 3) Render to Markdown, with a Jinja template of your own
+md_template = out_dir / "resume.md.j2"
+md_template.write_text(
+    "{% autoescape false %}# {{ basics.name }}\n"  # Markdown, not HTML
+    "{% for job in work %}\n- {{ job.position }}, {{ job.name }}{% endfor %}\n"
+    "{% endautoescape %}"
 )
-md_path = out_dir / "test_resume_md_elegant.md"
+md_bytes = mk_resume(
+    resume, RenderingConfig(format="html", custom_template=str(md_template))
+)
+md_path = out_dir / "test_resume.md"
 md_path.write_bytes(md_bytes)
 
 # 4) Parametrizations you may want to try
@@ -141,7 +142,8 @@ md_path.write_bytes(md_bytes)
 # - Pass `custom_css` (string) in RenderingConfig to override or augment theme CSS
 #   for PDF rendering.
 # - Use `custom_template` to point at a template file (absolute path) or a
-#   template name found in the theme folder (relative name).
+#   template name found in the theme folder (relative name). A name found in
+#   neither place warns, and the theme is rendered instead.
 # - Use your own output path by replacing `out_dir` with any Path you control.
 
 print("Saved examples to", out_dir)
@@ -154,7 +156,7 @@ Notes:
 - `mk_resume` returns bytes and also accepts an `output_path=` argument if you
     prefer to have it write files directly (see `hired.tools.mk_resume` docs).
 - The PDF quality depends on WeasyPrint when available; when WeasyPrint is not
-    installed the package will still produce a minimal, single-page PDF as a
+    installed the package will still produce a minimal, plain-text PDF as a
     fallback.
 
 ## What to improve / refactor (recommended, ordered)

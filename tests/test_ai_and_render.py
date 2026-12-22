@@ -70,7 +70,7 @@ import pytest
 def test_html_to_pdf_fallback_without_weasyprint(monkeypatch):
     """The minimal-PDF fallback produces valid PDF bytes when WeasyPrint is absent."""
     monkeypatch.setattr(html_mod, "_load_weasyprint", lambda: None)
-    with pytest.warns(RuntimeWarning, match="minimal one-page"):
+    with pytest.warns(RuntimeWarning, match="minimal plain-text"):
         pdf = html_mod.html_to_pdf("<html><body>Hello</body></html>", None)
     assert isinstance(pdf, bytes)
     assert pdf.startswith(b"%PDF")

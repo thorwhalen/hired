@@ -10,6 +10,7 @@ ones, rather than silently rendering English.
 
 from __future__ import annotations
 
+import warnings
 from collections.abc import Iterable, Mapping
 
 DFLT_LANG = "en"
@@ -68,17 +69,23 @@ def section_labels(
     overrides: Mapping[str, str] | None = None,
     *,
     extra_ids: Iterable[str] = (),
+    strict: bool = True,
 ) -> dict[str, str]:
     """The headings for ``lang``, with ``overrides`` (section id -> heading) on top.
 
     ``extra_ids`` are the ids of the resume's own extra sections, which may be renamed too.
+    Any other id raises, or with ``strict=False`` (rendering a resume, which need not have
+    every section a reused label set names) only warns.
     """
     unknown = set(overrides or {}) - set(LABELS[DFLT_LANG]) - set(extra_ids)
     if unknown:
-        raise ValueError(
+        message = (
             f"Unknown section ids in labels: {sorted(unknown)}; "
             f"known: {', '.join(LABELS[DFLT_LANG])}"
         )
+        if strict:
+            raise ValueError(message)
+        warnings.warn(f"{message}. Unused by this resume.", UserWarning, stacklevel=3)
     base = LABELS.get(primary_subtag(lang))
     if base is None:
         if not overrides:

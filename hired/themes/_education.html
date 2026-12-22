@@ -3,7 +3,8 @@
     <h2>{{ labels.education }}</h2>
     <ul>
     {% for e in education %}
-      <li><strong>{{ e.institution }}</strong> {{ e.area or '' }}</li>
+      <li class="edu-entry"><strong>{{ e.institution or '' }}</strong> {{ e.studyType or '' }} {{ e.area or '' }}
+        {%- if e.startDate or e.endDate %} <small>{{ e.startDate or '' }}{% if e.startDate and e.endDate %} — {% endif %}{{ e.endDate or '' }}</small>{% endif %}</li>
     {% endfor %}
     </ul>
   </section>
