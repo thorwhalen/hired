@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=84bd753f"></script>
+    <script src="../_static/documentation_options.js?v=20c5f126"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.40" />
+  <meta name="docsearch:version" content="0.0.41" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -460,7 +460,7 @@ All imports here are external to the hired package.</p>
 <td><p>Dumps a dictionary to a YAML file using PyYAML, preserving key order and using a readable block style.</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#hired.util.ensure_resume_content_dict" title="hired.util.ensure_resume_content_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ensure_resume_content_dict</span></code></a>(content_src)</p></td>
-<td><p>Get a schema-valid resume dict from various sources (json file, json string, dict, ...)</p></td>
+<td><p>Get a schema-valid resume dict from various sources (json file, json string, dict, pydantic model)</p></td>
 </tr>
 <tr class="row-odd"><td><p><a class="reference internal" href="#hired.util.extract_friendly_errors" title="hired.util.extract_friendly_errors"><code class="xref py py-obj docutils literal notranslate"><span class="pre">extract_friendly_errors</span></code></a>(error_obj[, schema, ...])</p></td>
 <td><p>Extracts a generator of user-friendly error messages from a validation error object.</p></td>
@@ -502,7 +502,7 @@ preserving key order and using a readable block style.</p>
 <dt class="sig sig-object py" id="hired.util.ensure_resume_content_dict">
 <span class="sig-prename descclassname"><span class="pre">hired.util.</span></span><span class="sig-name descname"><span class="pre">ensure_resume_content_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content_src</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/util.html#ensure_resume_content_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.util.ensure_resume_content_dict" title="Link to this definition">#</a></dt>
 <dd><p>Get a schema-valid resume dict from various sources
-(json file, json string, dict, …)</p>
+(json file, json string, dict, pydantic model)</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>

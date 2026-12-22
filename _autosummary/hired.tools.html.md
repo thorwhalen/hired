@@ -52,7 +52,7 @@ built, what it was `tailored_for` and the template and inputs it came from
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, `*`, format='pdf', strict=False)
+### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, `*`, format='pdf', strict=False, lang='en', labels=None)
 
 Render a resume dict (or pydantic model) to PDF using a specific
 HTML template file and optional CSS file.
@@ -64,6 +64,8 @@ HTML template file and optional CSS file.
     the renderer as `custom_css` so PDF rendering picks up the styles.
   * **format** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Output format, ‘pdf’ or ‘html’. Default is ‘pdf’.
   * **strict** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, enable stricter schema validation.
+  * **lang** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Language tag for `{{ lang }}` and the `{{ labels.x }}` headings.
+  * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Section id -> heading, over the packaged set for `lang`.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 * **Returns:**

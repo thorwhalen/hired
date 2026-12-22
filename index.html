@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=84bd753f"></script>
+    <script src="_static/documentation_options.js?v=20c5f126"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.40" />
+  <meta name="docsearch:version" content="0.0.41" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -478,6 +478,15 @@ hired<span class="w"> </span>skill-adjacency<span class="w"> </span><span class=
 <li><p><strong>Fallback PDF Builder</strong>: Minimal PDF generation without external dependencies.</p></li>
 <li><p><strong>Empty Section Omission</strong>: Automatically skips rendering empty sections.</p></li>
 </ul>
+<section id="headings-in-another-language">
+<h4>Headings in another language<a class="headerlink" href="#headings-in-another-language" title="Link to this heading">#</a></h4>
+<p>The <code class="docutils literal notranslate"><span class="pre">default</span></code>, <code class="docutils literal notranslate"><span class="pre">minimal</span></code>, <code class="docutils literal notranslate"><span class="pre">awesomecv-lite</span></code>, <code class="docutils literal notranslate"><span class="pre">elegant</span></code> and <code class="docutils literal notranslate"><span class="pre">startbootstrap</span></code> themes read its headings from <code class="docutils literal notranslate"><span class="pre">labels</span></code> and sets <code class="docutils literal notranslate"><span class="pre">&lt;html</span> <span class="pre">lang&gt;</span></code> from <code class="docutils literal notranslate"><span class="pre">lang</span></code>. <code class="docutils literal notranslate"><span class="pre">minimal</span></code> and <code class="docutils literal notranslate"><span class="pre">elegant</span></code> title the work section <code class="docutils literal notranslate"><span class="pre">experience</span></code> (override both <code class="docutils literal notranslate"><span class="pre">work</span></code> and <code class="docutils literal notranslate"><span class="pre">experience</span></code> to rename it everywhere). <code class="docutils literal notranslate"><span class="pre">en</span></code> and <code class="docutils literal notranslate"><span class="pre">fr</span></code> are packaged; <code class="docutils literal notranslate"><span class="pre">labels</span></code> overrides single headings, or supplies a set for another language.</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">mk_resume</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="p">{</span><span class="s2">"format"</span><span class="p">:</span> <span class="s2">"html"</span><span class="p">,</span> <span class="s2">"lang"</span><span class="p">:</span> <span class="s2">"fr"</span><span class="p">})</span>
+<span class="n">mk_resume</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="p">{</span><span class="s2">"format"</span><span class="p">:</span> <span class="s2">"html"</span><span class="p">,</span> <span class="s2">"labels"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"work"</span><span class="p">:</span> <span class="s2">"Teaching"</span><span class="p">}})</span>
+</pre></div>
+</div>
+<p>A custom template reads them as <code class="docutils literal notranslate"><span class="pre">{{</span> <span class="pre">labels.work</span> <span class="pre">}}</span></code>, <code class="docutils literal notranslate"><span class="pre">{{</span> <span class="pre">labels.present</span> <span class="pre">}}</span></code> (the end date of an ongoing position) and <code class="docutils literal notranslate"><span class="pre">{{</span> <span class="pre">lang</span> <span class="pre">}}</span></code>; <code class="docutils literal notranslate"><span class="pre">render_resume_with_template_and_css</span></code> takes <code class="docutils literal notranslate"><span class="pre">lang</span></code> and <code class="docutils literal notranslate"><span class="pre">labels</span></code> too. The RenderCV backend writes its own headings and warns when either is set.</p>
+</section>
 </section>
 </section>
 </section>
@@ -588,7 +597,7 @@ hired<span class="w"> </span>skill-adjacency<span class="w"> </span><span class=
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 06:01 UTC from <a href="https://github.com/thorwhalen/hired/commit/3467f674f511119ac512b5bfa1da0865399e7586">3467f67</a> (main) · hired 0.0.40 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 06:47 UTC from <a href="https://github.com/thorwhalen/hired/commit/cf289815a0f3e2493f86af109a69c59f76efbb46">cf28981</a> (main) · hired 0.0.41 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
@@ -637,7 +646,10 @@ hired<span class="w"> </span>skill-adjacency<span class="w"> </span><span class=
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#job-search-new">1. Job Search (NEW!)</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#content-generation">2. Content Generation</a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#validation">3. Validation</a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rendering">4. Rendering</a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#rendering">4. Rendering</a><ul class="nav section-nav flex-column">
+<li class="toc-h4 nav-item toc-entry"><a class="reference internal nav-link" href="#headings-in-another-language">Headings in another language</a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>

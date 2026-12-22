@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=84bd753f"></script>
+    <script src="../../_static/documentation_options.js?v=20c5f126"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.40" />
+  <meta name="docsearch:version" content="0.0.41" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -733,6 +733,7 @@ window.runMermaid = runMermaid;</script>
     <span class="n">ensure_resume_content_dict</span><span class="p">,</span>
     <span class="n">normalize_and_validate_resume</span><span class="p">,</span>
 <span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hired.labels</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_LANG</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hired.render</span><span class="w"> </span><span class="kn">import</span> <span class="n">_get_renderer_for_format</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hired.config</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigStore</span>
 
@@ -882,6 +883,8 @@ window.runMermaid = runMermaid;</script>
     <span class="o">*</span><span class="p">,</span>
     <span class="nb">format</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"pdf"</span><span class="p">,</span>
     <span class="n">strict</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span>
+    <span class="n">lang</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">DFLT_LANG</span><span class="p">,</span>
+    <span class="n">labels</span><span class="p">:</span> <span class="n">Union</span><span class="p">[</span><span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="kc">None</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Render a resume dict (or pydantic model) to PDF using a specific</span>
 <span class="sd">    HTML template file and optional CSS file.</span>
@@ -893,6 +896,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            the renderer as `custom_css` so PDF rendering picks up the styles.</span>
 <span class="sd">        format: Output format, 'pdf' or 'html'. Default is 'pdf'.</span>
 <span class="sd">        strict: If True, enable stricter schema validation.</span>
+<span class="sd">        lang: Language tag for ``{{ lang }}`` and the ``{{ labels.x }}`` headings.</span>
+<span class="sd">        labels: Section id -&gt; heading, over the packaged set for ``lang``.</span>
 
 <span class="sd">    Returns:</span>
 <span class="sd">        PDF file bytes.</span>
@@ -902,10 +907,7 @@ window.runMermaid = runMermaid;</script>
     <span class="c1"># Normalize input content (mk_resume will also normalize, but do it here</span>
     <span class="c1"># to provide clearer error messages earlier).</span>
     <span class="n">content</span> <span class="o">=</span> <span class="n">ensure_resume_content_dict</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
-    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
-        <span class="n">content</span> <span class="o">=</span> <span class="n">normalize_and_validate_resume</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">)</span>
-    <span class="k">elif</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="s2">"model_dump"</span><span class="p">):</span>
-        <span class="n">content</span> <span class="o">=</span> <span class="n">normalize_and_validate_resume</span><span class="p">(</span><span class="n">content</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(),</span> <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">)</span>
+    <span class="n">content</span> <span class="o">=</span> <span class="n">normalize_and_validate_resume</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">)</span>
 
     <span class="n">tpl_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">template_path</span><span class="p">)</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">tpl_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
@@ -923,6 +925,8 @@ window.runMermaid = runMermaid;</script>
         <span class="n">theme</span><span class="o">=</span><span class="s2">"default"</span><span class="p">,</span>
         <span class="n">custom_template</span><span class="o">=</span><span class="nb">str</span><span class="p">(</span><span class="n">tpl_path</span><span class="p">),</span>
         <span class="n">custom_css</span><span class="o">=</span><span class="n">css_text</span><span class="p">,</span>
+        <span class="n">lang</span><span class="o">=</span><span class="n">lang</span><span class="p">,</span>
+        <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">,</span>
     <span class="p">)</span>
 
     <span class="k">return</span> <span class="n">mk_resume</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="n">rendering</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="n">strict</span><span class="p">)</span></div>

@@ -1,4 +1,4 @@
-> built 2026-12-22 06:01 UTC from 3467f67 (main) · hired 0.0.40. Details: build_info.json
+> built 2026-12-22 06:47 UTC from cf28981 (main) · hired 0.0.41. Details: build_info.json
 
 # index.html.md
 
@@ -125,6 +125,17 @@ The score blends co-occurrence relatedness with label-embedding similarity when 
 - **Optional WeasyPrint Integration**: Generate professional PDFs with WeasyPrint if installed.
 - **Fallback PDF Builder**: Minimal PDF generation without external dependencies.
 - **Empty Section Omission**: Automatically skips rendering empty sections.
+
+#### Headings in another language
+
+The `default`, `minimal`, `awesomecv-lite`, `elegant` and `startbootstrap` themes read its headings from `labels` and sets `<html lang>` from `lang`. `minimal` and `elegant` title the work section `experience` (override both `work` and `experience` to rename it everywhere). `en` and `fr` are packaged; `labels` overrides single headings, or supplies a set for another language.
+
+```python
+mk_resume(content, {"format": "html", "lang": "fr"})
+mk_resume(content, {"format": "html", "labels": {"work": "Teaching"}})
+```
+
+A custom template reads them as `{{ labels.work }}`, `{{ labels.present }}` (the end date of an ongoing position) and `{{ lang }}`; `render_resume_with_template_and_css` takes `lang` and `labels` too. The RenderCV backend writes its own headings and warns when either is set.
 
 # hired - resume agent
 
@@ -5342,7 +5353,7 @@ Section headings for rendered resumes, one packaged set per language.
 `{{ labels.work }}`: the packaged set for `lang` (its primary subtag, so `fr-CA` is
 `fr`), overlaid by the caller’s own headings (a language with no packaged set needs
 them; English fills any gap). Ids are the JSON Resume section names plus
-`resume` (the page title) and `experience` (the minimal theme’s name for `work`: override both to rename it everywhere). A language with no packaged set raises, naming the available
+`resume` (the page title), `present` (the end date of an ongoing position) and `experience` (the minimal theme’s name for `work`: override both to rename it everywhere). A language with no packaged set raises, naming the available
 ones, rather than silently rendering English.
 
 ### Functions
@@ -9292,7 +9303,7 @@ built, what it was `tailored_for` and the template and inputs it came from
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, `*`, format='pdf', strict=False)
+### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, `*`, format='pdf', strict=False, lang='en', labels=None)
 
 Render a resume dict (or pydantic model) to PDF using a specific
 HTML template file and optional CSS file.
@@ -9304,6 +9315,8 @@ HTML template file and optional CSS file.
     the renderer as `custom_css` so PDF rendering picks up the styles.
   * **format** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Output format, ‘pdf’ or ‘html’. Default is ‘pdf’.
   * **strict** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, enable stricter schema validation.
+  * **lang** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Language tag for `{{ lang }}` and the `{{ labels.x }}` headings.
+  * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Section id -> heading, over the packaged set for `lang`.
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 * **Returns:**
@@ -9508,7 +9521,7 @@ All imports here are external to the hired package.
 
 | [`dump_yaml`](_autosummary/hired.util.html.md#hired.util.dump_yaml)(d, yaml_path)                           | Dumps a dictionary to a YAML file using PyYAML, preserving key order and using a readable block style.   |
 |----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
-| [`ensure_resume_content_dict`](_autosummary/hired.util.html.md#hired.util.ensure_resume_content_dict)(content_src)           | Get a schema-valid resume dict from various sources (json file, json string, dict, ...)                  |
+| [`ensure_resume_content_dict`](_autosummary/hired.util.html.md#hired.util.ensure_resume_content_dict)(content_src)           | Get a schema-valid resume dict from various sources (json file, json string, dict, pydantic model)       |
 | [`extract_friendly_errors`](_autosummary/hired.util.html.md#hired.util.extract_friendly_errors)(error_obj[, schema, ...]) | Extracts a generator of user-friendly error messages from a validation error object.                     |
 | [`get_jsonschema_errors`](_autosummary/hired.util.html.md#hired.util.get_jsonschema_errors)(content[, schema_path])     | Return a list of jsonschema validation error messages for the content.                                   |
 | [`load_yaml`](_autosummary/hired.util.html.md#hired.util.load_yaml)(yaml_path)                              | Loads a YAML file using PyYAML.                                                                          |
@@ -9528,7 +9541,7 @@ preserving key order and using a readable block style.
 ### hired.util.ensure_resume_content_dict(content_src)
 
 Get a schema-valid resume dict from various sources
-(json file, json string, dict, …)
+(json file, json string, dict, pydantic model)
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
@@ -9700,7 +9713,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 06:01 UTC** from commit 3467f67 on branch main, for **hired 0.0.40** (from pyproject.toml).
+This documentation was built on **2026-12-22 06:47 UTC** from commit cf28981 on branch main, for **hired 0.0.41** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9709,7 +9722,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 3467f674f511119ac512b5bfa1da0865399e7586 |
+| Commit              | cf289815a0f3e2493f86af109a69c59f76efbb46 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9720,9 +9733,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 50985998981                                                                   |
+| Run          | 50993324125                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 3467f674f511119ac512b5bfa1da0865399e7586 (in the history of the built commit) |
+| Event commit | cf289815a0f3e2493f86af109a69c59f76efbb46 (in the history of the built commit) |
 
 ## Tools
 
@@ -9747,13 +9760,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.40, the same as the documented version.
+Latest release: 0.0.41, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 3467f674f511119ac512b5bfa1da0865399e7586
+git checkout cf289815a0f3e2493f86af109a69c59f76efbb46
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

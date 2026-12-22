@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-22T06:01:44Z",
+  "built_at": "2026-12-22T06:47:23Z",
   "package": {
     "name": "hired",
-    "version": "0.0.40",
+    "version": "0.0.41",
     "display_name": "hired",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "3467f674f511119ac512b5bfa1da0865399e7586",
-    "short_commit": "3467f67",
+    "commit": "cf289815a0f3e2493f86af109a69c59f76efbb46",
+    "short_commit": "cf28981",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hired",
-    "commit_url": "https://github.com/thorwhalen/hired/commit/3467f674f511119ac512b5bfa1da0865399e7586",
+    "commit_url": "https://github.com/thorwhalen/hired/commit/cf289815a0f3e2493f86af109a69c59f76efbb46",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hired",
-    "sha": "3467f674f511119ac512b5bfa1da0865399e7586",
+    "sha": "cf289815a0f3e2493f86af109a69c59f76efbb46",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "50985998981",
-    "run_url": "https://github.com/thorwhalen/hired/actions/runs/50985998981",
+    "run_id": "50993324125",
+    "run_url": "https://github.com/thorwhalen/hired/actions/runs/50993324125",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,11 +60,11 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.40",
+    "latest": "0.0.41",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout 3467f674f511119ac512b5bfa1da0865399e7586\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout cf289815a0f3e2493f86af109a69c59f76efbb46\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

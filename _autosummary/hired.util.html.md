@@ -7,7 +7,7 @@ All imports here are external to the hired package.
 
 | [`dump_yaml`](#hired.util.dump_yaml)(d, yaml_path)                           | Dumps a dictionary to a YAML file using PyYAML, preserving key order and using a readable block style.   |
 |----------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------|
-| [`ensure_resume_content_dict`](#hired.util.ensure_resume_content_dict)(content_src)           | Get a schema-valid resume dict from various sources (json file, json string, dict, ...)                  |
+| [`ensure_resume_content_dict`](#hired.util.ensure_resume_content_dict)(content_src)           | Get a schema-valid resume dict from various sources (json file, json string, dict, pydantic model)       |
 | [`extract_friendly_errors`](#hired.util.extract_friendly_errors)(error_obj[, schema, ...]) | Extracts a generator of user-friendly error messages from a validation error object.                     |
 | [`get_jsonschema_errors`](#hired.util.get_jsonschema_errors)(content[, schema_path])     | Return a list of jsonschema validation error messages for the content.                                   |
 | [`load_yaml`](#hired.util.load_yaml)(yaml_path)                              | Loads a YAML file using PyYAML.                                                                          |
@@ -27,7 +27,7 @@ preserving key order and using a readable block style.
 ### hired.util.ensure_resume_content_dict(content_src)
 
 Get a schema-valid resume dict from various sources
-(json file, json string, dict, …)
+(json file, json string, dict, pydantic model)
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
