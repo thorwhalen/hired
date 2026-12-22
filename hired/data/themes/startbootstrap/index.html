@@ -35,17 +35,7 @@
       </section>
       {% endfor %}
 
-      {% if education %}
-      <section>
-        <h2>{{ labels.education }}</h2>
-        {% for e in education %}
-        <div class="edu-entry">
-          <h3>{{ e.institution }} — {{ e.studyType or ''}} {{ e.area or '' }}</h3>
-          <p>{{ e.startDate }} — {{ e.endDate or '' }}</p>
-        </div>
-        {% endfor %}
-      </section>
-      {% endif %}
+      {% include "_education.html" %}
 
       {% include "_sections.html" %}
     </div>
