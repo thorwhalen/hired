@@ -5,6 +5,7 @@ Minimal unit tests for hired.render
 import warnings
 import pytest
 from hired.renderers import rendercv
+from hired.renderers import html as html_module
 from hired.tools import render_resume_with_template_and_css
 from hired.renderers.html import ThemeRegistry, HTMLRenderer
 from hired.base import RenderingConfig, ResumeSchemaExtended
@@ -263,3 +264,59 @@ def test_rendercv_says_when_localisation_is_ignored(config, warns, monkeypatch) 
         with pytest.raises(Stop):
             rendercv.RenderCVRenderer().render({}, RenderingConfig(**config))
     assert any('ignores `lang`' in str(w.message) for w in seen) is warns
+
+
+WORK_GROUPS = {'teaching': 'Teaching', 'industry': 'Industry'}
+
+
+def _grouped_content() -> ResumeSchemaExtended:
+    return ResumeSchemaExtended(
+        basics=Basics(name='A'),
+        work=[
+            {'name': 'Acme', 'position': 'Dev', 'x_group': 'industry'},
+            {'name': 'Uni', 'position': 'Lecturer', 'x_group': 'teaching'},
+            {'name': 'Elsewhere', 'position': 'Helper'},
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    'theme, dflt',
+    [
+        ('default', 'Work'),
+        ('minimal', 'Experience'),
+        ('awesomecv-lite', 'Work'),
+        ('elegant', 'Experience'),
+        ('startbootstrap', 'Work'),
+    ],
+)
+def test_work_entries_print_under_their_group_headings(theme, dflt) -> None:
+    html = lambda **kw: HTMLRenderer().render(
+        _grouped_content(), RenderingConfig(format='html', theme=theme, **kw)
+    ).decode()
+    grouped = html(work_groups=WORK_GROUPS)
+    order = ['>Teaching<', 'Uni', '>Industry<', 'Acme', f'>{dflt}<', 'Elsewhere']
+    positions = [grouped.index(piece) for piece in order]
+    assert positions == sorted(positions)
+    flat = html()
+    assert flat.count(f'>{dflt}<') == 1 and '>Teaching<' not in flat
+
+
+def test_an_unknown_group_is_refused() -> None:
+    config = RenderingConfig(format='html', work_groups={'teaching': 'Teaching'})
+    with pytest.raises(ValueError, match="x_group='industry'"):
+        HTMLRenderer().render(_grouped_content(), config)
+
+
+def test_the_plain_pdf_fallback_says_so(monkeypatch) -> None:
+    monkeypatch.setattr(html_module, '_load_weasyprint', lambda: None)
+    with pytest.warns(RuntimeWarning, match='minimal one-page'):
+        assert html_module.html_to_pdf('<p>x</p>', None).startswith(b'%PDF')
+
+    class Broken:
+        def HTML(self, **kwargs):
+            raise OSError('no pango')
+
+    monkeypatch.setattr(html_module, '_load_weasyprint', Broken)
+    with pytest.warns(RuntimeWarning, match='no pango'):
+        assert html_module.html_to_pdf('<p>x</p>', None).startswith(b'%PDF')

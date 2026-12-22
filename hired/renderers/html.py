@@ -201,17 +201,32 @@ def _warn_if_homebrew_libs_unfound(error: Exception) -> None:
         )
 
 
+def _warn_minimal_pdf(reason: str) -> None:
+    """Say that the PDF about to be returned is the plain fallback, and how to fix it."""
+    warnings.warn(
+        f"{reason}: returning a minimal one-page plain-text PDF, without layout or styles. "
+        "Install the extra (pip install 'hired[pdf]') and its system libraries "
+        "(cairo, pango), or render format='html' and print it.",
+        RuntimeWarning,
+        stacklevel=3,
+    )
+
+
 def html_to_pdf(html: str, css: str | None) -> bytes:
-    """Convert HTML to PDF using WeasyPrint if available, else minimal builder."""
+    """Convert HTML to PDF using WeasyPrint if available, else minimal builder.
+
+    The fallback warns (``RuntimeWarning``): its output is plain text, not the resume's layout.
+    """
     weasyprint = _load_weasyprint()
-    if weasyprint is not None:
+    if weasyprint is None:
+        _warn_minimal_pdf("WeasyPrint is not installed or cannot load")
+    else:
         try:  # pragma: no cover (WeasyPrint path typically optional in tests)
             return weasyprint.HTML(string=html).write_pdf(
                 stylesheets=[weasyprint.CSS(string=css)] if css else None
             )
-        except Exception:
-            # Fallback to minimal builder if WeasyPrint fails for some reason
-            pass
+        except Exception as error:
+            _warn_minimal_pdf(f"WeasyPrint failed ({error!r})")
     text = _extract_text_from_html(html)
     return _build_minimal_pdf(text)
 
@@ -267,6 +282,9 @@ class HTMLRenderer:
         ]:  # an extra section's heading may be renamed
             section["title"] = labels.get(section["id"], section["title"])
         ctx.update(lang=lang, labels=labels)
+        ctx["work_sections"] = _work_sections(
+            ctx["work"], getattr(config, "work_groups", None)
+        )
 
         # If a custom_template path is provided, and it exists, load it.
         ctpl = getattr(config, "custom_template", None)
@@ -386,6 +404,50 @@ def _with_employer_name(work_item: Any) -> Any:
         if company:
             return {**work_item, "name": company}
     return work_item
+
+
+WORK_GROUP_KEY = "x_group"  # the work entry field naming its group
+
+
+def _work_sections(
+    work: list, work_groups: Mapping[str, str] | None = None
+) -> list[dict]:
+    """The work entries as headed sections: ``{id, title, entries}``, empty ones dropped.
+
+    Without ``work_groups``, one section whose ``title`` is None (the template's own
+    heading). With them, one section per group in the mapping's order, then the
+    entries naming no group under the template's own heading.
+
+    >>> sections = _work_sections(
+    ...     [{'name': 'A'}, {'name': 'B', 'x_group': 'teaching'}], {'teaching': 'Teaching'}
+    ... )
+    >>> [(s['id'], s['title'], len(s['entries'])) for s in sections]
+    [('work-teaching', 'Teaching', 1), ('work', None, 1)]
+    """
+    if not work_groups:
+        return [{"id": "work", "title": None, "entries": work}] if work else []
+    bad = sorted(str(k) for k, v in work_groups.items() if not isinstance(v, str))
+    if bad:
+        raise ValueError(f"work_groups headings must be strings; not so for {bad}")
+    entries: dict = {key: [] for key in work_groups}
+    ungrouped: list = []
+    for item in work:
+        key = item.get(WORK_GROUP_KEY) if isinstance(item, ABCMapping) else None
+        if not key:
+            ungrouped.append(item)
+        elif key in entries:
+            entries[key].append(item)
+        else:
+            raise ValueError(
+                f"Work entry has {WORK_GROUP_KEY}={key!r}, which is not in work_groups: "
+                f"{', '.join(map(str, work_groups))}"
+            )
+    sections = [
+        {"id": f"work-{key}", "title": title, "entries": entries[key]}
+        for key, title in work_groups.items()
+    ]
+    sections.append({"id": "work", "title": None, "entries": ungrouped})
+    return [section for section in sections if section["entries"]]
 
 
 def _is_empty_section(value: Any) -> bool:

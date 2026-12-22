@@ -36,11 +36,15 @@ def _load_rendercv() -> tuple:
 
 
 def _warn_if_localisation_ignored(config: RenderingConfig) -> None:
-    """Say so when ``lang``/``labels`` are set: this backend writes its own headings."""
-    if primary_subtag(config.lang) != DFLT_LANG or config.labels:
+    """Say so when ``lang``/``labels``/``work_groups`` are set: it writes its own headings."""
+    if (
+        primary_subtag(config.lang) != DFLT_LANG
+        or config.labels
+        or config.work_groups
+    ):
         warnings.warn(
-            "The RenderCV renderer ignores `lang` and `labels`: its headings are not "
-            "localised. Use format='pdf' or 'html' for localised headings.",
+            "The RenderCV renderer ignores `lang`, `labels` and `work_groups`: its headings are not "
+            "localised or grouped. Use format='pdf' or 'html' for them.",
             UserWarning,
             stacklevel=3,
         )

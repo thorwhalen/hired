@@ -13,10 +13,10 @@
     <div class="name">{{ basics.name }}</div>
     <div class="contact">{{ basics.email }} {% if basics.phone %} • {{ basics.phone }}{% endif %}</div>
 
-    {% if work %}
+    {% for group in work_sections %}
     <section>
-      <h3>{{ labels.experience }}</h3>
-      {% for w in work %}
+      <h3>{{ group.title or labels.experience }}</h3>
+      {% for w in group.entries %}
       <div>
         <strong>{{ w.position }}</strong> — {{ w.name }}<br />
         {% if w.startDate or w.endDate %}<small>{{ w.startDate }} — {{ w.endDate or labels.present }}</small>{% endif %}
@@ -26,6 +26,6 @@
       </div>
       {% endfor %}
     </section>
-    {% endif %}
+    {% endfor %}
   </body>
 </html>
