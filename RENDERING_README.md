@@ -83,8 +83,9 @@ How to try different templates:
 Inserting custom changes / custom sections:
 - Pass extra keys at the top level of the resume dict — the HTML renderer
     collects keys not in the core schema and exposes them as `extra_sections`
-    (rendered as small HTML fragments). That is the supported extension path
-    for custom content.
+    (rendered as small HTML fragments: text, lists and mappings; the values
+    are escaped, so markup in them prints as text). That is the supported
+    extension path for custom content.
 
 ## Examples — render the packaged test resume
 
