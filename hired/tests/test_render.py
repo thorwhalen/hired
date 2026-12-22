@@ -383,3 +383,28 @@ def test_a_manifest_survives_groups_a_renderer_never_checked(tmp_path) -> None:
     config = RenderingConfig(format='pdf', work_groups=[('b', 'Bee')])
     _write_render_manifest(out, {'basics': {'name': 'A'}}, config, None)
     assert Path(f'{out}.manifest.json').exists()
+
+
+@pytest.mark.parametrize('theme', ['default', 'awesomecv-lite', 'elegant', 'startbootstrap'])
+def test_themes_print_education_skills_and_extra_sections(theme) -> None:
+    content = ResumeSchemaExtended(
+        basics=Basics(name='A'),
+        education=[{'institution': 'Uni', 'area': 'Maths'}],
+        skills=[{'name': 'Cooking', 'keywords': ['soup']}],
+        languages=[{'language': 'Breton'}],
+        hobbies=['chess'],
+    )
+    config = RenderingConfig(format='html', theme=theme, lang='fr')
+    html = HTMLRenderer().render(content, config).decode()
+    for piece in ('Uni', 'Cooking: soup', 'Breton', '>Compétences<', 'chess'):
+        assert piece in html.replace('<strong>', '').replace('</strong>', ''), piece
+
+
+def test_every_registered_theme_renders_and_unrenderable_folders_are_not_themes() -> None:
+    registry = ThemeRegistry()
+    assert not any(name.startswith('jsonresume-theme-') for name in registry)
+    for name in registry:
+        config = RenderingConfig(format='html', theme=name)
+        assert HTMLRenderer().render({'basics': {'name': 'A'}}, config)
+    with pytest.raises(KeyError, match='available'):
+        registry['jsonresume-theme-even']

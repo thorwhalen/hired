@@ -1,0 +1,10 @@
+  {% if education %}
+  <section id="education">
+    <h2>{{ labels.education }}</h2>
+    <ul>
+    {% for e in education %}
+      <li><strong>{{ e.institution }}</strong> {{ e.area or '' }}</li>
+    {% endfor %}
+    </ul>
+  </section>
+  {% endif %}
