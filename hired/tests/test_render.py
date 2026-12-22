@@ -385,7 +385,9 @@ def test_a_manifest_survives_groups_a_renderer_never_checked(tmp_path) -> None:
     assert Path(f'{out}.manifest.json').exists()
 
 
-@pytest.mark.parametrize('theme', ['default', 'awesomecv-lite', 'elegant', 'startbootstrap'])
+@pytest.mark.parametrize(
+    'theme', ['default', 'minimal', 'awesomecv-lite', 'elegant', 'startbootstrap']
+)
 def test_themes_print_education_skills_and_extra_sections(theme) -> None:
     content = ResumeSchemaExtended(
         basics=Basics(name='A', label='Cook', summary='Makes soup.'),
@@ -404,6 +406,7 @@ def test_themes_print_education_skills_and_extra_sections(theme) -> None:
 def test_every_registered_theme_renders_and_unrenderable_folders_are_not_themes() -> None:
     registry = ThemeRegistry()
     assert not any(name.startswith('jsonresume-theme-') for name in registry)
+    assert 'classic' not in registry and 'markdown' not in registry  # RenderCV fragments
     for name in registry:
         config = RenderingConfig(format='html', theme=name)
         assert HTMLRenderer().render({'basics': {'name': 'A'}}, config)
@@ -417,3 +420,17 @@ def test_data_themes_render_with_a_custom_themes_path(theme, tmp_path) -> None:
     config = RenderingConfig(format='html', theme=theme)
     content = {'basics': {'name': 'A'}, 'skills': [{'name': 'Cooking'}]}
     assert b'Cooking' in renderer.render(content, config)
+
+
+def test_extra_section_values_are_escaped() -> None:
+    content = {
+        'basics': {'name': 'A'},
+        'motto': '<script>x</script>',
+        'talks': [{'title': 'A & B', 'year': 2020}],
+        'facts': {'<b>': 'c<d'},
+    }
+    config = RenderingConfig(format='html')
+    html = HTMLRenderer().render(content, config).decode()
+    assert '<script>' not in html and '&lt;script&gt;x&lt;/script&gt;' in html
+    assert '<li>title: A &amp; B, year: 2020</li>' in html
+    assert '<dt>&lt;b&gt;</dt><dd>c&lt;d</dd>' in html

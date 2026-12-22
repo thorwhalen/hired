@@ -66,8 +66,6 @@ class ThemeRegistry(ABCMapping[str, dict[str, Any]]):
         candidate_names = [
             "default.html",
             "index.html",
-            "Header.j2.md",
-            "Preamble.j2.typ",
         ]
         for base in search_paths or []:
             try:
@@ -483,32 +481,51 @@ def _is_empty_section(value: Any) -> bool:
     return False
 
 
+def _html_text(value: Any) -> str:
+    """One value of an extra section as escaped inline text.
+
+    >>> _html_text({'title': 'A & B', 'year': 2020, 'note': ''})
+    'title: A &amp; B, year: 2020'
+    """
+    if isinstance(value, Mapping):
+        return ", ".join(
+            f"{_html_text(k)}: {_html_text(v)}"
+            for k, v in value.items()
+            if not _is_empty_section(v)
+        )
+    if isinstance(value, (list, tuple)):
+        return ", ".join(_html_text(v) for v in value if not _is_empty_section(v))
+    return html_mod.escape(str(value))
+
+
+def _html_fragment(value: Any) -> str:
+    """The HTML for an extra section's value; its text is escaped, never markup."""
+    if isinstance(value, (list, tuple)):
+        items = [v for v in value if not _is_empty_section(v)]
+        return "<ul>" + "".join(f"<li>{_html_text(v)}</li>" for v in items) + "</ul>"
+    if isinstance(value, Mapping):
+        return (
+            "<dl>"
+            + "".join(
+                f"<dt>{_html_text(k)}</dt><dd>{_html_text(v)}</dd>"
+                for k, v in value.items()
+                if not _is_empty_section(v)
+            )
+            + "</dl>"
+        )
+    return f"<p>{_html_text(value)}</p>"
+
+
 def _iter_extra_sections(extra: Mapping[str, Any]) -> Iterable[dict]:
     for name, value in extra.items():
         if _is_empty_section(value):
             continue
         section_id = name
         title = name.replace("_", " ").title()
-        # Normalize to HTML snippet
-        if isinstance(value, str):
-            html_fragment = f"<p>{value}</p>"
-        elif isinstance(value, list):
-            items = [v for v in value if not _is_empty_section(v)]
-            if not items:
-                continue
-            html_fragment = "<ul>" + "".join(f"<li>{v}</li>" for v in items) + "</ul>"
-        elif isinstance(value, dict):
-            kv_pairs = {k: v for k, v in value.items() if not _is_empty_section(v)}
-            if not kv_pairs:
-                continue
-            html_fragment = (
-                "<dl>"
-                + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in kv_pairs.items())
-                + "</dl>"
-            )
-        else:
-            html_fragment = f"<pre>{html_mod.escape(repr(value))}</pre>"
-        yield {"id": section_id, "title": title, "html": html_fragment}
+        fragment = _html_fragment(value)
+        if not fragment:
+            continue
+        yield {"id": section_id, "title": title, "html": fragment}
 
 
 def _extract_text_from_html(html: str) -> str:
