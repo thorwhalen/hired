@@ -114,5 +114,6 @@ class RenderingConfig:
     labels: Mapping[str, str] | None = (
         None  # section id -> heading, over the packaged set
     )
-    # group key -> heading, in print order: work entries whose ``x_group`` is that key
+    # group key -> heading, in print order: work entries whose ``x_group`` is that key.
+    # A custom template shows the groups only if it loops over ``work_sections``.
     work_groups: Mapping[str, str] | None = None

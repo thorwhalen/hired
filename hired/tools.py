@@ -134,11 +134,11 @@ def _write_render_manifest(output_path, content, rendering, tailored_for) -> Non
     settings = {
         f.name: getattr(rendering, f.name) for f in dataclasses.fields(rendering)
     }
-    for name in ("labels", "work_groups"):
-        if settings.get(name) is not None:
-            settings[name] = dict(settings[name])
-    if settings.get("work_groups") is None:  # absent, so older manifests still match
-        settings.pop("work_groups", None)
+    if settings.get("labels") is not None:
+        settings["labels"] = dict(settings["labels"])
+    groups = settings.pop("work_groups", None)  # absent, so older manifests still match
+    if groups:  # pairs: their order is the print order, which a hashed dict loses
+        settings["work_groups"] = [list(pair) for pair in groups.items()]
     template = rendering.theme
     custom = rendering.custom_template
     if custom:

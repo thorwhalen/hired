@@ -141,7 +141,7 @@ content = {"basics": {"name": "A"}, "work": [
 mk_resume(content, {"format": "html", "work_groups": {"teaching": "Teaching", "industry": "Industry"}})
 ```
 
-A custom template loops over `work_sections` (`{id, title, entries}`; `title` is none for the default section: `{{ group.title or labels.work }}`); `work` stays the flat list.
+A custom template loops over `work_sections` (`{id, title, entries}`; `title` is none for the default section: `{{ group.title or labels.work }}`); `work` stays the flat list, so a custom template that loops over `work` does not show the groups.
 
 A PDF made without a working WeasyPrint is a plain-text fallback, and says so with a `RuntimeWarning`.
 

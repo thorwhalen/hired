@@ -159,6 +159,9 @@ class ThemeRegistry(ABCMapping[str, dict[str, Any]]):
         return self._themes_path
 
 
+_weasyprint_error: Exception | None = None  # why the last import failed
+
+
 @lru_cache(maxsize=1)
 def _load_weasyprint() -> Any:
     """Import WeasyPrint (the ``pdf`` extra) on first use; ``None`` if unusable.
@@ -166,12 +169,14 @@ def _load_weasyprint() -> Any:
     Imported lazily, never at module level, so ``import hired`` neither pays for
     WeasyPrint nor triggers its "could not import some external libraries" banner
     when the system libraries (cairo/pango) are missing. Any import failure
-    (missing package or missing system libs) falls back to the minimal builder.
+    (missing package or missing system libs) falls back to the minimal builder,
+    and the error is kept so the fallback can say why.
     """
+    global _weasyprint_error
     try:
         import weasyprint  # type: ignore
-    except Exception as error:  # pragma: no cover - absence path
-        _warn_if_homebrew_libs_unfound(error)
+    except Exception as error:
+        _weasyprint_error = error
         return None
     return weasyprint
 
@@ -181,32 +186,27 @@ HOMEBREW_LIB_DIR = (
 )
 
 
-def _warn_if_homebrew_libs_unfound(error: Exception) -> None:
-    """On macOS, say how to fix WeasyPrint failing to load a Homebrew library.
-
-    Without this the PDF silently falls back to the minimal text PDF.
-    """
+def _homebrew_hint(error: Exception | None) -> str:
+    """On macOS, how to fix WeasyPrint failing to load a Homebrew library (else '')."""
     if (
         sys.platform == "darwin"
         and os.path.isdir(HOMEBREW_LIB_DIR)
         and "library" in str(error)
         and not os.environ.get("DYLD_FALLBACK_LIBRARY_PATH")
     ):
-        warnings.warn(
-            f"WeasyPrint could not load a system library ({str(error).split(chr(58))[0]}); the PDF falls back "
-            f"to a minimal text PDF. Homebrew's libraries are in {HOMEBREW_LIB_DIR}: run "
-            f"with DYLD_FALLBACK_LIBRARY_PATH={HOMEBREW_LIB_DIR} set.",
-            RuntimeWarning,
-            stacklevel=3,
+        return (
+            f" Homebrew's libraries are in {HOMEBREW_LIB_DIR}: run with "
+            f"DYLD_FALLBACK_LIBRARY_PATH={HOMEBREW_LIB_DIR} set."
         )
+    return ""
 
 
-def _warn_minimal_pdf(reason: str) -> None:
+def _warn_minimal_pdf(reason: str, *, hint: str = "") -> None:
     """Say that the PDF about to be returned is the plain fallback, and how to fix it."""
     warnings.warn(
         f"{reason}: returning a minimal one-page plain-text PDF, without layout or styles. "
         "Install the extra (pip install 'hired[pdf]') and its system libraries "
-        "(cairo, pango), or render format='html' and print it.",
+        f"(cairo, pango), or render format='html' and print it.{hint}",
         RuntimeWarning,
         stacklevel=3,
     )
@@ -219,7 +219,11 @@ def html_to_pdf(html: str, css: str | None) -> bytes:
     """
     weasyprint = _load_weasyprint()
     if weasyprint is None:
-        _warn_minimal_pdf("WeasyPrint is not installed or cannot load")
+        error = _weasyprint_error
+        reason = str(error).split(":")[0] if error else "not available"
+        _warn_minimal_pdf(
+            f"WeasyPrint cannot be loaded ({reason})", hint=_homebrew_hint(error)
+        )
     else:
         try:  # pragma: no cover (WeasyPrint path typically optional in tests)
             return weasyprint.HTML(string=html).write_pdf(
@@ -422,29 +426,40 @@ def _work_sections(
     ...     [{'name': 'A'}, {'name': 'B', 'x_group': 'teaching'}], {'teaching': 'Teaching'}
     ... )
     >>> [(s['id'], s['title'], len(s['entries'])) for s in sections]
-    [('work-teaching', 'Teaching', 1), ('work', None, 1)]
+    [('work-1', 'Teaching', 1), ('work', None, 1)]
     """
     if not work_groups:
         return [{"id": "work", "title": None, "entries": work}] if work else []
-    bad = sorted(str(k) for k, v in work_groups.items() if not isinstance(v, str))
+    if not isinstance(work_groups, ABCMapping):
+        raise TypeError(
+            f"work_groups must map group key to heading; got {work_groups!r}"
+        )
+    bad = [
+        k
+        for k, v in work_groups.items()
+        if not (isinstance(k, str) and k and isinstance(v, str) and v.strip())
+    ]
     if bad:
-        raise ValueError(f"work_groups headings must be strings; not so for {bad}")
+        raise ValueError(
+            f"work_groups needs non-blank string keys and headings; not so for {bad!r}"
+        )
     entries: dict = {key: [] for key in work_groups}
     ungrouped: list = []
     for item in work:
         key = item.get(WORK_GROUP_KEY) if isinstance(item, ABCMapping) else None
-        if not key:
+        if key is None or key == "":
             ungrouped.append(item)
-        elif key in entries:
+        elif isinstance(key, str) and key in entries:
             entries[key].append(item)
         else:
             raise ValueError(
                 f"Work entry has {WORK_GROUP_KEY}={key!r}, which is not in work_groups: "
-                f"{', '.join(map(str, work_groups))}"
+                f"{', '.join(map(repr, work_groups))}"
             )
     sections = [
-        {"id": f"work-{key}", "title": title, "entries": entries[key]}
-        for key, title in work_groups.items()
+        # numbered, not keyed: a key may hold spaces, which an html id may not
+        {"id": f"work-{n}", "title": title, "entries": entries[key]}
+        for n, (key, title) in enumerate(work_groups.items(), 1)
     ]
     sections.append({"id": "work", "title": None, "entries": ungrouped})
     return [section for section in sections if section["entries"]]
