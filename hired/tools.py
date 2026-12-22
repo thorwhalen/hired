@@ -185,10 +185,7 @@ def render_resume_with_template_and_css(
     # Normalize input content (mk_resume will also normalize, but do it here
     # to provide clearer error messages earlier).
     content = ensure_resume_content_dict(content)
-    if isinstance(content, dict):
-        content = normalize_and_validate_resume(content, strict=strict)
-    elif hasattr(content, "model_dump"):
-        content = normalize_and_validate_resume(content.model_dump(), strict=strict)
+    content = normalize_and_validate_resume(content, strict=strict)
 
     tpl_path = Path(template_path)
     if not tpl_path.exists():

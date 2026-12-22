@@ -40,7 +40,7 @@ def _warn_if_localisation_ignored(config: RenderingConfig) -> None:
     if primary_subtag(config.lang) != DFLT_LANG or config.labels:
         warnings.warn(
             "The RenderCV renderer ignores `lang` and `labels`: its headings are not "
-            "localised. Use format='html' (or an HTML theme) for localised headings.",
+            "localised. Use format='pdf' or 'html' for localised headings.",
             UserWarning,
             stacklevel=3,
         )

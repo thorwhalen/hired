@@ -120,7 +120,7 @@ The score blends co-occurrence relatedness with label-embedding similarity when 
 
 #### Headings in another language
 
-Every HTML theme reads its headings from `labels` and sets `<html lang>` from `lang`. `en` and `fr` are packaged; `labels` overrides single headings, or supplies a set for another language.
+The `default`, `minimal`, `awesomecv-lite`, `elegant` and `startbootstrap` themes read its headings from `labels` and sets `<html lang>` from `lang`. `minimal` and `elegant` title the work section `experience` (override both `work` and `experience` to rename it everywhere). `en` and `fr` are packaged; `labels` overrides single headings, or supplies a set for another language.
 
 ```python
 mk_resume(content, {"format": "html", "lang": "fr"})

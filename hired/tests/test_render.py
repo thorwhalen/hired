@@ -4,7 +4,7 @@ Minimal unit tests for hired.render
 
 import warnings
 import pytest
-from hired.renderers.rendercv import _warn_if_localisation_ignored
+from hired.renderers import rendercv
 from hired.tools import render_resume_with_template_and_css
 from hired.renderers.html import ThemeRegistry, HTMLRenderer
 from hired.base import RenderingConfig, ResumeSchemaExtended
@@ -126,7 +126,6 @@ def test_labels_override_and_default_stay_english() -> None:
 
 
 def test_unknown_lang_names_the_available_ones() -> None:
-    import pytest
     from hired.labels import section_labels
 
     with pytest.raises(ValueError, match='available: '):
@@ -146,7 +145,6 @@ def test_lang_forms_and_labels_for_a_language_without_packaged_set() -> None:
     assert (
         section_labels('de', {'work': 'Berufserfahrung'})['work'] == 'Berufserfahrung'
     )
-    import pytest
 
     with pytest.raises(ValueError, match='Unknown section ids'):
         section_labels('en', {'Work': 'x'})
@@ -217,13 +215,15 @@ def test_data_themes_localise_and_name_the_employer(theme, work_heading) -> None
         return renderer.render(content, config).decode()
 
     content = ResumeSchemaExtended(
-        basics=Basics(name='A'), work=[{'name': 'Acme', 'position': 'Dev'}]
+        basics=Basics(name='A'), work=[{'name': 'Acme', 'position': 'Dev', 'startDate': '2020-01'}]
     )
     french = html(content, lang='fr')
     assert '<html lang="fr">' in french
     assert f'>{work_heading}</h' in french
     assert 'Acme' in french and 'Présent' in french
     assert 'Present' in html(content)
+    undated = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
+    assert 'Present' not in html(undated)
     empty = html(ResumeSchemaExtended(basics=Basics(name='A')), lang='fr')
     assert work_heading not in empty and 'Formation' not in empty
 
@@ -247,15 +247,19 @@ def test_custom_template_function_takes_lang_and_labels(tmp_path) -> None:
 
 @pytest.mark.parametrize(
     'config, warns',
-    [
-        ({}, False),
-        ({'lang': 'en-GB'}, False),
-        ({'lang': 'fr'}, True),
-        ({'labels': {'work': 'x'}}, True),
-    ],
+    [({}, False), ({'lang': 'en-GB'}, False), ({'lang': 'fr'}, True), ({'labels': {'work': 'x'}}, True)],
 )
-def test_rendercv_says_when_localisation_is_ignored(config, warns) -> None:
+def test_rendercv_says_when_localisation_is_ignored(config, warns, monkeypatch) -> None:
+    class Stop(Exception):
+        pass
+
+    def stop():
+        raise Stop  # the backend itself is an extra: only render()'s own preamble runs
+
+    monkeypatch.setattr(rendercv, 'RENDERCV_AVAILABLE', True)
+    monkeypatch.setattr(rendercv, '_load_rendercv', stop)
     with warnings.catch_warnings(record=True) as seen:
         warnings.simplefilter('always')
-        _warn_if_localisation_ignored(RenderingConfig(**config))
-    assert bool(seen) is warns
+        with pytest.raises(Stop):
+            rendercv.RenderCVRenderer().render({}, RenderingConfig(**config))
+    assert any('ignores `lang`' in str(w.message) for w in seen) is warns

@@ -158,7 +158,7 @@ def validation_friendly_errors_string(
 def ensure_resume_content_dict(content_src: ResumeSource) -> ResumeDict:
     """
     Get a schema-valid resume dict from various sources
-    (json file, json string, dict, ...)
+    (json file, json string, dict, pydantic model)
     """
     if hasattr(content_src, "model_dump"):
         content_src = content_src.model_dump(exclude_none=True)
@@ -173,12 +173,12 @@ def ensure_resume_content_dict(content_src: ResumeSource) -> ResumeDict:
                 content = json.loads(content_src)
             except json.JSONDecodeError as e:
                 raise ValueError(f"Invalid JSON content provided: {e}")
-    elif not isinstance(content_src, Mapping):
+    elif isinstance(content_src, Mapping):
+        content = content_src
+    else:
         raise TypeError(
             f"Content source must be a dict or a valid JSON string/filename: {content_src}"
         )
-    else:
-        content = content_src
     return validate_resume_content_dict(content)
 
 
