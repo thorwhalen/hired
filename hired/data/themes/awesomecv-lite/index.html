@@ -15,10 +15,10 @@
       <h1>{{ basics.name }}</h1>
       <div class="meta">{{ basics.email }}</div>
     </div>
-    {% if work %}
+    {% for group in work_sections %}
     <section>
-      <h2>{{ labels.work }}</h2>
-      {% for w in work %}
+      <h2>{{ group.title or labels.work }}</h2>
+      {% for w in group.entries %}
       <article>
         <h3>{{ w.position }} <small>— {{ w.name }}</small></h3>
         {% if w.startDate or w.endDate %}<p><em>{{ w.startDate }} — {{ w.endDate or labels.present }}</em></p>{% endif %}
@@ -28,6 +28,6 @@
       </article>
       {% endfor %}
     </section>
-    {% endif %}
+    {% endfor %}
   </body>
 </html>

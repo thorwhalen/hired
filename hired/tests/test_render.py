@@ -2,10 +2,14 @@
 Minimal unit tests for hired.render
 """
 
+import json
+import sys
 import warnings
+from pathlib import Path
 import pytest
 from hired.renderers import rendercv
-from hired.tools import render_resume_with_template_and_css
+from hired.renderers import html as html_module
+from hired.tools import mk_resume, render_resume_with_template_and_css
 from hired.renderers.html import ThemeRegistry, HTMLRenderer
 from hired.base import RenderingConfig, ResumeSchemaExtended
 from hired.resumejson_pydantic_models import Basics, WorkItem, Skill, Project
@@ -247,7 +251,7 @@ def test_custom_template_function_takes_lang_and_labels(tmp_path) -> None:
 
 @pytest.mark.parametrize(
     'config, warns',
-    [({}, False), ({'lang': 'en-GB'}, False), ({'lang': 'fr'}, True), ({'labels': {'work': 'x'}}, True)],
+    [({}, False), ({'lang': 'en-GB'}, False), ({'lang': 'fr'}, True), ({'labels': {'work': 'x'}}, True), ({'work_groups': {'a': 'A'}}, True)],
 )
 def test_rendercv_says_when_localisation_is_ignored(config, warns, monkeypatch) -> None:
     class Stop(Exception):
@@ -263,3 +267,119 @@ def test_rendercv_says_when_localisation_is_ignored(config, warns, monkeypatch) 
         with pytest.raises(Stop):
             rendercv.RenderCVRenderer().render({}, RenderingConfig(**config))
     assert any('ignores `lang`' in str(w.message) for w in seen) is warns
+
+
+WORK_GROUPS = {'teaching': 'Teaching', 'industry': 'Industry'}
+
+
+def _grouped_content() -> ResumeSchemaExtended:
+    return ResumeSchemaExtended(
+        basics=Basics(name='A'),
+        work=[
+            {'name': 'Acme', 'position': 'Dev', 'x_group': 'industry'},
+            {'name': 'Uni', 'position': 'Lecturer', 'x_group': 'teaching'},
+            {'name': 'Elsewhere', 'position': 'Helper'},
+        ],
+    )
+
+
+@pytest.mark.parametrize(
+    'theme, dflt',
+    [
+        ('default', 'Work'),
+        ('minimal', 'Experience'),
+        ('awesomecv-lite', 'Work'),
+        ('elegant', 'Experience'),
+        ('startbootstrap', 'Work'),
+    ],
+)
+def test_work_entries_print_under_their_group_headings(theme, dflt) -> None:
+    html = lambda **kw: HTMLRenderer().render(
+        _grouped_content(), RenderingConfig(format='html', theme=theme, **kw)
+    ).decode()
+    grouped = html(work_groups=WORK_GROUPS)
+    order = ['>Teaching<', 'Uni', '>Industry<', 'Acme', f'>{dflt}<', 'Elsewhere']
+    positions = [grouped.index(piece) for piece in order]
+    assert positions == sorted(positions)
+    flat = html()
+    assert flat.count(f'>{dflt}<') == 1 and '>Teaching<' not in flat
+
+
+def test_an_unknown_group_is_refused() -> None:
+    config = RenderingConfig(format='html', work_groups={'teaching': 'Teaching'})
+    with pytest.raises(ValueError, match="x_group='industry'"):
+        HTMLRenderer().render(_grouped_content(), config)
+
+
+def test_the_plain_pdf_fallback_says_so(monkeypatch) -> None:
+    monkeypatch.setattr(html_module, '_load_weasyprint', lambda: None)
+    with pytest.warns(RuntimeWarning, match='minimal one-page'):
+        assert html_module.html_to_pdf('<p>x</p>', None).startswith(b'%PDF')
+
+    class Broken:
+        def HTML(self, **kwargs):
+            raise OSError('no pango')
+
+    monkeypatch.setattr(html_module, '_load_weasyprint', Broken)
+    with pytest.warns(RuntimeWarning, match='no pango'):
+        assert html_module.html_to_pdf('<p>x</p>', None).startswith(b'%PDF')
+
+
+def test_the_fallback_warning_names_the_import_error(monkeypatch) -> None:
+    monkeypatch.setitem(sys.modules, 'weasyprint', None)  # makes the import raise
+    html_module._load_weasyprint.cache_clear()
+    try:
+        with pytest.warns(RuntimeWarning, match='cannot be loaded .*weasyprint'):
+            html_module.html_to_pdf('<p>x</p>', None)
+    finally:
+        html_module._load_weasyprint.cache_clear()
+
+
+def test_work_sections_drop_unused_groups_and_number_ids() -> None:
+    groups = {'unused': 'Nothing', 'my group': 'Mine'}
+    sections = html_module._work_sections([{'x_group': 'my group'}], groups)
+    assert [(s['id'], s['title']) for s in sections] == [('work-2', 'Mine')]
+
+
+@pytest.mark.parametrize(
+    'work, groups, error',
+    [
+        ([], [('a', 'A')], TypeError),
+        ([], {1: 'A'}, ValueError),
+        ([], {'a': ' '}, ValueError),
+        ([], {'a': 2}, ValueError),
+        ([{'x_group': 0}], {'a': 'A'}, ValueError),
+        ([{'x_group': ['a']}], {'a': 'A'}, ValueError),
+    ],
+)
+def test_bad_work_groups_are_refused(work, groups, error) -> None:
+    with pytest.raises(error, match='work_groups'):
+        html_module._work_sections(work, groups)
+
+
+def test_group_order_is_recorded_and_passed_through(tmp_path) -> None:
+    content = {'basics': {'name': 'A'}, 'work': [{'name': 'Acme', 'x_group': 'b'}]}
+    hashes = []
+    for i, groups in enumerate(({'a': 'A', 'b': 'B'}, {'b': 'B', 'a': 'A'})):
+        out = tmp_path / f'{i}.html'
+        mk_resume(content, {'format': 'html', 'work_groups': groups}, output_path=str(out))
+        manifest = json.loads(Path(f'{out}.manifest.json').read_text())
+        hashes.append(manifest['inputs_sha256'])
+    assert hashes[0] != hashes[1]
+
+    template = tmp_path / 't.html'
+    template.write_text('{% for g in work_sections %}<h2>{{ g.title }}</h2>{% endfor %}')
+    page = render_resume_with_template_and_css(
+        content, template, format='html', work_groups={'b': 'Bee'}
+    )
+    assert b'<h2>Bee</h2>' in page
+
+
+def test_a_manifest_survives_groups_a_renderer_never_checked(tmp_path) -> None:
+    from hired.tools import _write_render_manifest
+
+    out = tmp_path / 'r.pdf'
+    out.write_bytes(b'%PDF')
+    config = RenderingConfig(format='pdf', work_groups=[('b', 'Bee')])
+    _write_render_manifest(out, {'basics': {'name': 'A'}}, config, None)
+    assert Path(f'{out}.manifest.json').exists()

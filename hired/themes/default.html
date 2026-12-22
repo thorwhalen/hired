@@ -19,11 +19,11 @@
     </ul>
     {% endif %}
   </header>
-  {% if work %}
-  <section id="work">
-    <h2>{{ labels.work }}</h2>
+  {% for group in work_sections %}
+  <section id="{{ group.id }}">
+    <h2>{{ group.title or labels.work }}</h2>
     <ul>
-    {% for w in work %}
+    {% for w in group.entries %}
       <li>
         <strong>{{ w.name or '' }}</strong> {{ w.position or '' }}
         {% if w.summary %}<p>{{ w.summary }}</p>{% endif %}
@@ -32,7 +32,7 @@
     {% endfor %}
     </ul>
   </section>
-  {% endif %}
+  {% endfor %}
   {% if education %}
   <section id="education">
     <h2>{{ labels.education }}</h2>

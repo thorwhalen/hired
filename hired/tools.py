@@ -136,6 +136,9 @@ def _write_render_manifest(output_path, content, rendering, tailored_for) -> Non
     }
     if settings.get("labels") is not None:
         settings["labels"] = dict(settings["labels"])
+    groups = settings.pop("work_groups", None)  # absent, so older manifests still match
+    if groups:  # pairs: their order is the print order, which a hashed dict loses
+        settings["work_groups"] = [list(pair) for pair in dict(groups).items()]
     template = rendering.theme
     custom = rendering.custom_template
     if custom:
@@ -163,6 +166,7 @@ def render_resume_with_template_and_css(
     strict: bool = False,
     lang: str = DFLT_LANG,
     labels: Union[Mapping[str, str], None] = None,
+    work_groups: Union[Mapping[str, str], None] = None,
 ) -> bytes:
     """Render a resume dict (or pydantic model) to PDF using a specific
     HTML template file and optional CSS file.
@@ -176,6 +180,7 @@ def render_resume_with_template_and_css(
         strict: If True, enable stricter schema validation.
         lang: Language tag for ``{{ lang }}`` and the ``{{ labels.x }}`` headings.
         labels: Section id -> heading, over the packaged set for ``lang``.
+        work_groups: Group key -> heading (see ``RenderingConfig.work_groups``).
 
     Returns:
         PDF file bytes.
@@ -205,6 +210,7 @@ def render_resume_with_template_and_css(
         custom_css=css_text,
         lang=lang,
         labels=labels,
+        work_groups=work_groups,
     )
 
     return mk_resume(content, rendering, strict=strict)
