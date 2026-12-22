@@ -11,10 +11,10 @@ ones, rather than silently rendering English.
 
 ### Functions
 
-| [`html_lang`](#hired.labels.html_lang)(lang)                              | A language tag as `<html lang>` wants it: `' fr_CA'` -> `'fr-CA'`, empty or None -> `'en'`.   |
-|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| [`primary_subtag`](#hired.labels.primary_subtag)(lang)                         | `'fr-CA'` -> `'fr'`; the language a label set is keyed by.                                    |
-| [`section_labels`](#hired.labels.section_labels)([lang, overrides, extra_ids]) | The headings for `lang`, with `overrides` (section id -> heading) on top.                     |
+| [`html_lang`](#hired.labels.html_lang)(lang)                                   | A language tag as `<html lang>` wants it: `' fr_CA'` -> `'fr-CA'`, empty or None -> `'en'`.   |
+|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| [`primary_subtag`](#hired.labels.primary_subtag)(lang)                              | `'fr-CA'` -> `'fr'`; the language a label set is keyed by.                                    |
+| [`section_labels`](#hired.labels.section_labels)([lang, overrides, extra_ids, ...]) | The headings for `lang`, with `overrides` (section id -> heading) on top.                     |
 
 ### hired.labels.html_lang(lang)
 
@@ -30,11 +30,13 @@ A language tag as `<html lang>` wants it: `' fr_CA'` -> `'fr-CA'`, empty or None
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.labels.section_labels(lang='en', overrides=None, `*`, extra_ids=())
+### hired.labels.section_labels(lang='en', overrides=None, `*`, extra_ids=(), strict=True)
 
 The headings for `lang`, with `overrides` (section id -> heading) on top.
 
 `extra_ids` are the ids of the resume’s own extra sections, which may be renamed too.
+Any other id raises, or with `strict=False` (rendering a resume, which need not have
+every section a reused label set names) only warns.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]

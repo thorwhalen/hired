@@ -1,4 +1,4 @@
-> built 2026-12-22 07:09 UTC from 8a5cb54 (main) · hired 0.0.44. Details: build_info.json
+> built 2026-12-22 21:45 UTC from 7992f15 (main) · hired 0.0.45. Details: build_info.json
 
 # index.html.md
 
@@ -5380,10 +5380,10 @@ ones, rather than silently rendering English.
 
 ### Functions
 
-| [`html_lang`](_autosummary/hired.labels.html.md#hired.labels.html_lang)(lang)                              | A language tag as `<html lang>` wants it: `' fr_CA'` -> `'fr-CA'`, empty or None -> `'en'`.   |
-|-----------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
-| [`primary_subtag`](_autosummary/hired.labels.html.md#hired.labels.primary_subtag)(lang)                         | `'fr-CA'` -> `'fr'`; the language a label set is keyed by.                                    |
-| [`section_labels`](_autosummary/hired.labels.html.md#hired.labels.section_labels)([lang, overrides, extra_ids]) | The headings for `lang`, with `overrides` (section id -> heading) on top.                     |
+| [`html_lang`](_autosummary/hired.labels.html.md#hired.labels.html_lang)(lang)                                   | A language tag as `<html lang>` wants it: `' fr_CA'` -> `'fr-CA'`, empty or None -> `'en'`.   |
+|----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------|
+| [`primary_subtag`](_autosummary/hired.labels.html.md#hired.labels.primary_subtag)(lang)                              | `'fr-CA'` -> `'fr'`; the language a label set is keyed by.                                    |
+| [`section_labels`](_autosummary/hired.labels.html.md#hired.labels.section_labels)([lang, overrides, extra_ids, ...]) | The headings for `lang`, with `overrides` (section id -> heading) on top.                     |
 
 ### hired.labels.html_lang(lang)
 
@@ -5399,11 +5399,13 @@ A language tag as `<html lang>` wants it: `' fr_CA'` -> `'fr-CA'`, empty or None
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
-### hired.labels.section_labels(lang='en', overrides=None, `*`, extra_ids=())
+### hired.labels.section_labels(lang='en', overrides=None, `*`, extra_ids=(), strict=True)
 
 The headings for `lang`, with `overrides` (section id -> heading) on top.
 
 `extra_ids` are the ids of the resume’s own extra sections, which may be renamed too.
+Any other id raises, or with `strict=False` (rendering a resume, which need not have
+every section a reused label set names) only warns.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]
@@ -9738,18 +9740,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 07:09 UTC** from commit 8a5cb54 on branch main, for **hired 0.0.44** (from pyproject.toml).
+This documentation was built on **2026-12-22 21:45 UTC** from commit 7992f15 on branch main, for **hired 0.0.45** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.44) is behind the latest release on PyPI (0.0.45): `pip install hired` gives newer code than these docs describe.
+- The documented version (0.0.45) is behind the latest release on PyPI (0.0.46): `pip install hired` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 8a5cb544f8532041f90fd051c933118d58a746a8 |
+| Commit              | 7992f150a67eadb9aa96a315709715e7263ea6ee |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9760,9 +9762,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 50996842434                                                                   |
+| Run          | 51177547488                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 8a5cb544f8532041f90fd051c933118d58a746a8 (in the history of the built commit) |
+| Event commit | 7992f150a67eadb9aa96a315709715e7263ea6ee (in the history of the built commit) |
 
 ## Tools
 
@@ -9787,13 +9789,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.45, newer than the documented version (0.0.44).
+Latest release: 0.0.46, newer than the documented version (0.0.45).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 8a5cb544f8532041f90fd051c933118d58a746a8
+git checkout 7992f150a67eadb9aa96a315709715e7263ea6ee
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
