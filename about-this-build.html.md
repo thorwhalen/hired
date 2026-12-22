@@ -1,15 +1,17 @@
 # About this build
 
-This documentation was built on **2026-12-22 06:57 UTC** from commit b345f76 on branch main, for **hired 0.0.42** (from pyproject.toml).
+This documentation was built on **2026-12-22 07:05 UTC** from commit 7a14add on branch main, for **hired 0.0.43** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.43) is behind the latest release on PyPI (0.0.44): `pip install hired` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | b345f761620fecfa018dad894713f688ea3c9fd0 |
+| Commit              | 7a14add393f25fc9a0b819b7e3c0d0a63754f77a |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +22,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 50995045616                                                                   |
+| Run          | 50996261680                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | b345f761620fecfa018dad894713f688ea3c9fd0 (in the history of the built commit) |
+| Event commit | 7a14add393f25fc9a0b819b7e3c0d0a63754f77a (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +49,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.42, the same as the documented version.
+Latest release: 0.0.44, newer than the documented version (0.0.43).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout b345f761620fecfa018dad894713f688ea3c9fd0
+git checkout 7a14add393f25fc9a0b819b7e3c0d0a63754f77a
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="_static/documentation_options.js?v=173d7b4c"></script>
+    <script src="_static/documentation_options.js?v=b345ff55"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/clipboard.min.js?v=a7894cd8"></script>
@@ -57,7 +57,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.42" />
+  <meta name="docsearch:version" content="0.0.43" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -490,11 +490,17 @@ hired<span class="w"> </span>skill-adjacency<span class="w"> </span><span class=
 <section id="several-work-sections">
 <h4>Several work sections<a class="headerlink" href="#several-work-sections" title="Link to this heading">#</a></h4>
 <p>A CV may split its experience under several headings. Tag each work entry with <code class="docutils literal notranslate"><span class="pre">x_group</span></code> and give the headings, in print order; entries without a group follow under the usual heading.</p>
-<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">content</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"basics"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">},</span> <span class="s2">"work"</span><span class="p">:</span> <span class="p">[</span>
-    <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Acme"</span><span class="p">,</span> <span class="s2">"position"</span><span class="p">:</span> <span class="s2">"Engineer"</span><span class="p">,</span> <span class="s2">"x_group"</span><span class="p">:</span> <span class="s2">"industry"</span><span class="p">},</span>
-    <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Uni"</span><span class="p">,</span> <span class="s2">"position"</span><span class="p">:</span> <span class="s2">"Lecturer"</span><span class="p">,</span> <span class="s2">"x_group"</span><span class="p">:</span> <span class="s2">"teaching"</span><span class="p">},</span>
-<span class="p">]}</span>
-<span class="n">mk_resume</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="p">{</span><span class="s2">"format"</span><span class="p">:</span> <span class="s2">"html"</span><span class="p">,</span> <span class="s2">"work_groups"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"teaching"</span><span class="p">:</span> <span class="s2">"Teaching"</span><span class="p">,</span> <span class="s2">"industry"</span><span class="p">:</span> <span class="s2">"Industry"</span><span class="p">}})</span>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">content</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"basics"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"A"</span><span class="p">},</span>
+    <span class="s2">"work"</span><span class="p">:</span> <span class="p">[</span>
+        <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Acme"</span><span class="p">,</span> <span class="s2">"position"</span><span class="p">:</span> <span class="s2">"Engineer"</span><span class="p">,</span> <span class="s2">"x_group"</span><span class="p">:</span> <span class="s2">"industry"</span><span class="p">},</span>
+        <span class="p">{</span><span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Uni"</span><span class="p">,</span> <span class="s2">"position"</span><span class="p">:</span> <span class="s2">"Lecturer"</span><span class="p">,</span> <span class="s2">"x_group"</span><span class="p">:</span> <span class="s2">"teaching"</span><span class="p">},</span>
+    <span class="p">],</span>
+<span class="p">}</span>
+<span class="n">mk_resume</span><span class="p">(</span>
+    <span class="n">content</span><span class="p">,</span>
+    <span class="p">{</span><span class="s2">"format"</span><span class="p">:</span> <span class="s2">"html"</span><span class="p">,</span> <span class="s2">"work_groups"</span><span class="p">:</span> <span class="p">{</span><span class="s2">"teaching"</span><span class="p">:</span> <span class="s2">"Teaching"</span><span class="p">,</span> <span class="s2">"industry"</span><span class="p">:</span> <span class="s2">"Industry"</span><span class="p">}},</span>
+<span class="p">)</span>
 </pre></div>
 </div>
 <p>A custom template loops over <code class="docutils literal notranslate"><span class="pre">work_sections</span></code> (<code class="docutils literal notranslate"><span class="pre">{id,</span> <span class="pre">title,</span> <span class="pre">entries}</span></code>; <code class="docutils literal notranslate"><span class="pre">title</span></code> is none for the default section: <code class="docutils literal notranslate"><span class="pre">{{</span> <span class="pre">group.title</span> <span class="pre">or</span> <span class="pre">labels.work</span> <span class="pre">}}</span></code>); <code class="docutils literal notranslate"><span class="pre">work</span></code> stays the flat list, so a custom template that loops over <code class="docutils literal notranslate"><span class="pre">work</span></code> does not show the groups.</p>
@@ -610,7 +616,7 @@ hired<span class="w"> </span>skill-adjacency<span class="w"> </span><span class=
 </section>
 </section>
 
-<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 06:57 UTC from <a href="https://github.com/thorwhalen/hired/commit/b345f761620fecfa018dad894713f688ea3c9fd0">b345f76</a> (main) · hired 0.0.42 · <a href="about-this-build.html">about this build</a></p>
+<p class="epythet-provenance" style="font-size:.8em;opacity:.65;margin-top:2.5em;text-align:right">built 2026-12-22 07:05 UTC from <a href="https://github.com/thorwhalen/hired/commit/7a14add393f25fc9a0b819b7e3c0d0a63754f77a">7a14add</a> (main) · hired 0.0.43 · <a href="about-this-build.html">about this build</a></p>
 
                 </article>
               
