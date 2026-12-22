@@ -4,7 +4,7 @@
 ``{{ labels.work }}``: the packaged set for ``lang`` (its primary subtag, so ``fr-CA`` is
 ``fr``), overlaid by the caller's own headings (a language with no packaged set needs
 them; English fills any gap). Ids are the JSON Resume section names plus
-``resume`` (the page title) and ``experience`` (the minimal theme's name for ``work``: override both to rename it everywhere). A language with no packaged set raises, naming the available
+``resume`` (the page title), ``present`` (the end date of an ongoing position) and ``experience`` (the minimal theme's name for ``work``: override both to rename it everywhere). A language with no packaged set raises, naming the available
 ones, rather than silently rendering English.
 """
 
@@ -29,6 +29,7 @@ LABELS: dict[str, dict[str, str]] = {
         "volunteer": "Volunteer",
         "interests": "Interests",
         "references": "References",
+        "present": "Present",
     },
     "fr": {
         "resume": "CV",
@@ -44,6 +45,7 @@ LABELS: dict[str, dict[str, str]] = {
         "volunteer": "Bénévolat",
         "interests": "Centres d'intérêt",
         "references": "Références",
+        "present": "Présent",
     },
 }
 

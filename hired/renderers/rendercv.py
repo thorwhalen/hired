@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, List
 from hired.base import Renderer, RenderingConfig
+from hired.labels import DFLT_LANG, primary_subtag
 
 # Availability is probed without importing: ``import hired`` must not load the
 # ``rendercv`` extra (see tests/test_import_safety.py).
@@ -32,6 +33,17 @@ def _load_rendercv() -> tuple:
             "Install with: pip install hired[rendercv]"
         ) from e
     return convert, rendercv_api
+
+
+def _warn_if_localisation_ignored(config: RenderingConfig) -> None:
+    """Say so when ``lang``/``labels`` are set: this backend writes its own headings."""
+    if primary_subtag(config.lang) != DFLT_LANG or config.labels:
+        warnings.warn(
+            "The RenderCV renderer ignores `lang` and `labels`: its headings are not "
+            "localised. Use format='pdf' or 'html' for localised headings.",
+            UserWarning,
+            stacklevel=3,
+        )
 
 
 class RenderCVRenderer(Renderer):
@@ -68,6 +80,7 @@ class RenderCVRenderer(Renderer):
     ) -> bytes:  # content is ResumeSchemaExtended
         """Render resume content using RenderCV backend."""
         self.warnings = []  # Reset warnings for each render
+        _warn_if_localisation_ignored(config)
         convert, rendercv_api = _load_rendercv()
 
         # Convert ResumeSchemaExtended to JSON Resume dict with robust handling

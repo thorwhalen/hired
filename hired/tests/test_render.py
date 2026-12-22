@@ -2,6 +2,10 @@
 Minimal unit tests for hired.render
 """
 
+import warnings
+import pytest
+from hired.renderers import rendercv
+from hired.tools import render_resume_with_template_and_css
 from hired.renderers.html import ThemeRegistry, HTMLRenderer
 from hired.base import RenderingConfig, ResumeSchemaExtended
 from hired.resumejson_pydantic_models import Basics, WorkItem, Skill, Project
@@ -100,7 +104,11 @@ def test_french_headings_and_html_lang() -> None:
         work=[{'name': 'Acme', 'position': 'Dev'}],
         education=[{'institution': 'U', 'area': 'X'}],
     )
-    html = HTMLRenderer().render(content, RenderingConfig(format='html', lang='fr')).decode()
+    html = (
+        HTMLRenderer()
+        .render(content, RenderingConfig(format='html', lang='fr'))
+        .decode()
+    )
     assert '<html lang="fr">' in html
     assert 'Expérience professionnelle' in html and 'Formation' in html
     assert '<h2>Work</h2>' not in html
@@ -118,10 +126,9 @@ def test_labels_override_and_default_stay_english() -> None:
 
 
 def test_unknown_lang_names_the_available_ones() -> None:
-    import pytest
     from hired.labels import section_labels
 
-    with pytest.raises(ValueError, match="available: "):
+    with pytest.raises(ValueError, match='available: '):
         section_labels('xx')
     assert section_labels('fr-CA')['education'] == 'Formation'
 
@@ -129,26 +136,42 @@ def test_unknown_lang_names_the_available_ones() -> None:
 def test_lang_forms_and_labels_for_a_language_without_packaged_set() -> None:
     from hired.labels import html_lang, section_labels
 
-    assert [html_lang(x) for x in ('fr_CA', ' FR ', None, '')] == ['fr-CA', 'fr', 'en', 'en']
-    assert section_labels('de', {'work': 'Berufserfahrung'})['work'] == 'Berufserfahrung'
-    import pytest
+    assert [html_lang(x) for x in ('fr_CA', ' FR ', None, '')] == [
+        'fr-CA',
+        'fr',
+        'en',
+        'en',
+    ]
+    assert (
+        section_labels('de', {'work': 'Berufserfahrung'})['work'] == 'Berufserfahrung'
+    )
 
-    with pytest.raises(ValueError, match="Unknown section ids"):
+    with pytest.raises(ValueError, match='Unknown section ids'):
         section_labels('en', {'Work': 'x'})
 
 
 def test_minimal_theme_has_its_own_work_heading() -> None:
     content = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
-    html = HTMLRenderer().render(
-        content, RenderingConfig(format='html', theme='minimal', labels={'experience': 'Teaching'})
-    ).decode()
+    html = (
+        HTMLRenderer()
+        .render(
+            content,
+            RenderingConfig(
+                format='html', theme='minimal', labels={'experience': 'Teaching'}
+            ),
+        )
+        .decode()
+    )
     assert '<h2>Teaching</h2>' in html
 
 
 def test_extra_section_heading_can_be_renamed() -> None:
     content = ResumeSchemaExtended(basics=Basics(name='A'), foo_bar=['x'])
     renderer = HTMLRenderer()
-    assert '<h2>Foo Bar</h2>' in renderer.render(content, RenderingConfig(format='html')).decode()
+    assert (
+        '<h2>Foo Bar</h2>'
+        in renderer.render(content, RenderingConfig(format='html')).decode()
+    )
     html = renderer.render(
         content, RenderingConfig(format='html', labels={'foo_bar': 'Divers'})
     ).decode()
@@ -174,3 +197,69 @@ def test_startbootstrap_theme_follows_lang_and_labels() -> None:
     english = html()
     assert '<html lang="en">' in english and '<h2>Work</h2>' in english
     assert '<h2>Teaching</h2>' in html(labels={'work': 'Teaching'})
+
+
+@pytest.mark.parametrize(
+    'theme, work_heading',
+    [
+        ('awesomecv-lite', 'Expérience professionnelle'),
+        ('elegant', 'Expérience'),
+        ('startbootstrap', 'Expérience professionnelle'),
+    ],
+)
+def test_data_themes_localise_and_name_the_employer(theme, work_heading) -> None:
+    renderer = HTMLRenderer()
+
+    def html(content, **config):
+        config = RenderingConfig(format='html', theme=theme, **config)
+        return renderer.render(content, config).decode()
+
+    content = ResumeSchemaExtended(
+        basics=Basics(name='A'), work=[{'name': 'Acme', 'position': 'Dev', 'startDate': '2020-01'}]
+    )
+    french = html(content, lang='fr')
+    assert '<html lang="fr">' in french
+    assert f'>{work_heading}</h' in french
+    assert 'Acme' in french and 'Présent' in french
+    assert 'Present' in html(content)
+    undated = ResumeSchemaExtended(basics=Basics(name='A'), work=[{'name': 'Acme'}])
+    assert 'Present' not in html(undated)
+    empty = html(ResumeSchemaExtended(basics=Basics(name='A')), lang='fr')
+    assert work_heading not in empty and 'Formation' not in empty
+
+
+def test_custom_template_function_takes_lang_and_labels(tmp_path) -> None:
+    template = tmp_path / 't.html'
+    template.write_text('<html lang="{{ lang }}"><h2>{{ labels.work }}</h2></html>')
+
+    def html(**kwargs):
+        return render_resume_with_template_and_css(
+            {'basics': {'name': 'A'}}, template, format='html', **kwargs
+        ).decode()
+
+    as_model = render_resume_with_template_and_css(
+        ResumeSchemaExtended(basics=Basics(name='A')), template, format='html'
+    )
+    assert b'<h2>Work</h2>' in as_model
+    assert 'lang="fr"' in html(lang='fr')
+    assert '<h2>Teaching</h2>' in html(labels={'work': 'Teaching'})
+
+
+@pytest.mark.parametrize(
+    'config, warns',
+    [({}, False), ({'lang': 'en-GB'}, False), ({'lang': 'fr'}, True), ({'labels': {'work': 'x'}}, True)],
+)
+def test_rendercv_says_when_localisation_is_ignored(config, warns, monkeypatch) -> None:
+    class Stop(Exception):
+        pass
+
+    def stop():
+        raise Stop  # the backend itself is an extra: only render()'s own preamble runs
+
+    monkeypatch.setattr(rendercv, 'RENDERCV_AVAILABLE', True)
+    monkeypatch.setattr(rendercv, '_load_rendercv', stop)
+    with warnings.catch_warnings(record=True) as seen:
+        warnings.simplefilter('always')
+        with pytest.raises(Stop):
+            rendercv.RenderCVRenderer().render({}, RenderingConfig(**config))
+    assert any('ignores `lang`' in str(w.message) for w in seen) is warns

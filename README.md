@@ -118,6 +118,17 @@ The score blends co-occurrence relatedness with label-embedding similarity when 
 - **Fallback PDF Builder**: Minimal PDF generation without external dependencies.
 - **Empty Section Omission**: Automatically skips rendering empty sections.
 
+#### Headings in another language
+
+The `default`, `minimal`, `awesomecv-lite`, `elegant` and `startbootstrap` themes read its headings from `labels` and sets `<html lang>` from `lang`. `minimal` and `elegant` title the work section `experience` (override both `work` and `experience` to rename it everywhere). `en` and `fr` are packaged; `labels` overrides single headings, or supplies a set for another language.
+
+```python
+mk_resume(content, {"format": "html", "lang": "fr"})
+mk_resume(content, {"format": "html", "labels": {"work": "Teaching"}})
+```
+
+A custom template reads them as `{{ labels.work }}`, `{{ labels.present }}` (the end date of an ongoing position) and `{{ lang }}`; `render_resume_with_template_and_css` takes `lang` and `labels` too. The RenderCV backend writes its own headings and warns when either is set.
+
 
 # hired - resume agent
 
