@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=20c5f126"></script>
+    <script src="../../../_static/documentation_options.js?v=173d7b4c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.41" />
+  <meta name="docsearch:version" content="0.0.42" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -750,11 +750,15 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_warn_if_localisation_ignored</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">RenderingConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Say so when ``lang``/``labels`` are set: this backend writes its own headings."""</span>
-    <span class="k">if</span> <span class="n">primary_subtag</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">lang</span><span class="p">)</span> <span class="o">!=</span> <span class="n">DFLT_LANG</span> <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">labels</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Say so when ``lang``/``labels``/``work_groups`` are set: it writes its own headings."""</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">primary_subtag</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">lang</span><span class="p">)</span> <span class="o">!=</span> <span class="n">DFLT_LANG</span>
+        <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">labels</span>
+        <span class="ow">or</span> <span class="n">config</span><span class="o">.</span><span class="n">work_groups</span>
+    <span class="p">):</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="s2">"The RenderCV renderer ignores `lang` and `labels`: its headings are not "</span>
-            <span class="s2">"localised. Use format='pdf' or 'html' for localised headings."</span><span class="p">,</span>
+            <span class="s2">"The RenderCV renderer ignores `lang`, `labels` and `work_groups`: its headings are not "</span>
+            <span class="s2">"localised or grouped. Use format='pdf' or 'html' for them."</span><span class="p">,</span>
             <span class="ne">UserWarning</span><span class="p">,</span>
             <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
         <span class="p">)</span>

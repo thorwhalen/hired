@@ -1,4 +1,4 @@
-> built 2026-12-22 06:47 UTC from cf28981 (main) · hired 0.0.41. Details: build_info.json
+> built 2026-12-22 06:57 UTC from b345f76 (main) · hired 0.0.42. Details: build_info.json
 
 # index.html.md
 
@@ -136,6 +136,22 @@ mk_resume(content, {"format": "html", "labels": {"work": "Teaching"}})
 ```
 
 A custom template reads them as `{{ labels.work }}`, `{{ labels.present }}` (the end date of an ongoing position) and `{{ lang }}`; `render_resume_with_template_and_css` takes `lang` and `labels` too. The RenderCV backend writes its own headings and warns when either is set.
+
+#### Several work sections
+
+A CV may split its experience under several headings. Tag each work entry with `x_group` and give the headings, in print order; entries without a group follow under the usual heading.
+
+```python
+content = {"basics": {"name": "A"}, "work": [
+    {"name": "Acme", "position": "Engineer", "x_group": "industry"},
+    {"name": "Uni", "position": "Lecturer", "x_group": "teaching"},
+]}
+mk_resume(content, {"format": "html", "work_groups": {"teaching": "Teaching", "industry": "Industry"}})
+```
+
+A custom template loops over `work_sections` (`{id, title, entries}`; `title` is none for the default section: `{{ group.title or labels.work }}`); `work` stays the flat list, so a custom template that loops over `work` does not show the groups.
+
+A PDF made without a working WeasyPrint is a plain-text fallback, and says so with a `RuntimeWarning`.
 
 # hired - resume agent
 
@@ -1210,7 +1226,7 @@ Convert to dictionary.
 * **Return type:**
   [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* hired.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None)
+### *class* hired.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None, work_groups=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -3642,7 +3658,7 @@ Register a renderer class for a specific format.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* hired.base.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None)
+### *class* hired.base.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None, work_groups=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
@@ -6423,6 +6439,8 @@ Each theme is a mapping with keys:
 ### hired.renderers.html.html_to_pdf(html, css)
 
 Convert HTML to PDF using WeasyPrint if available, else minimal builder.
+
+The fallback warns (`RuntimeWarning`): its output is plain text, not the resume’s layout.
 
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
@@ -9303,7 +9321,7 @@ built, what it was `tailored_for` and the template and inputs it came from
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 
-### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, `*`, format='pdf', strict=False, lang='en', labels=None)
+### hired.tools.render_resume_with_template_and_css(content, template_path, css_path=None, `*`, format='pdf', strict=False, lang='en', labels=None, work_groups=None)
 
 Render a resume dict (or pydantic model) to PDF using a specific
 HTML template file and optional CSS file.
@@ -9317,6 +9335,7 @@ HTML template file and optional CSS file.
   * **strict** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, enable stricter schema validation.
   * **lang** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Language tag for `{{ lang }}` and the `{{ labels.x }}` headings.
   * **labels** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Section id -> heading, over the packaged set for `lang`.
+  * **work_groups** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Mapping`](https://docs.python.org/3/library/collections.abc.html#collections.abc.Mapping)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)]]) – Group key -> heading (see `RenderingConfig.work_groups`).
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
 * **Returns:**
@@ -9713,7 +9732,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 06:47 UTC** from commit cf28981 on branch main, for **hired 0.0.41** (from pyproject.toml).
+This documentation was built on **2026-12-22 06:57 UTC** from commit b345f76 on branch main, for **hired 0.0.42** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9722,7 +9741,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | cf289815a0f3e2493f86af109a69c59f76efbb46 |
+| Commit              | b345f761620fecfa018dad894713f688ea3c9fd0 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9733,9 +9752,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 50993324125                                                                   |
+| Run          | 50995045616                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | cf289815a0f3e2493f86af109a69c59f76efbb46 (in the history of the built commit) |
+| Event commit | b345f761620fecfa018dad894713f688ea3c9fd0 (in the history of the built commit) |
 
 ## Tools
 
@@ -9760,13 +9779,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.41, the same as the documented version.
+Latest release: 0.0.42, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout cf289815a0f3e2493f86af109a69c59f76efbb46
+git checkout b345f761620fecfa018dad894713f688ea3c9fd0
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

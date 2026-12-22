@@ -78,7 +78,7 @@ Register a renderer class for a specific format.
 * **Return type:**
   [`None`](https://docs.python.org/3/builtins/constants.html#None)
 
-### *class* hired.base.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None)
+### *class* hired.base.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None, work_groups=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

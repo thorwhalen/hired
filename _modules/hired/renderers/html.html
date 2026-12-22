@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=20c5f126"></script>
+    <script src="../../../_static/documentation_options.js?v=173d7b4c"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.41" />
+  <meta name="docsearch:version" content="0.0.42" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -876,6 +876,9 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="n">_weasyprint_error</span><span class="p">:</span> <span class="ne">Exception</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># why the last import failed</span>
+
+
 <span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_load_weasyprint</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Import WeasyPrint (the ``pdf`` extra) on first use; ``None`` if unusable.</span>
@@ -883,12 +886,14 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    Imported lazily, never at module level, so ``import hired`` neither pays for</span>
 <span class="sd">    WeasyPrint nor triggers its "could not import some external libraries" banner</span>
 <span class="sd">    when the system libraries (cairo/pango) are missing. Any import failure</span>
-<span class="sd">    (missing package or missing system libs) falls back to the minimal builder.</span>
+<span class="sd">    (missing package or missing system libs) falls back to the minimal builder,</span>
+<span class="sd">    and the error is kept so the fallback can say why.</span>
 <span class="sd">    """</span>
+    <span class="k">global</span> <span class="n">_weasyprint_error</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="kn">import</span><span class="w"> </span><span class="nn">weasyprint</span>  <span class="c1"># type: ignore</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>  <span class="c1"># pragma: no cover - absence path</span>
-        <span class="n">_warn_if_homebrew_libs_unfound</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+        <span class="n">_weasyprint_error</span> <span class="o">=</span> <span class="n">error</span>
         <span class="k">return</span> <span class="kc">None</span>
     <span class="k">return</span> <span class="n">weasyprint</span>
 
@@ -898,39 +903,53 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_warn_if_homebrew_libs_unfound</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""On macOS, say how to fix WeasyPrint failing to load a Homebrew library.</span>
-
-<span class="sd">    Without this the PDF silently falls back to the minimal text PDF.</span>
-<span class="sd">    """</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_homebrew_hint</span><span class="p">(</span><span class="n">error</span><span class="p">:</span> <span class="ne">Exception</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""On macOS, how to fix WeasyPrint failing to load a Homebrew library (else '')."""</span>
     <span class="k">if</span> <span class="p">(</span>
         <span class="n">sys</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="s2">"darwin"</span>
         <span class="ow">and</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">HOMEBREW_LIB_DIR</span><span class="p">)</span>
         <span class="ow">and</span> <span class="s2">"library"</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
         <span class="ow">and</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"DYLD_FALLBACK_LIBRARY_PATH"</span><span class="p">)</span>
     <span class="p">):</span>
-        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"WeasyPrint could not load a system library (</span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="nb">chr</span><span class="p">(</span><span class="mi">58</span><span class="p">))[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2">); the PDF falls back "</span>
-            <span class="sa">f</span><span class="s2">"to a minimal text PDF. Homebrew's libraries are in </span><span class="si">{</span><span class="n">HOMEBREW_LIB_DIR</span><span class="si">}</span><span class="s2">: run "</span>
-            <span class="sa">f</span><span class="s2">"with DYLD_FALLBACK_LIBRARY_PATH=</span><span class="si">{</span><span class="n">HOMEBREW_LIB_DIR</span><span class="si">}</span><span class="s2"> set."</span><span class="p">,</span>
-            <span class="ne">RuntimeWarning</span><span class="p">,</span>
-            <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+        <span class="k">return</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">" Homebrew's libraries are in </span><span class="si">{</span><span class="n">HOMEBREW_LIB_DIR</span><span class="si">}</span><span class="s2">: run with "</span>
+            <span class="sa">f</span><span class="s2">"DYLD_FALLBACK_LIBRARY_PATH=</span><span class="si">{</span><span class="n">HOMEBREW_LIB_DIR</span><span class="si">}</span><span class="s2"> set."</span>
         <span class="p">)</span>
+    <span class="k">return</span> <span class="s2">""</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_warn_minimal_pdf</span><span class="p">(</span><span class="n">reason</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">hint</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Say that the PDF about to be returned is the plain fallback, and how to fix it."""</span>
+    <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">: returning a minimal one-page plain-text PDF, without layout or styles. "</span>
+        <span class="s2">"Install the extra (pip install 'hired[pdf]') and its system libraries "</span>
+        <span class="sa">f</span><span class="s2">"(cairo, pango), or render format='html' and print it.</span><span class="si">{</span><span class="n">hint</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+        <span class="ne">RuntimeWarning</span><span class="p">,</span>
+        <span class="n">stacklevel</span><span class="o">=</span><span class="mi">3</span><span class="p">,</span>
+    <span class="p">)</span>
 
 
 <div class="viewcode-block" id="html_to_pdf">
 <a class="viewcode-back" href="../../../_autosummary/hired.renderers.html.html#hired.renderers.html_to_pdf">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">html_to_pdf</span><span class="p">(</span><span class="n">html</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">css</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bytes</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Convert HTML to PDF using WeasyPrint if available, else minimal builder."""</span>
+<span class="w">    </span><span class="sd">"""Convert HTML to PDF using WeasyPrint if available, else minimal builder.</span>
+
+<span class="sd">    The fallback warns (``RuntimeWarning``): its output is plain text, not the resume's layout.</span>
+<span class="sd">    """</span>
     <span class="n">weasyprint</span> <span class="o">=</span> <span class="n">_load_weasyprint</span><span class="p">()</span>
-    <span class="k">if</span> <span class="n">weasyprint</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">weasyprint</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">error</span> <span class="o">=</span> <span class="n">_weasyprint_error</span>
+        <span class="n">reason</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">":"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span> <span class="ow">or</span> <span class="nb">type</span><span class="p">(</span><span class="n">error</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span>
+        <span class="n">_warn_minimal_pdf</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"WeasyPrint cannot be loaded (</span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="n">hint</span><span class="o">=</span><span class="n">_homebrew_hint</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
+        <span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
         <span class="k">try</span><span class="p">:</span>  <span class="c1"># pragma: no cover (WeasyPrint path typically optional in tests)</span>
             <span class="k">return</span> <span class="n">weasyprint</span><span class="o">.</span><span class="n">HTML</span><span class="p">(</span><span class="n">string</span><span class="o">=</span><span class="n">html</span><span class="p">)</span><span class="o">.</span><span class="n">write_pdf</span><span class="p">(</span>
                 <span class="n">stylesheets</span><span class="o">=</span><span class="p">[</span><span class="n">weasyprint</span><span class="o">.</span><span class="n">CSS</span><span class="p">(</span><span class="n">string</span><span class="o">=</span><span class="n">css</span><span class="p">)]</span> <span class="k">if</span> <span class="n">css</span> <span class="k">else</span> <span class="kc">None</span>
             <span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-            <span class="c1"># Fallback to minimal builder if WeasyPrint fails for some reason</span>
-            <span class="k">pass</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
+            <span class="n">_warn_minimal_pdf</span><span class="p">(</span><span class="sa">f</span><span class="s2">"WeasyPrint failed (</span><span class="si">{</span><span class="n">error</span><span class="si">!r}</span><span class="s2">)"</span><span class="p">)</span>
     <span class="n">text</span> <span class="o">=</span> <span class="n">_extract_text_from_html</span><span class="p">(</span><span class="n">html</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">_build_minimal_pdf</span><span class="p">(</span><span class="n">text</span><span class="p">)</span></div>
 
@@ -989,6 +1008,9 @@ window.runMermaid = runMermaid;</script>
         <span class="p">]:</span>  <span class="c1"># an extra section's heading may be renamed</span>
             <span class="n">section</span><span class="p">[</span><span class="s2">"title"</span><span class="p">]</span> <span class="o">=</span> <span class="n">labels</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">section</span><span class="p">[</span><span class="s2">"id"</span><span class="p">],</span> <span class="n">section</span><span class="p">[</span><span class="s2">"title"</span><span class="p">])</span>
         <span class="n">ctx</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">lang</span><span class="o">=</span><span class="n">lang</span><span class="p">,</span> <span class="n">labels</span><span class="o">=</span><span class="n">labels</span><span class="p">)</span>
+        <span class="n">ctx</span><span class="p">[</span><span class="s2">"work_sections"</span><span class="p">]</span> <span class="o">=</span> <span class="n">_work_sections</span><span class="p">(</span>
+            <span class="n">ctx</span><span class="p">[</span><span class="s2">"work"</span><span class="p">],</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"work_groups"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="p">)</span>
 
         <span class="c1"># If a custom_template path is provided, and it exists, load it.</span>
         <span class="n">ctpl</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">config</span><span class="p">,</span> <span class="s2">"custom_template"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
@@ -1109,6 +1131,61 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">company</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">work_item</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">:</span> <span class="n">company</span><span class="p">}</span>
     <span class="k">return</span> <span class="n">work_item</span>
+
+
+<span class="n">WORK_GROUP_KEY</span> <span class="o">=</span> <span class="s2">"x_group"</span>  <span class="c1"># the work entry field naming its group</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_work_sections</span><span class="p">(</span>
+    <span class="n">work</span><span class="p">:</span> <span class="nb">list</span><span class="p">,</span> <span class="n">work_groups</span><span class="p">:</span> <span class="n">Mapping</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""The work entries as headed sections: ``{id, title, entries}``, empty ones dropped.</span>
+
+<span class="sd">    Without ``work_groups``, one section whose ``title`` is None (the template's own</span>
+<span class="sd">    heading). With them, one section per group in the mapping's order, then the</span>
+<span class="sd">    entries naming no group under the template's own heading.</span>
+
+<span class="sd">    &gt;&gt;&gt; sections = _work_sections(</span>
+<span class="sd">    ...     [{'name': 'A'}, {'name': 'B', 'x_group': 'teaching'}], {'teaching': 'Teaching'}</span>
+<span class="sd">    ... )</span>
+<span class="sd">    &gt;&gt;&gt; [(s['id'], s['title'], len(s['entries'])) for s in sections]</span>
+<span class="sd">    [('work-1', 'Teaching', 1), ('work', None, 1)]</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">work_groups</span><span class="p">:</span>
+        <span class="k">return</span> <span class="p">[{</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"work"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"entries"</span><span class="p">:</span> <span class="n">work</span><span class="p">}]</span> <span class="k">if</span> <span class="n">work</span> <span class="k">else</span> <span class="p">[]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">work_groups</span><span class="p">,</span> <span class="n">ABCMapping</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"work_groups must map group key to heading; got </span><span class="si">{</span><span class="n">work_groups</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">bad</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="n">k</span>
+        <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">work_groups</span><span class="o">.</span><span class="n">items</span><span class="p">()</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">k</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+    <span class="p">]</span>
+    <span class="k">if</span> <span class="n">bad</span><span class="p">:</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"work_groups needs non-empty string keys and non-blank headings; not so for </span><span class="si">{</span><span class="n">bad</span><span class="si">!r}</span><span class="s2">"</span>
+        <span class="p">)</span>
+    <span class="n">entries</span><span class="p">:</span> <span class="nb">dict</span> <span class="o">=</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="p">[]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">work_groups</span><span class="p">}</span>
+    <span class="n">ungrouped</span><span class="p">:</span> <span class="nb">list</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">work</span><span class="p">:</span>
+        <span class="n">key</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">WORK_GROUP_KEY</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">item</span><span class="p">,</span> <span class="n">ABCMapping</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">key</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">key</span> <span class="o">==</span> <span class="s2">""</span><span class="p">:</span>
+            <span class="n">ungrouped</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+        <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">entries</span><span class="p">:</span>
+            <span class="n">entries</span><span class="p">[</span><span class="n">key</span><span class="p">]</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">item</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Work entry has </span><span class="si">{</span><span class="n">WORK_GROUP_KEY</span><span class="si">}</span><span class="s2">=</span><span class="si">{</span><span class="n">key</span><span class="si">!r}</span><span class="s2">, which is not in work_groups: "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">repr</span><span class="p">,</span><span class="w"> </span><span class="n">work_groups</span><span class="p">))</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+    <span class="n">sections</span> <span class="o">=</span> <span class="p">[</span>
+        <span class="c1"># numbered, not keyed: a key may hold spaces, which an html id may not</span>
+        <span class="p">{</span><span class="s2">"id"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"work-</span><span class="si">{</span><span class="n">n</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">:</span> <span class="n">title</span><span class="p">,</span> <span class="s2">"entries"</span><span class="p">:</span> <span class="n">entries</span><span class="p">[</span><span class="n">key</span><span class="p">]}</span>
+        <span class="k">for</span> <span class="n">n</span><span class="p">,</span> <span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="n">title</span><span class="p">)</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">work_groups</span><span class="o">.</span><span class="n">items</span><span class="p">(),</span> <span class="mi">1</span><span class="p">)</span>
+    <span class="p">]</span>
+    <span class="n">sections</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"id"</span><span class="p">:</span> <span class="s2">"work"</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"entries"</span><span class="p">:</span> <span class="n">ungrouped</span><span class="p">})</span>
+    <span class="k">return</span> <span class="p">[</span><span class="n">section</span> <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">sections</span> <span class="k">if</span> <span class="n">section</span><span class="p">[</span><span class="s2">"entries"</span><span class="p">]]</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_is_empty_section</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>

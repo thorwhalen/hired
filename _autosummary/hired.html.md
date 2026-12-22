@@ -953,7 +953,7 @@ Convert to dictionary.
 * **Return type:**
   [`Dict`](https://docs.python.org/3/library/typing.html#typing.Dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 
-### *class* hired.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None)
+### *class* hired.RenderingConfig(format='pdf', theme='default', custom_css=None, custom_template=None, lang='en', labels=None, work_groups=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 

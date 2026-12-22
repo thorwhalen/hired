@@ -40,5 +40,7 @@ Each theme is a mapping with keys:
 
 Convert HTML to PDF using WeasyPrint if available, else minimal builder.
 
+The fallback warns (`RuntimeWarning`): its output is plain text, not the resume’s layout.
+
 * **Return type:**
   [`bytes`](https://docs.python.org/3/builtins/stdtypes.html#bytes)
