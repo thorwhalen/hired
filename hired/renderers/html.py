@@ -52,8 +52,10 @@ class ThemeRegistry(ABCMapping[str, dict[str, Any]]):
         if extra_themes and os.path.isdir(extra_themes):
             search_paths.append(extra_themes)
 
-        # Store as either a single path or a list (used by FileSystemLoader)
-        self._themes_path = search_paths if len(search_paths) > 1 else search_paths[0]
+        # The loader also searches the packaged themes dir, last: the data themes
+        # include its partials, whatever ``themes_path`` is.
+        partials_dir = os.path.join(os.path.dirname(__file__), os.pardir, "themes")
+        self._themes_path = [*search_paths, os.path.normpath(partials_dir)]
 
         self._themes = {
             "default": {"template": "default.html", "css": ""},
@@ -83,9 +85,6 @@ class ThemeRegistry(ABCMapping[str, dict[str, Any]]):
                             # Register theme with a template path relative to the base
                             rel_template = os.path.join(entry, found)
                             self._themes[entry] = {"template": rel_template, "css": ""}
-                        else:
-                            # Register folder name with empty template as a placeholder
-                            self._themes[entry] = {"template": "", "css": ""}
             except Exception:
                 # ignore directories we cannot list
                 pass
@@ -146,7 +145,13 @@ class ThemeRegistry(ABCMapping[str, dict[str, Any]]):
                 pass
 
     def __getitem__(self, theme_name: str) -> dict[str, Any]:
-        return self._themes[theme_name]
+        try:
+            return self._themes[theme_name]
+        except KeyError:
+            raise KeyError(
+                f"No theme {theme_name!r}; available: {', '.join(sorted(self._themes))}. "
+                "A theme folder needs a Jinja template (index.html)."
+            ) from None
 
     def __iter__(self) -> Iterator[str]:
         return iter(self._themes)
