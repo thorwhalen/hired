@@ -134,11 +134,17 @@ A custom template reads them as `{{ labels.work }}`, `{{ labels.present }}` (the
 A CV may split its experience under several headings. Tag each work entry with `x_group` and give the headings, in print order; entries without a group follow under the usual heading.
 
 ```python
-content = {"basics": {"name": "A"}, "work": [
-    {"name": "Acme", "position": "Engineer", "x_group": "industry"},
-    {"name": "Uni", "position": "Lecturer", "x_group": "teaching"},
-]}
-mk_resume(content, {"format": "html", "work_groups": {"teaching": "Teaching", "industry": "Industry"}})
+content = {
+    "basics": {"name": "A"},
+    "work": [
+        {"name": "Acme", "position": "Engineer", "x_group": "industry"},
+        {"name": "Uni", "position": "Lecturer", "x_group": "teaching"},
+    ],
+}
+mk_resume(
+    content,
+    {"format": "html", "work_groups": {"teaching": "Teaching", "industry": "Industry"}},
+)
 ```
 
 A custom template loops over `work_sections` (`{id, title, entries}`; `title` is none for the default section: `{{ group.title or labels.work }}`); `work` stays the flat list, so a custom template that loops over `work` does not show the groups.
