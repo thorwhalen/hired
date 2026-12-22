@@ -52,8 +52,10 @@ class ThemeRegistry(ABCMapping[str, dict[str, Any]]):
         if extra_themes and os.path.isdir(extra_themes):
             search_paths.append(extra_themes)
 
-        # Store as either a single path or a list (used by FileSystemLoader)
-        self._themes_path = search_paths if len(search_paths) > 1 else search_paths[0]
+        # The loader also searches the packaged themes dir, last: the data themes
+        # include its partials, whatever ``themes_path`` is.
+        partials_dir = os.path.join(os.path.dirname(__file__), os.pardir, "themes")
+        self._themes_path = [*search_paths, os.path.normpath(partials_dir)]
 
         self._themes = {
             "default": {"template": "default.html", "css": ""},

@@ -388,7 +388,8 @@ def test_a_manifest_survives_groups_a_renderer_never_checked(tmp_path) -> None:
 @pytest.mark.parametrize('theme', ['default', 'awesomecv-lite', 'elegant', 'startbootstrap'])
 def test_themes_print_education_skills_and_extra_sections(theme) -> None:
     content = ResumeSchemaExtended(
-        basics=Basics(name='A'),
+        basics=Basics(name='A', label='Cook', summary='Makes soup.'),
+        work=[{'name': 'Acme', 'summary': 'Ran the kitchen.'}],
         education=[{'institution': 'Uni', 'area': 'Maths'}],
         skills=[{'name': 'Cooking', 'keywords': ['soup']}],
         languages=[{'language': 'Breton'}],
@@ -396,7 +397,7 @@ def test_themes_print_education_skills_and_extra_sections(theme) -> None:
     )
     config = RenderingConfig(format='html', theme=theme, lang='fr')
     html = HTMLRenderer().render(content, config).decode()
-    for piece in ('Uni', 'Cooking: soup', 'Breton', '>Compétences<', 'chess'):
+    for piece in ('Cook', 'Makes soup.', 'Ran the kitchen.', 'Uni', 'Maths', 'Cooking: soup', 'Breton', '>Compétences<', 'chess'):
         assert piece in html.replace('<strong>', '').replace('</strong>', ''), piece
 
 
@@ -408,3 +409,11 @@ def test_every_registered_theme_renders_and_unrenderable_folders_are_not_themes(
         assert HTMLRenderer().render({'basics': {'name': 'A'}}, config)
     with pytest.raises(KeyError, match='available'):
         registry['jsonresume-theme-even']
+
+
+@pytest.mark.parametrize('theme', ['awesomecv-lite', 'elegant', 'startbootstrap'])
+def test_data_themes_render_with_a_custom_themes_path(theme, tmp_path) -> None:
+    renderer = HTMLRenderer(theme_registry=ThemeRegistry(themes_path=str(tmp_path)))
+    config = RenderingConfig(format='html', theme=theme)
+    content = {'basics': {'name': 'A'}, 'skills': [{'name': 'Cooking'}]}
+    assert b'Cooking' in renderer.render(content, config)

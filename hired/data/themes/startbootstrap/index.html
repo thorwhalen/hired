@@ -12,6 +12,8 @@
         <h1>{{ basics.name }}</h1>
         {% if basics.email %}<p>{{ basics.email }}</p>{% endif %}
       </header>
+      {% if basics.label %}<p>{{ basics.label }}</p>{% endif %}
+      {% if basics.summary %}<p>{{ basics.summary }}</p>{% endif %}
 
       {% for group in work_sections %}
       <section>
@@ -19,6 +21,7 @@
         {% for w in group.entries %}
         <div class="work-entry">
           <h3>{{ w.position }} — {{ w.name }}</h3>
+          {% if w.summary %}<p>{{ w.summary }}</p>{% endif %}
           {% if w.startDate or w.endDate %}<p>{{ w.startDate }} — {{ w.endDate or labels.present }}</p>{% endif %}
           {% if w.highlights %}
           <ul>
@@ -37,7 +40,7 @@
         <h2>{{ labels.education }}</h2>
         {% for e in education %}
         <div class="edu-entry">
-          <h3>{{ e.institution }} — {{ e.studyType or ''}}</h3>
+          <h3>{{ e.institution }} — {{ e.studyType or ''}} {{ e.area or '' }}</h3>
           <p>{{ e.startDate }} — {{ e.endDate or '' }}</p>
         </div>
         {% endfor %}
