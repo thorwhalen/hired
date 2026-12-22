@@ -153,3 +153,24 @@ def test_extra_section_heading_can_be_renamed() -> None:
         content, RenderingConfig(format='html', labels={'foo_bar': 'Divers'})
     ).decode()
     assert '<h2>Divers</h2>' in html
+
+
+def test_startbootstrap_theme_follows_lang_and_labels() -> None:
+    content = ResumeSchemaExtended(
+        basics=Basics(name='A'),
+        work=[{'name': 'Acme', 'position': 'Dev'}],
+        education=[{'institution': 'U', 'area': 'X'}],
+    )
+    renderer = HTMLRenderer()
+
+    def html(**config):
+        config = RenderingConfig(format='html', theme='startbootstrap', **config)
+        return renderer.render(content, config).decode()
+
+    french = html(lang='fr')
+    assert '<html lang="fr">' in french
+    assert '<h2>Expérience professionnelle</h2>' in french
+    assert '<h2>Formation</h2>' in french
+    english = html()
+    assert '<html lang="en">' in english and '<h2>Work</h2>' in english
+    assert '<h2>Teaching</h2>' in html(labels={'work': 'Teaching'})
