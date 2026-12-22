@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{{ basics.name if basics and basics.get('name') else 'Resume' }}</title>
+    <title>{{ basics.name if basics and basics.get('name') else labels.resume }}</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
@@ -14,7 +14,7 @@
       </header>
 
       <section>
-        <h2>Work</h2>
+        <h2>{{ labels.work }}</h2>
         {% for w in work %}
         <div class="work-entry">
           <h3>{{ w.position }} — {{ w.company }}</h3>
@@ -31,7 +31,7 @@
       </section>
 
       <section>
-        <h2>Education</h2>
+        <h2>{{ labels.education }}</h2>
         {% for e in education %}
         <div class="edu-entry">
           <h3>{{ e.institution }} — {{ e.studyType or ''}}</h3>
