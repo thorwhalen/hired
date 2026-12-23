@@ -106,3 +106,14 @@ def test_a_text_file_is_still_refused_as_the_candidate(tmp_path):
     cv.write_text("Jane Doe")
     with pytest.raises(ValueError, match="Unsupported file type"):
         mk_content_for_resume(str(cv), JOB)
+
+
+@pytest.mark.parametrize("content", ["Café".encode("cp1252"), b" \n", None])
+def test_a_job_file_without_readable_text_is_named(tmp_path, content):
+    from hired.content import FileContentSource
+
+    path = tmp_path / "job.txt"
+    if content is not None:
+        path.write_bytes(content)
+    with pytest.raises(ValueError, match="job.txt"):
+        FileContentSource(str(path), text_key="job_description").read()

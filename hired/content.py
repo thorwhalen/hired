@@ -8,7 +8,6 @@ Implement:
 """
 
 import json
-from pathlib import Path
 from typing import Any
 from collections.abc import Mapping, Iterable
 from hired.base import (
@@ -16,7 +15,7 @@ from hired.base import (
     AIAgent,
     ResumeSchemaExtended,
 )
-from hired.util import _load_json_file, load_yaml
+from hired.util import _load_json_file, load_yaml, read_text_file
 
 DFLT_LLM_MODEL = "gpt-4o-mini"
 
@@ -41,7 +40,7 @@ class FileContentSource:
         elif self._path.endswith(".yaml") or self._path.endswith(".yml"):
             return load_yaml(self._path)
         elif self._text_key and self._path.lower().endswith(TEXT_SUFFIXES):
-            return {self._text_key: Path(self._path).read_text(encoding="utf-8-sig")}
+            return {self._text_key: read_text_file(self._path)}
         else:
             raise ValueError(f"Unsupported file type: {self._path}")
 
