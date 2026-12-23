@@ -123,6 +123,9 @@ class Application:
             if job.compensation.min_amount and job.compensation.max_amount:
                 currency = job.compensation.currency or "USD"
                 salary_range = f"${job.compensation.min_amount:,.0f} - ${job.compensation.max_amount:,.0f} {currency}"
+                interval = job.compensation.interval
+                if interval and interval != "yearly":
+                    salary_range += f" ({interval})"
 
         location = job.location.raw if job.location else None
 
@@ -133,7 +136,7 @@ class Application:
             location=location,
             salary_range=salary_range,
             source=job.source,
-            source_data=json.dumps(job.raw_data) if job.raw_data else "",
+            source_data=json.dumps(job.raw_data, default=str) if job.raw_data else "",
             **kwargs,
         )
 

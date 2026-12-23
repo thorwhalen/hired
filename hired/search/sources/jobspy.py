@@ -8,7 +8,7 @@ Wraps the python-jobspy package to search across multiple job boards
 import importlib.util
 from functools import lru_cache
 from typing import List, Optional, Dict, Any
-from datetime import datetime
+from datetime import date, datetime, time
 from hired.search.base import (
     JobSearchSource,
     JobResult,
@@ -30,6 +30,49 @@ def _load_scrape_jobs():
             "python-jobspy is not installed. Install it with: pip install python-jobspy"
         ) from e
     return scrape_jobs
+
+
+def _is_missing(value: Any) -> bool:
+    """Is this how a DataFrame says "no value"? (``None``, NaN, NaT, NA)
+
+    >>> [_is_missing(v) for v in (None, float("nan"), 0, "", [])]
+    [True, True, False, False, False]
+    """
+    if value is None:
+        return True
+    try:
+        return bool(value != value)
+    except (TypeError, ValueError):  # pandas.NA has no truth value
+        return type(value).__name__ == "NAType"
+
+
+def _as_datetime(value: Any) -> Optional[datetime]:
+    """A posting date (JobSpy gives a ``date``; text is read as ISO 8601) as a datetime.
+
+    >>> _as_datetime(date(2026, 12, 1))
+    datetime.datetime(2026, 12, 1, 0, 0)
+    >>> _as_datetime("yesterday") is None
+    True
+    """
+    if isinstance(value, str):
+        try:
+            return datetime.fromisoformat(value.replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    if isinstance(value, date) and not isinstance(value, datetime):
+        return datetime.combine(value, time.min)
+    return value if isinstance(value, datetime) else None
+
+
+def _as_list(value: Any) -> List[str]:
+    """JobSpy joins lists with commas: ``"fulltime, contract"``.
+
+    >>> _as_list("fulltime, contract"), _as_list(["a"]), _as_list(None)
+    (['fulltime', 'contract'], ['a'], [])
+    """
+    if isinstance(value, str):
+        return [part.strip() for part in value.split(",") if part.strip()]
+    return list(value) if isinstance(value, (list, tuple)) else []
 
 
 class JobSpySource(JobSearchSource):
@@ -118,11 +161,18 @@ Documentation:
             "contract": JobType.CONTRACT,
             "internship": JobType.INTERNSHIP,
             "temporary": JobType.TEMPORARY,
+            "volunteer": JobType.VOLUNTEER,
         }
         return mapping.get(job_type_str.lower(), JobType.OTHER)
 
     def _convert_jobspy_result(self, row: Dict[str, Any], site: str) -> JobResult:
-        """Convert a JobSpy result row to JobResult."""
+        """Convert a JobSpy result row to JobResult.
+
+        A row is flat: pay is in ``min_amount``, ``max_amount``, ``currency`` and
+        ``interval``, and the lists (``job_type``, ``emails``, ``skills``) are comma-joined text. A
+        nested ``compensation`` or ``salary`` dict is read too.
+        """
+        row = {k: None if _is_missing(v) else v for k, v in row.items()}
         # Extract location info
         location = None
         if any(
@@ -149,7 +199,9 @@ Documentation:
         # Extract compensation info
         compensation = None
         comp_data = row.get("compensation") or row.get("salary")
-        if comp_data and isinstance(comp_data, dict):
+        if not isinstance(comp_data, dict):
+            comp_data = row
+        if any(comp_data.get(k) is not None for k in ("min_amount", "max_amount")):
             compensation = CompensationInfo(
                 min_amount=comp_data.get("min_amount"),
                 max_amount=comp_data.get("max_amount"),
@@ -157,21 +209,10 @@ Documentation:
                 interval=comp_data.get("interval"),
             )
 
-        # Parse date posted
-        date_posted = None
-        if row.get("date_posted"):
-            try:
-                if isinstance(row["date_posted"], str):
-                    date_posted = datetime.fromisoformat(
-                        row["date_posted"].replace("Z", "+00:00")
-                    )
-                elif isinstance(row["date_posted"], datetime):
-                    date_posted = row["date_posted"]
-            except (ValueError, AttributeError):
-                pass
+        job_types = _as_list(row.get("job_type"))
 
         return JobResult(
-            title=row.get("title", "Unknown"),
+            title=row.get("title") or "Unknown",
             source=site,
             company=row.get("company"),
             company_url=row.get("company_url"),
@@ -179,10 +220,11 @@ Documentation:
             location=location,
             is_remote=row.get("is_remote"),
             description=row.get("description"),
-            job_type=self._map_job_type(row.get("job_type")),
+            job_type=self._map_job_type(job_types[0] if job_types else None),
             compensation=compensation,
-            date_posted=date_posted,
-            emails=row.get("emails", []) if isinstance(row.get("emails"), list) else [],
+            date_posted=_as_datetime(row.get("date_posted")),
+            emails=_as_list(row.get("emails")),
+            skills=_as_list(row.get("skills")),
             raw_data=row,
         )
 

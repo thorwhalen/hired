@@ -149,8 +149,7 @@ class JobMatcher:
         # Check compensation match
         compensation_match = None
         if job.compensation and (self.min_salary or self.max_salary):
-            job_min = job.compensation.min_amount
-            job_max = job.compensation.max_amount
+            job_min, job_max = job.compensation.per_year()
 
             if job_max and self.min_salary:
                 compensation_match = job_max >= self.min_salary

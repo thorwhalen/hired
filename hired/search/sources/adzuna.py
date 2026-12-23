@@ -8,6 +8,8 @@ Requires a free API key (app_id and app_key) from the Adzuna Developer Portal.
 import os
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timedelta
+import warnings
+
 import requests
 from hired.search.base import (
     JobSearchSource,
@@ -18,6 +20,11 @@ from hired.search.base import (
     CompensationInfo,
     SourceConfigError,
 )
+
+
+KM_PER_MILE = 1.609344
+MAX_PAGE_SIZE = 50  # Adzuna gives no more results in one answer
+COUNTRY_ALIASES = {"uk": "gb"}  # Adzuna knows a country by its ISO 3166 code
 
 
 class AdzunaSource(JobSearchSource):
@@ -114,7 +121,9 @@ Documentation:
         params["app_id"] = self._app_id
         params["app_key"] = self._app_key
 
-        url = f"{self.API_BASE_URL}/{self._country}{endpoint}"
+        country = self._country.lower()
+        country = COUNTRY_ALIASES.get(country, country)
+        url = f"{self.API_BASE_URL}/{country}{endpoint}"
 
         try:
             response = requests.get(url, params=params, timeout=30)
@@ -133,6 +142,32 @@ Documentation:
             raise Exception("Adzuna API request timed out")
         except requests.exceptions.RequestException as e:
             raise Exception(f"Adzuna API request failed: {str(e)}")
+
+    def _fetch(
+        self, params: Dict[str, Any], *, offset: int, wanted: int
+    ) -> List[Dict[str, Any]]:
+        """The ``wanted`` results after the first ``offset``: one request per page."""
+        page_size = params["results_per_page"]
+        if not page_size:
+            return []
+        page, skip = divmod(offset, page_size)
+        found: List[Dict[str, Any]] = []
+        while len(found) < skip + wanted:
+            page += 1  # Adzuna counts pages from 1, in the path
+            try:
+                answer = self._make_request(f"/search/{page}", params)
+            except SourceConfigError:
+                raise
+            except Exception as e:
+                if not found:
+                    raise
+                warnings.warn(f"Only {len(found)} Adzuna results were read: {e}")
+                break
+            results = answer.get("results") or []
+            found += results
+            if not results or page * page_size >= answer.get("count", 0):
+                break
+        return found[skip : skip + wanted]
 
     def _map_job_type(self, contract_type: Optional[str]) -> Optional[JobType]:
         """Map Adzuna contract type to our JobType enum."""
@@ -178,18 +213,12 @@ Documentation:
         area = location_data.get("area", [])
 
         # Try to parse structured location
-        city = None
-        state = None
-        country = None
-
-        if isinstance(area, list) and len(area) > 0:
-            # area is typically [city, state, country] or similar
-            if len(area) >= 1:
-                city = area[0]
-            if len(area) >= 2:
-                state = area[1]
-            if len(area) >= 3:
-                country = area[2]
+        # ``area`` goes from the country down to the town, as deep as Adzuna knows:
+        # ["UK", "South East England", "Buckinghamshire", "Marlow"]
+        area = area if isinstance(area, list) else []
+        country = area[0] if area else None
+        state = area[1] if len(area) > 1 else None
+        city = area[-1] if len(area) > 2 else None
 
         return LocationInfo(
             city=city,
@@ -236,7 +265,11 @@ Documentation:
             location=self._parse_location(result),
             is_remote=is_remote,
             description=description,
-            job_type=self._map_job_type(result.get("contract_type")),
+            job_type=self._map_job_type(
+                "part_time"
+                if result.get("contract_time") == "part_time"
+                else result.get("contract_type") or result.get("contract_time")
+            ),
             compensation=self._parse_salary(result),
             date_posted=date_posted,
             raw_data=result,
@@ -257,8 +290,7 @@ Documentation:
         # Build API parameters
         params = {
             "what": criteria.query,
-            "results_per_page": min(criteria.results_wanted, 50),  # API max is 50
-            "page": (criteria.offset // criteria.results_wanted) + 1,
+            "results_per_page": min(criteria.results_wanted, MAX_PAGE_SIZE),
         }
 
         # Add location filter
@@ -272,9 +304,9 @@ Documentation:
                 location_parts.append(criteria.state)
             params["where"] = ", ".join(location_parts)
 
-        # Add distance filter (Adzuna uses miles)
+        # Add distance filter (Adzuna uses kilometres)
         if criteria.distance_miles:
-            params["distance"] = criteria.distance_miles
+            params["distance"] = max(1, round(criteria.distance_miles * KM_PER_MILE))
 
         # Add salary filter
         if criteria.min_salary:
@@ -286,21 +318,20 @@ Documentation:
         if criteria.posted_within_days:
             params["max_days_old"] = criteria.posted_within_days
 
-        # Add contract type filter
+        # Add job type filter: one flag per type (Adzuna has none for the other types)
         if criteria.job_type:
-            type_mapping = {
-                JobType.FULL_TIME: "permanent",
+            type_flags = {
+                JobType.FULL_TIME: "full_time",
                 JobType.PART_TIME: "part_time",
                 JobType.CONTRACT: "contract",
-                JobType.TEMPORARY: "temporary",
             }
-            if criteria.job_type in type_mapping:
-                params["contract"] = type_mapping[criteria.job_type]
+            if criteria.job_type in type_flags:
+                params[type_flags[criteria.job_type]] = 1
 
         # Add any source-specific parameters
         country = criteria.source_params.get("country", self._country)
         for key, value in criteria.source_params.items():
-            if key not in ["country"] and key not in params:
+            if key not in ("country", "page") and key not in params:
                 params[key] = value
 
         # Make the API request
@@ -310,25 +341,19 @@ Documentation:
             if country != self._country:
                 self._country = country
 
-            response_data = self._make_request("/search/1", params)
-
-            # Restore original country
-            self._country = original_country
-
-            results_data = response_data.get("results", [])
-
-            if not results_data:
-                return []
-
-            # Convert to JobResult objects
-            results = []
-            for result in results_data:
-                try:
-                    job_result = self._convert_adzuna_result(result)
-                    results.append(job_result)
-                except Exception as e:
-                    # Log error but continue processing
-                    continue
+            try:
+                results_data = self._fetch(
+                    params, offset=criteria.offset, wanted=criteria.results_wanted
+                )
+                # Within the country: pay and place depend on it
+                results = []
+                for result in results_data:
+                    try:
+                        results.append(self._convert_adzuna_result(result))
+                    except Exception:
+                        continue  # an odd result does not stop the others
+            finally:
+                self._country = original_country
 
             return results
 
