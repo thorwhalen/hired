@@ -1,5 +1,11 @@
+import sys
+import types
+
 import pytest
+
+from hired import resume_agent
 from hired.resume_agent import (
+    FailedReply,
     Plan,
     PlanStep,
     ResumeExpertAgent,
@@ -80,3 +86,82 @@ def test_get_executable_steps_and_execution():
     assert "s1" in res["results"] and "s2" in res["results"]
     # Check responses recorded
     assert res["results"]["s1"]["response"].startswith("RESPOND:")
+
+
+# --------------------------------------------------------------------------- #
+# Model calls that fail
+# --------------------------------------------------------------------------- #
+
+
+@pytest.fixture
+def replies(monkeypatch, tmp_path):
+    """The model's next replies; an exception in the list is raised. No network."""
+    queue = []
+
+    def create(**_):
+        reply = queue.pop(0)
+        if isinstance(reply, Exception):
+            raise reply
+        message = types.SimpleNamespace(content=reply)
+        return types.SimpleNamespace(choices=[types.SimpleNamespace(message=message)])
+
+    completions = types.SimpleNamespace(create=create)
+    client = types.SimpleNamespace(chat=types.SimpleNamespace(completions=completions))
+    monkeypatch.setattr(resume_agent, "_mk_openai_client", lambda config: client)
+    monkeypatch.setitem(sys.modules, "langchain_openai", None)
+    monkeypatch.setenv("HIRED_DATA_DIR", str(tmp_path))
+    return queue
+
+
+@pytest.fixture
+def session(replies):
+    config = LLMConfig("m", api_key="invented-key")
+    return ResumeSession("a job", "a person", llm_config=config, auto_persist=False)
+
+
+def test_a_failed_call_fails_the_plan(session, replies):
+    agent = ResumeExpertAgent()
+    replies += ["the needs", RuntimeError("no connection"), "a resume"]
+    result = agent.execute_plan(session, agent.propose_plan(session))
+    assert result["success"] is False
+    assert result["failed_step"] == "step_2"
+    assert "expand_achievements" in result["error"]
+    assert "no connection" in result["error"]
+    assert result["completed_steps"] == list(result["results"]) == ["step_1"]
+    assert replies == ["a resume"], "no step after the failed one is tried"
+
+
+def test_an_error_is_never_the_resume(session, replies):
+    replies += ["the needs", "achievements", RuntimeError("no connection")]
+    with pytest.raises(RuntimeError, match="generate_draft.*no connection"):
+        ResumeExpertAgent().create_resume(session)
+
+
+def test_no_writing_step_no_resume(session, replies, monkeypatch):
+    agent = ResumeExpertAgent()
+    plan = Plan([PlanStep("only", "analyze_job", "d")], rationale="r")
+    monkeypatch.setattr(agent, "propose_plan", lambda *a, **k: plan)
+    replies += ["the needs"]
+    with pytest.raises(RuntimeError, match="No resume"):
+        agent.create_resume(session)
+
+
+def test_steps_are_listed_in_the_order_they_were_done(session, replies):
+    agent = ResumeExpertAgent()
+    replies += [f"reply {i}" for i in range(1, 8)]
+    result = agent.execute_plan(
+        session, agent.propose_plan(session, mode="comprehensive")
+    )
+    assert result["success"] is True
+    assert result["completed_steps"] == [f"step_{i}" for i in range(1, 8)]
+    assert result["resume"] == "reply 7"
+
+
+def test_a_failed_chat_is_still_text_and_can_be_saved(session, replies, tmp_path):
+    replies += [RuntimeError("no connection")]
+    reply = session.chat("hello")
+    assert isinstance(reply, FailedReply) and reply == "Error: no connection"
+    assert [type(turn.content) for turn in session.history] == [str, str]
+    session.save(data_dir=tmp_path)
+    loaded = ResumeSession.load(session.session_id, data_dir=tmp_path)
+    assert loaded.history[-1].content == "Error: no connection"

@@ -18,7 +18,13 @@ from typing import (
     List,
     Set,
 )
-from collections.abc import Iterable, Iterator, MutableMapping, Callable
+from collections.abc import (
+    Callable,
+    Collection,
+    Iterable,
+    Iterator,
+    MutableMapping,
+)
 from datetime import datetime
 from enum import Enum
 from functools import cached_property
@@ -382,7 +388,7 @@ class PlanStep:
     dependencies: list[str] = field(default_factory=list)  # IDs of prerequisite steps
     estimated_tokens: int | None = None
 
-    def can_execute(self, completed_steps: set[str]) -> bool:
+    def can_execute(self, completed_steps: Collection[str]) -> bool:
         """Check if all dependencies are satisfied."""
         return all(dep_id in completed_steps for dep_id in self.dependencies)
 
@@ -451,7 +457,7 @@ class Plan:
 
         return errors
 
-    def get_executable_steps(self, completed_steps: set[str]) -> list[PlanStep]:
+    def get_executable_steps(self, completed_steps: Collection[str]) -> list[PlanStep]:
         """Get steps that can currently be executed."""
         return [
             step
@@ -836,6 +842,15 @@ _INSTALL_HINT = (
 )
 
 
+class FailedReply(str):
+    """What a chat answers when the model could not be called: text that says why.
+
+    >>> reply = FailedReply("Error: no connection")
+    >>> reply == "Error: no connection", isinstance(reply, FailedReply)
+    (True, True)
+    """
+
+
 class ResumeSession:
     """
     Stateful conversation session for resume creation.
@@ -981,6 +996,7 @@ produce high-quality results."""
 
         This is the main interface for manual mode operation.
         Automatically persists session after each turn if auto_persist enabled.
+        The answer is a `FailedReply` when the model call failed.
         """
         # Add user message to history
         user_turn = self._memory.add_turn("user", user_message)
@@ -996,7 +1012,10 @@ produce high-quality results."""
             raise
 
         # Add assistant response to history
-        self._memory.add_turn("assistant", assistant_response)
+        failed = isinstance(assistant_response, FailedReply)
+        self._memory.add_turn(
+            "assistant", str(assistant_response) if failed else assistant_response
+        )
 
         # Auto-save session
         if self.auto_persist:
@@ -1058,7 +1077,7 @@ produce high-quality results."""
         try:
             client = _mk_openai_client(self.llm_config)
         except ImportError as e:
-            return f"Error: {e}\n\n{_INSTALL_HINT}"
+            return FailedReply(f"Error: {e}\n\n{_INSTALL_HINT}")
 
         try:
             messages = [
@@ -1087,7 +1106,7 @@ produce high-quality results."""
             return response.choices[0].message.content
 
         except Exception as e:
-            return f"Error: {_error_text(e, self.llm_config)}"
+            return FailedReply(f"Error: {_error_text(e, self.llm_config)}")
 
     def _create_supervisor_tools(self) -> list:
         """Create tools for supervisor agent."""
@@ -1194,7 +1213,8 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 
             # Direct LLM call for generation
             result = self._generate_with_llm(prompt)
-            self._state["drafts"][section_name] = result
+            if not isinstance(result, FailedReply):
+                self._state["drafts"][section_name] = result
             return result
 
         return [
@@ -1261,7 +1281,7 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
         try:
             client = _mk_openai_client(self.llm_config)
         except ImportError as e:
-            return f"Error generating content: {e}"
+            return FailedReply(f"Error generating content: {e}")
 
         try:
             response = client.chat.completions.create(
@@ -1273,7 +1293,9 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 
             return response.choices[0].message.content
         except Exception as e:
-            return f"Error generating content: {_error_text(e, self.llm_config)}"
+            return FailedReply(
+                f"Error generating content: {_error_text(e, self.llm_config)}"
+            )
 
     def _create_snapshot(self) -> None:
         """Create and store session snapshot."""
@@ -1690,6 +1712,8 @@ class ResumeExpertAgent:
         3. Execute operations (expand, distill, match)
         4. Generate resume
         5. Critique and refine
+
+        Raises RuntimeError when the plan fails or gives no resume.
         """
         # Generate plan
         plan = self.propose_plan(session, mode=mode)
@@ -1698,19 +1722,11 @@ class ResumeExpertAgent:
         execution_result = self.execute_plan(session, plan, interactive=False)
 
         if not execution_result.get("success"):
-            return f"Error executing plan: {execution_result.get('error', 'Unknown error')}"
-
-        # Extract final resume from session state
-        if "resume" in session.state._data.get("drafts", {}):
-            return session.state["drafts"]["resume"]
-
-        # Fallback: get from last generation step
-        for step_id in reversed(execution_result.get("completed_steps", [])):
-            result = execution_result["results"].get(step_id)
-            if result and result["action"] in ["generate_draft", "refine"]:
-                return result["response"]
-
-        return "Resume generation completed but no resume found in results."
+            reason = execution_result.get("error") or execution_result.get("errors")
+            raise RuntimeError(f"No resume was made. {reason}")
+        if not execution_result["resume"]:
+            raise RuntimeError("No resume was made: no step of the plan gave one.")
+        return execution_result["resume"]
 
     def _create_plan(self, session: ResumeSession, mode: str) -> list[dict[str, Any]]:
         """Create execution plan for resume generation."""
@@ -1904,15 +1920,18 @@ class ResumeExpertAgent:
             interactive: If True, pause after each step for approval
 
         Returns:
-            Dict with execution results and final outputs
+            Dict with `success`, `completed_steps` (ids, in the order they were done),
+            `results` (by step id) and `resume` (its text, None without one). A step
+            whose model call fails ends the plan: `success` is then False, `error`
+            says why and `failed_step` is its id.
         """
         # Validate plan first
         errors = plan.validate()
         if errors:
             return {"success": False, "errors": errors, "completed_steps": []}
 
-        completed_steps = set()
-        results = {}
+        completed_steps: list[str] = []
+        results: dict[str, dict[str, Any]] = {}
 
         # Switch to auto mode for execution
         original_mode = session.mode
@@ -1928,7 +1947,7 @@ class ResumeExpertAgent:
                     return {
                         "success": False,
                         "error": "Plan deadlock: no executable steps remaining",
-                        "completed_steps": list(completed_steps),
+                        "completed_steps": completed_steps,
                         "results": results,
                     }
 
@@ -1945,12 +1964,20 @@ class ResumeExpertAgent:
                     if response == "n":
                         break
                     elif response == "skip":
-                        completed_steps.add(step.id)
+                        completed_steps.append(step.id)
                         continue
 
                 # Execute the step
                 instruction = self._step_to_instruction(step)
                 response = session.chat(instruction)
+                if isinstance(response, FailedReply):
+                    return {
+                        "success": False,
+                        "error": f"Step {step.id!r} ({step.action}): {response}",
+                        "failed_step": step.id,
+                        "completed_steps": completed_steps,
+                        "results": results,
+                    }
 
                 # Record result
                 results[step.id] = {
@@ -1959,7 +1986,7 @@ class ResumeExpertAgent:
                     "response": response,
                     "timestamp": datetime.now().isoformat(),
                 }
-                completed_steps.add(step.id)
+                completed_steps.append(step.id)
 
                 # Record in execution history
                 self._execution_history.append(
@@ -1974,13 +2001,29 @@ class ResumeExpertAgent:
 
             return {
                 "success": True,
-                "completed_steps": list(completed_steps),
+                "completed_steps": completed_steps,
                 "results": results,
+                "resume": self._resume_text(session, completed_steps, results),
             }
 
         finally:
             # Restore original mode
             session.switch_mode(original_mode)
+
+    @staticmethod
+    def _resume_text(
+        session: ResumeSession,
+        completed_steps: list[str],
+        results: dict[str, dict[str, Any]],
+    ) -> str | None:
+        """The session's "resume" draft, else what the last writing step answered."""
+        if "resume" in session.state["drafts"]:
+            return session.state["drafts"]["resume"]
+        for step_id in reversed(completed_steps):
+            result = results.get(step_id)  # a skipped step has none
+            if result and result["action"] in ("generate_draft", "refine"):
+                return result["response"]
+        return None
 
     def _step_to_instruction(self, step: PlanStep) -> str:
         """Convert a plan step to natural language instruction."""
