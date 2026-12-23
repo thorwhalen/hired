@@ -18,7 +18,13 @@ from typing import (
     List,
     Set,
 )
-from collections.abc import Iterable, Iterator, MutableMapping, Callable
+from collections.abc import (
+    Callable,
+    Collection,
+    Iterable,
+    Iterator,
+    MutableMapping,
+)
 from datetime import datetime
 from enum import Enum
 from functools import cached_property
@@ -382,7 +388,7 @@ class PlanStep:
     dependencies: list[str] = field(default_factory=list)  # IDs of prerequisite steps
     estimated_tokens: int | None = None
 
-    def can_execute(self, completed_steps: set[str]) -> bool:
+    def can_execute(self, completed_steps: Collection[str]) -> bool:
         """Check if all dependencies are satisfied."""
         return all(dep_id in completed_steps for dep_id in self.dependencies)
 
@@ -451,7 +457,7 @@ class Plan:
 
         return errors
 
-    def get_executable_steps(self, completed_steps: set[str]) -> list[PlanStep]:
+    def get_executable_steps(self, completed_steps: Collection[str]) -> list[PlanStep]:
         """Get steps that can currently be executed."""
         return [
             step
@@ -836,6 +842,18 @@ _INSTALL_HINT = (
 )
 
 
+class FailedReply(str):
+    """What a chat answers when a model call failed: text that says why.
+
+    A `chat` that changes the answer (`super().chat(message).strip()`) gives plain
+    text: make it a `FailedReply` again, or a plan takes the error for an answer.
+
+    >>> reply = FailedReply("Error: no connection")
+    >>> reply == "Error: no connection", isinstance(reply, FailedReply)
+    (True, True)
+    """
+
+
 class ResumeSession:
     """
     Stateful conversation session for resume creation.
@@ -889,6 +907,8 @@ class ResumeSession:
         self._memory = ConversationMemory(max_recent_turns=max_recent_turns)
         self._state = SessionState()
         self._snapshots: list[SessionSnapshot] = []
+        # What tools could not make, by section and key, and why
+        self._tool_failures: dict[tuple[str, str], str] = {}
 
         # Session metadata
         self.created_at: datetime = datetime.now()
@@ -981,6 +1001,7 @@ produce high-quality results."""
 
         This is the main interface for manual mode operation.
         Automatically persists session after each turn if auto_persist enabled.
+        The answer is a `FailedReply` when the model call failed.
         """
         # Add user message to history
         user_turn = self._memory.add_turn("user", user_message)
@@ -996,7 +1017,10 @@ produce high-quality results."""
             raise
 
         # Add assistant response to history
-        self._memory.add_turn("assistant", assistant_response)
+        failed = isinstance(assistant_response, FailedReply)
+        self._memory.add_turn(
+            "assistant", str(assistant_response) if failed else assistant_response
+        )
 
         # Auto-save session
         if self.auto_persist:
@@ -1046,8 +1070,27 @@ produce high-quality results."""
             "current_state": self._format_state_for_prompt(),
         }
 
+        self._tool_failures = {}
         result = agent_executor.invoke(context)
-        return result.get("output", "No response generated")
+        output = result.get("output") or "No response generated"
+        if self._tool_failures:
+            reasons = "\n".join(self._tool_failures.values())
+            return FailedReply(f"{output}\n\n{reasons}")
+        gave_up = str(output).startswith("Agent stopped due to")
+        if gave_up or not result.get("output"):
+            return FailedReply(output)
+        return output
+
+    def _keep(self, section: str, key: str, result: Any, *, reply: str) -> str:
+        """Keep a tool's result in the state, unless its model call failed."""
+        if not reply:
+            reply = FailedReply(_NO_ANSWER)
+        if isinstance(reply, FailedReply):
+            self._tool_failures[section, key] = str(reply)
+        else:
+            self._tool_failures.pop((section, key), None)
+            self._state.update({section: {key: result}})
+        return reply
 
     def _fallback_processing(self, instruction: str) -> str:
         """
@@ -1058,7 +1101,7 @@ produce high-quality results."""
         try:
             client = _mk_openai_client(self.llm_config)
         except ImportError as e:
-            return f"Error: {e}\n\n{_INSTALL_HINT}"
+            return FailedReply(f"Error: {e}\n\n{_INSTALL_HINT}")
 
         try:
             messages = [
@@ -1087,7 +1130,7 @@ produce high-quality results."""
             return response.choices[0].message.content
 
         except Exception as e:
-            return f"Error: {_error_text(e, self.llm_config)}"
+            return FailedReply(f"Error: {_error_text(e, self.llm_config)}")
 
     def _create_supervisor_tools(self) -> list:
         """Create tools for supervisor agent."""
@@ -1105,8 +1148,7 @@ produce high-quality results."""
             """
             context_dict = {"additional_context": context}
             result = self._expansion_agent.expand(brief_text, context_dict)
-            self._state["expansions"][brief_text] = result
-            return result
+            return self._keep("expansions", brief_text, result, reply=result)
 
         @tool
         def distill_text(verbose_text: str, max_words: int = 50) -> str:
@@ -1119,8 +1161,8 @@ produce high-quality results."""
                 max_words: Maximum word count for the result
             """
             result = self._distillation_agent.distill(verbose_text, max_words=max_words)
-            self._state["distillations"][verbose_text[:50]] = result
-            return result
+            key = verbose_text[:50]
+            return self._keep("distillations", key, result, reply=result)
 
         @tool
         def search_company_info(company_name: str) -> str:
@@ -1138,8 +1180,11 @@ produce high-quality results."""
                     for r in results
                 ]
             )
-            self._state["searches"][company_name] = summary
-            return summary
+            if failed := [r for r in results if isinstance(r["snippet"], FailedReply)]:
+                summary = failed[0]["snippet"]
+            return self._keep(
+                "searches", company_name, summary, reply=summary or _NOTHING
+            )
 
         @tool
         def find_skill_matches(candidate_section: str, job_requirements: str) -> str:
@@ -1161,8 +1206,13 @@ produce high-quality results."""
                     for m in matches
                 ]
             )
-            self._state["extracted_entities"]["matches"] = matches
-            return result
+            if failed := [
+                m for m in matches if isinstance(m["candidate_snippet"], FailedReply)
+            ]:
+                result = failed[0]["candidate_snippet"]
+            return self._keep(
+                "extracted_entities", "matches", matches, reply=result or _NOTHING
+            )
 
         @tool
         def generate_resume_section(
@@ -1194,8 +1244,7 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 
             # Direct LLM call for generation
             result = self._generate_with_llm(prompt)
-            self._state["drafts"][section_name] = result
-            return result
+            return self._keep("drafts", section_name, result, reply=result)
 
         return [
             expand_bullet_point,
@@ -1261,7 +1310,7 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
         try:
             client = _mk_openai_client(self.llm_config)
         except ImportError as e:
-            return f"Error generating content: {e}"
+            return FailedReply(f"Error generating content: {e}")
 
         try:
             response = client.chat.completions.create(
@@ -1273,7 +1322,9 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 
             return response.choices[0].message.content
         except Exception as e:
-            return f"Error generating content: {_error_text(e, self.llm_config)}"
+            return FailedReply(
+                f"Error generating content: {_error_text(e, self.llm_config)}"
+            )
 
     def _create_snapshot(self) -> None:
         """Create and store session snapshot."""
@@ -1386,6 +1437,33 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 # ============================================================================
 
 
+_NO_ANSWER = "Error: the model gave no answer"
+_NOTHING = "Nothing was found."
+
+
+def _json_rows(text: str, keys: Iterable[str]) -> list[dict[str, Any]] | None:
+    """The objects of a model's JSON array, or None when it is not one with these keys.
+
+    >>> _json_rows('```json\\n[{"a": 1}]\\n```', ["a"])
+    [{'a': 1}]
+    >>> _json_rows('[{"a": 1}, {"a"', ["a"]), _json_rows('[{"b": 1}]', ["a"])
+    (None, None)
+    >>> _json_rows("[]", ["a"])
+    []
+    """
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.partition("\n")[2].rpartition("```")[0]
+    try:
+        rows = json.loads(text)
+    except ValueError:
+        return None
+    fits = isinstance(rows, list) and all(
+        isinstance(row, dict) and row.keys() >= set(keys) for row in rows
+    )
+    return rows if fits else None
+
+
 class _WorkerAgent:
     """What the worker agents share: a config, and the client made from it on use."""
 
@@ -1450,7 +1528,9 @@ Expanded description:"""
             )
             return response.choices[0].message.content.strip()
         except Exception as e:
-            return f"[EXPANSION ERROR: {_error_text(e, self.llm_config)}] {brief_text}"
+            return FailedReply(
+                f"[EXPANSION ERROR: {_error_text(e, self.llm_config)}] {brief_text}"
+            )
 
 
 class DistillationAgent(_WorkerAgent):
@@ -1506,7 +1586,9 @@ Distilled version:"""
             )
             return response.choices[0].message.content.strip()
         except Exception as e:
-            return f"[DISTILLATION ERROR: {_error_text(e, self.llm_config)}] {verbose_text[:50]}..."
+            return FailedReply(
+                f"[DISTILLATION ERROR: {_error_text(e, self.llm_config)}] {verbose_text[:50]}..."
+            )
 
 
 class MatchingAgent(_WorkerAgent):
@@ -1557,20 +1639,15 @@ Format as JSON array:
                 max_tokens=self.llm_config.max_tokens or 500,
             )
 
-            import json
-
-            matches = json.loads(response.choices[0].message.content)
-            for match in matches:
-                match["model"] = self.llm_config.model
-                yield match
-
+            answer = response.choices[0].message.content or FailedReply(_NO_ANSWER)
         except Exception as e:
-            yield {
-                "candidate_snippet": f"Error: {_error_text(e, self.llm_config)}",
-                "job_requirement": "N/A",
-                "score": 0.0,
-                "model": self.llm_config.model,
-            }
+            answer = FailedReply(f"Error: {_error_text(e, self.llm_config)}")
+
+        keys = ("candidate_snippet", "job_requirement", "score")
+        as_it_is = {"candidate_snippet": answer, "job_requirement": "N/A", "score": 0.0}
+        matches = _json_rows(answer, keys)
+        for match in [as_it_is] if matches is None else matches:
+            yield {**match, "model": self.llm_config.model}
 
 
 class SearchAgent(_WorkerAgent):
@@ -1614,20 +1691,20 @@ Focus on information relevant for a job candidate researching this company/topic
                 max_tokens=500,
             )
 
-            import json
-
-            results = json.loads(response.choices[0].message.content)
-            for result in results:
-                result["model"] = self.llm_config.model
-                yield result
-
+            answer = response.choices[0].message.content or FailedReply(_NO_ANSWER)
         except Exception as e:
-            yield {
-                "title": f"Search for: {query}",
-                "snippet": f"Error performing search: {_error_text(e, self.llm_config)}",
-                "url": "https://example.com",
-                "model": self.llm_config.model,
-            }
+            answer = FailedReply(
+                f"Error performing search: {_error_text(e, self.llm_config)}"
+            )
+
+        as_it_is = {
+            "title": f"Search for: {query}",
+            "snippet": answer,
+            "url": "https://example.com",
+        }
+        results = _json_rows(answer, ("title", "snippet", "url"))
+        for result in [as_it_is] if results is None else results:
+            yield {**result, "model": self.llm_config.model}
 
 
 # ============================================================================
@@ -1690,6 +1767,8 @@ class ResumeExpertAgent:
         3. Execute operations (expand, distill, match)
         4. Generate resume
         5. Critique and refine
+
+        Raises RuntimeError when the plan fails or gives no resume.
         """
         # Generate plan
         plan = self.propose_plan(session, mode=mode)
@@ -1698,19 +1777,11 @@ class ResumeExpertAgent:
         execution_result = self.execute_plan(session, plan, interactive=False)
 
         if not execution_result.get("success"):
-            return f"Error executing plan: {execution_result.get('error', 'Unknown error')}"
-
-        # Extract final resume from session state
-        if "resume" in session.state._data.get("drafts", {}):
-            return session.state["drafts"]["resume"]
-
-        # Fallback: get from last generation step
-        for step_id in reversed(execution_result.get("completed_steps", [])):
-            result = execution_result["results"].get(step_id)
-            if result and result["action"] in ["generate_draft", "refine"]:
-                return result["response"]
-
-        return "Resume generation completed but no resume found in results."
+            reason = execution_result.get("error") or execution_result.get("errors")
+            raise RuntimeError(f"No resume was made. {reason}")
+        if not execution_result["resume"]:
+            raise RuntimeError("No resume was made: no step of the plan gave one.")
+        return execution_result["resume"]
 
     def _create_plan(self, session: ResumeSession, mode: str) -> list[dict[str, Any]]:
         """Create execution plan for resume generation."""
@@ -1904,15 +1975,19 @@ class ResumeExpertAgent:
             interactive: If True, pause after each step for approval
 
         Returns:
-            Dict with execution results and final outputs
+            Dict with `success`, `completed_steps` (ids, in the order they were done),
+            `results` (by step id) and `resume` (its text, None without one). A step
+            whose model call fails ends the plan: `success` is then False, `error`
+            says why and `failed_step` is its id.
         """
         # Validate plan first
         errors = plan.validate()
         if errors:
             return {"success": False, "errors": errors, "completed_steps": []}
 
-        completed_steps = set()
-        results = {}
+        completed_steps: list[str] = []
+        results: dict[str, dict[str, Any]] = {}
+        resume: str | None = None  # what the last step that wrote one wrote
 
         # Switch to auto mode for execution
         original_mode = session.mode
@@ -1928,7 +2003,7 @@ class ResumeExpertAgent:
                     return {
                         "success": False,
                         "error": "Plan deadlock: no executable steps remaining",
-                        "completed_steps": list(completed_steps),
+                        "completed_steps": completed_steps,
                         "results": results,
                     }
 
@@ -1945,12 +2020,22 @@ class ResumeExpertAgent:
                     if response == "n":
                         break
                     elif response == "skip":
-                        completed_steps.add(step.id)
+                        completed_steps.append(step.id)
                         continue
 
                 # Execute the step
                 instruction = self._step_to_instruction(step)
+                draft_before = self._resume_draft(session)
                 response = session.chat(instruction)
+                if isinstance(response, FailedReply) or not str(response or "").strip():
+                    reason = str(response or "").strip() or _NO_ANSWER
+                    return {
+                        "success": False,
+                        "error": f"Step {step.id!r} ({step.action}): {reason}",
+                        "failed_step": step.id,
+                        "completed_steps": completed_steps,
+                        "results": results,
+                    }
 
                 # Record result
                 results[step.id] = {
@@ -1959,7 +2044,12 @@ class ResumeExpertAgent:
                     "response": response,
                     "timestamp": datetime.now().isoformat(),
                 }
-                completed_steps.add(step.id)
+                completed_steps.append(step.id)
+                draft = self._resume_draft(session)
+                if draft is not None and draft is not draft_before:
+                    resume = draft
+                elif step.action in ("generate_draft", "refine"):
+                    resume = response
 
                 # Record in execution history
                 self._execution_history.append(
@@ -1974,13 +2064,21 @@ class ResumeExpertAgent:
 
             return {
                 "success": True,
-                "completed_steps": list(completed_steps),
+                "completed_steps": completed_steps,
                 "results": results,
+                "resume": resume,
             }
 
         finally:
             # Restore original mode
             session.switch_mode(original_mode)
+
+    @staticmethod
+    def _resume_draft(session: ResumeSession) -> str | None:
+        """The session's draft section named "resume", which a tool may have written."""
+        state = getattr(session, "state", None)
+        drafts = state.get("drafts") if state else None
+        return (drafts or {}).get("resume")
 
     def _step_to_instruction(self, step: PlanStep) -> str:
         """Convert a plan step to natural language instruction."""
@@ -1990,9 +2088,9 @@ class ResumeExpertAgent:
             "search_company": f"Search for information about {step.params.get('company_name', 'the company')} and provide relevant context for a job candidate.",
             "match_skills": "Identify and list the strongest matches between the candidate's experience and the job requirements.",
             "expand_achievements": f"Expand the candidate's top {step.params.get('count', 3)} achievements into detailed bullet points with metrics and impact.",
-            "generate_draft": f"Generate a complete {step.params.get('length', '')} resume in {step.params.get('format', 'markdown')} format.",
+            "generate_draft": f"Generate a complete {step.params.get('length', '')} resume in {step.params.get('format', 'markdown')} format. Answer with the whole resume and nothing else.",
             "critique": "Critique the current resume draft and identify specific areas for improvement.",
-            "refine": "Refine the resume based on the previous critique, implementing the suggested improvements.",
+            "refine": "Refine the resume based on the previous critique, implementing the suggested improvements. Answer with the whole resume, not only what changed, and nothing else.",
         }
 
         return action_templates.get(step.action, f"Perform action: {step.description}")

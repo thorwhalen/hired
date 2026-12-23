@@ -96,6 +96,7 @@ __all__ = [
     "ResumeSession",
     "ResumeExpertAgent",
     "LLMConfig",
+    "FailedReply",
     # Candidate knowledge base (lazily loaded — see __getattr__)
     "CandidateKnowledgeBase",
     "JDWorkspace",
@@ -110,7 +111,12 @@ __all__ = [
 # The conversational agent lives in the large `hired.resume_agent` module. Expose
 # its surface lazily (PEP 562) so a plain `import hired` stays light and pulls it
 # in only when actually used.
-_LAZY_FROM_RESUME_AGENT = {"ResumeSession", "ResumeExpertAgent", "LLMConfig"}
+_LAZY_FROM_RESUME_AGENT = {
+    "ResumeSession",
+    "ResumeExpertAgent",
+    "LLMConfig",
+    "FailedReply",
+}
 
 # The candidate-knowledge and alignment subsystems are also exposed lazily: a
 # plain `import hired` does not need to pull in their schemas/stores until used.
