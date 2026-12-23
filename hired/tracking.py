@@ -133,7 +133,7 @@ class Application:
             location=location,
             salary_range=salary_range,
             source=job.source,
-            source_data=json.dumps(job.raw_data) if job.raw_data else "",
+            source_data=json.dumps(job.raw_data, default=str) if job.raw_data else "",
             **kwargs,
         )
 

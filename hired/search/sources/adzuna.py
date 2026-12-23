@@ -20,6 +20,9 @@ from hired.search.base import (
 )
 
 
+KM_PER_MILE = 1.609344
+
+
 class AdzunaSource(JobSearchSource):
     """
     Adzuna API source implementation.
@@ -178,18 +181,12 @@ Documentation:
         area = location_data.get("area", [])
 
         # Try to parse structured location
-        city = None
-        state = None
-        country = None
-
-        if isinstance(area, list) and len(area) > 0:
-            # area is typically [city, state, country] or similar
-            if len(area) >= 1:
-                city = area[0]
-            if len(area) >= 2:
-                state = area[1]
-            if len(area) >= 3:
-                country = area[2]
+        # ``area`` goes from the country down to the town, as deep as Adzuna knows:
+        # ["UK", "South East England", "Buckinghamshire", "Marlow"]
+        area = area if isinstance(area, list) else []
+        country = area[0] if area else None
+        state = area[1] if len(area) > 1 else None
+        city = area[-1] if len(area) > 2 else None
 
         return LocationInfo(
             city=city,
@@ -236,7 +233,11 @@ Documentation:
             location=self._parse_location(result),
             is_remote=is_remote,
             description=description,
-            job_type=self._map_job_type(result.get("contract_type")),
+            job_type=self._map_job_type(
+                "part_time"
+                if result.get("contract_time") == "part_time"
+                else result.get("contract_type") or result.get("contract_time")
+            ),
             compensation=self._parse_salary(result),
             date_posted=date_posted,
             raw_data=result,
@@ -255,10 +256,11 @@ Documentation:
         self.validate_configured()
 
         # Build API parameters
+        page_size = min(criteria.results_wanted, 50)  # API max is 50
+        page = criteria.offset // max(page_size, 1) + 1  # part of the path
         params = {
             "what": criteria.query,
-            "results_per_page": min(criteria.results_wanted, 50),  # API max is 50
-            "page": (criteria.offset // criteria.results_wanted) + 1,
+            "results_per_page": page_size,
         }
 
         # Add location filter
@@ -272,9 +274,9 @@ Documentation:
                 location_parts.append(criteria.state)
             params["where"] = ", ".join(location_parts)
 
-        # Add distance filter (Adzuna uses miles)
+        # Add distance filter (Adzuna uses kilometres)
         if criteria.distance_miles:
-            params["distance"] = criteria.distance_miles
+            params["distance"] = round(criteria.distance_miles * KM_PER_MILE)
 
         # Add salary filter
         if criteria.min_salary:
@@ -286,16 +288,15 @@ Documentation:
         if criteria.posted_within_days:
             params["max_days_old"] = criteria.posted_within_days
 
-        # Add contract type filter
+        # Add job type filter: one flag per type (Adzuna has none for the other types)
         if criteria.job_type:
-            type_mapping = {
-                JobType.FULL_TIME: "permanent",
+            type_flags = {
+                JobType.FULL_TIME: "full_time",
                 JobType.PART_TIME: "part_time",
                 JobType.CONTRACT: "contract",
-                JobType.TEMPORARY: "temporary",
             }
-            if criteria.job_type in type_mapping:
-                params["contract"] = type_mapping[criteria.job_type]
+            if criteria.job_type in type_flags:
+                params[type_flags[criteria.job_type]] = 1
 
         # Add any source-specific parameters
         country = criteria.source_params.get("country", self._country)
@@ -310,7 +311,7 @@ Documentation:
             if country != self._country:
                 self._country = country
 
-            response_data = self._make_request("/search/1", params)
+            response_data = self._make_request(f"/search/{page}", params)
 
             # Restore original country
             self._country = original_country

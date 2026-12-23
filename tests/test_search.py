@@ -3,7 +3,7 @@ Tests for job search functionality.
 """
 
 import pytest
-from datetime import datetime
+from datetime import date, datetime
 from unittest.mock import Mock, patch, MagicMock
 
 from hired.search import (
@@ -527,3 +527,178 @@ class TestIntegration:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
+
+
+# Rows as python-jobspy 1.5 gives them: ``scrape_jobs(...).iterrows()``, ``row.to_dict()``
+# (made with its ``JobPost`` model; the second job has only what is required).
+_NAN = float("nan")
+_JOBSPY_ROWS = [
+    {
+        "site": "indeed",
+        "job_url": "https://example.com/1",
+        "title": "Python developer",
+        "company": "Acme",
+        "location": "Austin, TX, USA",
+        "date_posted": date(2026, 12, 1),
+        "job_type": "fulltime, contract",
+        "interval": "yearly",
+        "min_amount": 100000.0,
+        "max_amount": 130000.0,
+        "currency": "USD",
+        "is_remote": True,
+        "emails": "a@example.com, b@example.com",
+        "description": "Python",
+    },
+    {
+        "site": "linkedin",
+        "job_url": "https://example.com/2",
+        "title": "Data engineer",
+        **dict.fromkeys(
+            ["company", "location", "date_posted", "job_type", "interval"], _NAN
+        ),
+        **dict.fromkeys(
+            ["min_amount", "max_amount", "currency", "is_remote", "emails"], _NAN
+        ),
+        "description": None,
+    },
+]
+
+
+@pytest.fixture
+def jobspy_results(monkeypatch):
+    from hired.search.sources import jobspy
+
+    rows = [(i, Mock(to_dict=lambda row=row: row)) for i, row in enumerate(_JOBSPY_ROWS)]
+    frame = Mock(empty=False, iterrows=lambda: iter(rows))
+    monkeypatch.setattr(jobspy, "_load_scrape_jobs", lambda: lambda **params: frame)
+    with patch.object(
+        jobspy.JobSpySource, "_check_jobspy_available", return_value=True
+    ):
+        return jobspy.JobSpySource().search(SearchCriteria(query="python"))
+
+
+def test_jobspy_rows_keep_pay_date_type_and_emails(jobspy_results):
+    job = jobspy_results[0]
+    assert job.compensation == CompensationInfo(100000.0, 130000.0, "USD", "yearly")
+    assert job.date_posted == datetime(2026, 12, 1)
+    assert job.job_type == JobType.FULL_TIME
+    assert job.emails == ["a@example.com", "b@example.com"]
+    assert job.location.raw == "Austin, TX, USA"
+
+
+def test_jobspy_keeps_a_job_with_missing_fields(jobspy_results):
+    assert [job.title for job in jobspy_results] == ["Python developer", "Data engineer"]
+    job = jobspy_results[1]
+    empty = (job.company, job.location, job.compensation, job.date_posted)
+    assert empty == (None, None, None, None)
+    assert job.job_type is None and job.is_remote is None and job.emails == []
+
+
+def test_jobspy_still_reads_nested_pay_and_iso_dates():
+    from hired.search.sources.jobspy import JobSpySource
+
+    row = {
+        "title": "X",
+        "compensation": {"min_amount": 1, "max_amount": 2, "currency": "EUR"},
+        "date_posted": "2026-12-01T10:00:00Z",
+        "emails": ["a@example.com"],
+    }
+    job = JobSpySource()._convert_jobspy_result(row, "indeed")
+    assert job.compensation == CompensationInfo(1, 2, "EUR", None)
+    assert job.date_posted.isoformat() == "2026-12-01T10:00:00+00:00"
+    assert job.emails == ["a@example.com"]
+
+
+def test_a_dated_job_can_be_tracked(jobspy_results, tmp_path):
+    import json
+
+    from hired.tracking import ApplicationTracker
+
+    tracker = ApplicationTracker(db_path=tmp_path / "applications.db")
+    for job in jobspy_results:
+        app_id = tracker.add_application(job=job)
+    first, second = sorted(tracker.get_applications(), key=lambda app: app.id)
+    assert json.loads(first.source_data)["date_posted"] == "2026-12-01"
+    assert first.salary_range == "$100,000 - $130,000 USD"
+    assert json.loads(second.source_data)["company"] is None
+
+
+@pytest.fixture
+def adzuna_calls(monkeypatch):
+    """Adzuna answering with one job from its API documentation; the calls it got."""
+    import requests
+
+    answer = {
+        "results": [
+            {
+                "title": "Javascript Developer",
+                "location": {
+                    "area": ["UK", "South East England", "Buckinghamshire", "Marlow"],
+                    "display_name": "Marlow, Buckinghamshire",
+                },
+                "contract_type": "permanent",
+                "contract_time": "part_time",
+                "created": "2013-11-08T18:07:39Z",
+                "salary_min": 50000,
+                "salary_max": 55000,
+            }
+        ]
+    }
+    calls = []
+
+    def get(url, params, timeout):
+        calls.append((url, dict(params)))
+        return Mock(status_code=200, json=lambda: answer)
+
+    monkeypatch.setattr(requests, "get", get)
+    return calls
+
+
+def _adzuna_search(**criteria):
+    from hired.search.sources.adzuna import AdzunaSource
+
+    source = AdzunaSource(app_id="id", app_key="key", country="gb")
+    return source.search(SearchCriteria(query="python", **criteria))
+
+
+@pytest.mark.parametrize(
+    "wanted, offset, page", [(20, 0, 1), (20, 40, 3), (100, 100, 3), (20, 5, 1)]
+)
+def test_adzuna_asks_for_the_page_in_the_path(adzuna_calls, wanted, offset, page):
+    _adzuna_search(results_wanted=wanted, offset=offset)
+    ((url, params),) = adzuna_calls
+    assert url.endswith(f"/gb/search/{page}")
+    assert "page" not in params
+
+
+def test_adzuna_reads_the_area_from_the_country_down(adzuna_calls):
+    (job,) = _adzuna_search()
+    where = job.location
+    assert (where.city, where.state, where.country) == (
+        "Marlow",
+        "South East England",
+        "UK",
+    )
+    assert job.job_type == JobType.PART_TIME
+
+
+@pytest.mark.parametrize(
+    "area, expected",
+    [([], (None, None, "GB")), (["UK"], (None, None, "UK"))]
+    + [(["UK", "London"], (None, "London", "UK"))],
+)
+def test_adzuna_area_of_any_depth(area, expected):
+    from hired.search.sources.adzuna import AdzunaSource
+
+    location = {"location": {"area": area, "display_name": "x"}}
+    where = AdzunaSource(country="gb")._parse_location(location)
+    assert (where.city, where.state, where.country) == expected
+
+
+def test_adzuna_filters_are_the_documented_ones(adzuna_calls):
+    _adzuna_search(job_type=JobType.FULL_TIME, distance_miles=10)
+    _adzuna_search(job_type=JobType.CONTRACT)
+    (_, full_time), (_, contract) = adzuna_calls
+    assert full_time["full_time"] == 1 and "contract" not in full_time
+    assert full_time["distance"] == 16
+    assert contract["contract"] == 1
