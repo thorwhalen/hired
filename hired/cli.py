@@ -242,15 +242,11 @@ def align(
     from hired.alignment import analyzer as _analyzer
     from hired.candidate.base import slug
     from hired.persistence import validate_name
+    from hired.util import read_nonblank_text
 
     job_id = job_id or slug(Path(jd_text).stem)
     validate_name(job_id, kind="job id (pass --job-id)")  # before anything is written
-    try:
-        text = Path(jd_text).read_text(encoding="utf-8")
-    except (OSError, UnicodeError) as e:
-        raise ValueError(f"Cannot read the JD text file {jd_text!r}: {e}") from e
-    if not text.strip():
-        raise ValueError(f"The JD text file {jd_text!r} is empty")
+    text = read_nonblank_text(jd_text, what="JD text")
     kb = _kb(user, must_exist=True)  # a mistyped --user must not judge zero facts
     llm = _analyzer.LLMAlignmentAnalyzer(
         **({"model": model} if model else {}), n_samples=n_samples, nli=nli

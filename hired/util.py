@@ -24,6 +24,18 @@ if TYPE_CHECKING:
 
     from hired.base import ResumeSchemaExtended
 
+
+def read_nonblank_text(path: str | Path, *, what: str = "text") -> str:
+    """The text of a file; ``ValueError`` naming it when it cannot be read or is blank."""
+    try:
+        text = Path(path).read_text(encoding="utf-8-sig")
+    except (OSError, UnicodeError) as e:
+        raise ValueError(f"Cannot read the {what} file {str(path)!r}: {e}") from e
+    if not text.strip():
+        raise ValueError(f"The {what} file {str(path)!r} is empty")
+    return text
+
+
 proj_files: Traversable = files("hired")
 data_files: Traversable = files("hired") / "data"
 themes_files: Traversable = data_files / "themes"

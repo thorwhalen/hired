@@ -15,22 +15,32 @@ from hired.base import (
     AIAgent,
     ResumeSchemaExtended,
 )
-from hired.util import _load_json_file, load_yaml
+from hired.util import _load_json_file, load_yaml, read_nonblank_text
 
 DFLT_LLM_MODEL = "gpt-4o-mini"
 
 
-class FileContentSource:
-    """Implements ContentSource for file-based data."""
+TEXT_SUFFIXES = (".txt", ".md")
 
-    def __init__(self, path: str) -> None:
+
+class FileContentSource:
+    """Implements ContentSource for file-based data (JSON or YAML).
+
+    With ``text_key``, a ``.txt`` or ``.md`` file is accepted too: its text is read
+    as ``{text_key: text}``.
+    """
+
+    def __init__(self, path: str, *, text_key: str | None = None) -> None:
         self._path = path
+        self._text_key = text_key
 
     def read(self) -> Mapping[str, Any]:
         if self._path.endswith(".json"):
             return _load_json_file(self._path)
         elif self._path.endswith(".yaml") or self._path.endswith(".yml"):
             return load_yaml(self._path)
+        elif self._text_key and self._path.lower().endswith(TEXT_SUFFIXES):
+            return {self._text_key: read_nonblank_text(self._path)}
         else:
             raise ValueError(f"Unsupported file type: {self._path}")
 
