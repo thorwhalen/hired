@@ -1,4 +1,4 @@
-> built 2026-12-23 06:24 UTC from 9a72297 (main) · hired 0.0.46. Details: build_info.json
+> built 2026-12-23 12:03 UTC from 2250f69 (main) · hired 0.0.47. Details: build_info.json
 
 # index.html.md
 
@@ -201,7 +201,9 @@ Every call a session makes goes to the server its config names. For another prov
 
 ```python
 LLMConfig(model="llama3", provider="ollama")  # http://localhost:11434
-LLMConfig(model="my-model", provider="mine", base_url="https://llm.example/v1", api_key=...)
+LLMConfig(
+    model="my-model", provider="mine", base_url="https://llm.example/v1", api_key=...
+)
 ```
 
 The key comes from `api_key`, or from the provider’s environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`) when the address is that provider’s own. For any other `base_url`, a gateway included, give the `api_key`; a server that needs none takes the call without it.
@@ -9613,9 +9615,11 @@ All imports here are external to the hired package.
 | [`get_jsonschema_errors`](_autosummary/hired.util.html.md#hired.util.get_jsonschema_errors)(content[, schema_path])     | Return a list of jsonschema validation error messages for the content.                                   |
 | [`load_yaml`](_autosummary/hired.util.html.md#hired.util.load_yaml)(yaml_path)                              | Loads a YAML file using PyYAML.                                                                          |
 | [`normalize_and_validate_resume`](_autosummary/hired.util.html.md#hired.util.normalize_and_validate_resume)(raw, \*[, strict])  | Normalize and validate a resume-like mapping.                                                            |
+| [`plain_resume`](_autosummary/hired.util.html.md#hired.util.plain_resume)(resume)                              | A resume as a dict to read key by key: no `None`, employers in `name`.                                   |
 | `refresh_resume_schema`()                                                                          |                                                                                                          |
 | [`validate_resume_content_dict`](_autosummary/hired.util.html.md#hired.util.validate_resume_content_dict)(content, \*[, ...])  | Validate resume content using ResumeSchemaExtended (which allows extra fields).                          |
 | `validation_friendly_errors_string`(error_obj)                                                     |                                                                                                          |
+| [`with_employer_name`](_autosummary/hired.util.html.md#hired.util.with_employer_name)(work_item)                     | Fill `name` from the legacy `company` key when `name` is absent.                                         |
 
 ### hired.util.dump_yaml(d, yaml_path)
 
@@ -9680,12 +9684,47 @@ pydantic.ValidationError on failure.
 * **Return type:**
   [`ResumeSchemaExtended`](_autosummary/hired.base.html.md#hired.base.ResumeSchemaExtended)
 
+### hired.util.plain_resume(resume)
+
+A resume as a dict to read key by key: no `None`, employers in `name`.
+
+`model_dump()` gives `None` for every unset field, which `.get(key, default)`
+does not replace.
+
+```pycon
+>>> plain_resume({'basics': None, 'work': [{'company': 'Acme', 'summary': None}]})
+{'work': [{'company': 'Acme', 'name': 'Acme'}]}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
 ### hired.util.validate_resume_content_dict(content, `*`, raise_errors=True)
 
 Validate resume content using ResumeSchemaExtended (which allows extra fields).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### hired.util.with_employer_name(work_item)
+
+Fill `name` from the legacy `company` key when `name` is absent.
+
+JSON Resume v1 names the employer `name`; the pre-v1 schema (and inputs
+this package still accepts, e.g. `tests/fixtures/candidate.json` and the
+rendercv adapter) call it `company`. `WorkItem` allows extra fields, so
+`company` survives validation; templates read `name` only, so this is
+the single place the alias is resolved.
+
+```pycon
+>>> with_employer_name({'company': 'Acme', 'position': 'Eng'})['name']
+'Acme'
+>>> with_employer_name({'name': 'New', 'company': 'Old'})['name']
+'New'
+```
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)
 
 
 # ai-agents.html.md
@@ -9800,16 +9839,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 06:24 UTC** from commit 9a72297 on branch main, for **hired 0.0.46** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:03 UTC** from commit 2250f69 on branch main, for **hired 0.0.47** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.47) is behind the latest release on PyPI (0.0.48): `pip install hired` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 9a7229739da58e06e3befe5112425476c6ca92a6 |
+| Commit              | 2250f695f443032ab61c6afc1d61bbb5a96ba112 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9820,9 +9861,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51265135415                                                                   |
+| Run          | 51327157088                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 9a7229739da58e06e3befe5112425476c6ca92a6 (in the history of the built commit) |
+| Event commit | 2250f695f443032ab61c6afc1d61bbb5a96ba112 (in the history of the built commit) |
 
 ## Tools
 
@@ -9847,13 +9888,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.46, the same as the documented version.
+Latest release: 0.0.48, newer than the documented version (0.0.47).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 9a7229739da58e06e3befe5112425476c6ca92a6
+git checkout 2250f695f443032ab61c6afc1d61bbb5a96ba112
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

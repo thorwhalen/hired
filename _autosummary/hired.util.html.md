@@ -12,9 +12,11 @@ All imports here are external to the hired package.
 | [`get_jsonschema_errors`](#hired.util.get_jsonschema_errors)(content[, schema_path])     | Return a list of jsonschema validation error messages for the content.                                   |
 | [`load_yaml`](#hired.util.load_yaml)(yaml_path)                              | Loads a YAML file using PyYAML.                                                                          |
 | [`normalize_and_validate_resume`](#hired.util.normalize_and_validate_resume)(raw, \*[, strict])  | Normalize and validate a resume-like mapping.                                                            |
+| [`plain_resume`](#hired.util.plain_resume)(resume)                              | A resume as a dict to read key by key: no `None`, employers in `name`.                                   |
 | `refresh_resume_schema`()                                                                          |                                                                                                          |
 | [`validate_resume_content_dict`](#hired.util.validate_resume_content_dict)(content, \*[, ...])  | Validate resume content using ResumeSchemaExtended (which allows extra fields).                          |
 | `validation_friendly_errors_string`(error_obj)                                                     |                                                                                                          |
+| [`with_employer_name`](#hired.util.with_employer_name)(work_item)                     | Fill `name` from the legacy `company` key when `name` is absent.                                         |
 
 ### hired.util.dump_yaml(d, yaml_path)
 
@@ -79,9 +81,44 @@ pydantic.ValidationError on failure.
 * **Return type:**
   [`ResumeSchemaExtended`](hired.base.html.md#hired.base.ResumeSchemaExtended)
 
+### hired.util.plain_resume(resume)
+
+A resume as a dict to read key by key: no `None`, employers in `name`.
+
+`model_dump()` gives `None` for every unset field, which `.get(key, default)`
+does not replace.
+
+```pycon
+>>> plain_resume({'basics': None, 'work': [{'company': 'Acme', 'summary': None}]})
+{'work': [{'company': 'Acme', 'name': 'Acme'}]}
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
 ### hired.util.validate_resume_content_dict(content, `*`, raise_errors=True)
 
 Validate resume content using ResumeSchemaExtended (which allows extra fields).
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### hired.util.with_employer_name(work_item)
+
+Fill `name` from the legacy `company` key when `name` is absent.
+
+JSON Resume v1 names the employer `name`; the pre-v1 schema (and inputs
+this package still accepts, e.g. `tests/fixtures/candidate.json` and the
+rendercv adapter) call it `company`. `WorkItem` allows extra fields, so
+`company` survives validation; templates read `name` only, so this is
+the single place the alias is resolved.
+
+```pycon
+>>> with_employer_name({'company': 'Acme', 'position': 'Eng'})['name']
+'Acme'
+>>> with_employer_name({'name': 'New', 'company': 'Old'})['name']
+'New'
+```
+
+* **Return type:**
+  [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)

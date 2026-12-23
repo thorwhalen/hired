@@ -14,7 +14,9 @@ hired.util
       get_jsonschema_errors
       load_yaml
       normalize_and_validate_resume
+      plain_resume
       refresh_resume_schema
       validate_resume_content_dict
       validation_friendly_errors_string
+      with_employer_name
    

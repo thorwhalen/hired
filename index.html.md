@@ -197,7 +197,9 @@ Every call a session makes goes to the server its config names. For another prov
 
 ```python
 LLMConfig(model="llama3", provider="ollama")  # http://localhost:11434
-LLMConfig(model="my-model", provider="mine", base_url="https://llm.example/v1", api_key=...)
+LLMConfig(
+    model="my-model", provider="mine", base_url="https://llm.example/v1", api_key=...
+)
 ```
 
 The key comes from `api_key`, or from the provider’s environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`) when the address is that provider’s own. For any other `base_url`, a gateway included, give the `api_key`; a server that needs none takes the call without it.
