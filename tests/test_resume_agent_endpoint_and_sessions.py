@@ -19,6 +19,7 @@ from hired.resume_agent import (
     ExpansionAgent,
     LLMConfig,
     MatchingAgent,
+    ModelRegistry,
     ResumeSession,
     SearchAgent,
     SessionStore,
@@ -137,6 +138,70 @@ def test_another_provider_never_gets_the_openai_key(clients, monkeypatch):
     assert own["api_key"] and own["api_key"] != "invented-openai-key"
 
 
+def test_the_openai_key_goes_to_openai_only(clients, monkeypatch):
+    monkeypatch.setenv("OPENAI_API_KEY", "invented-openai-key")
+    config = LLMConfig("m", api_key=FAKE_KEY, base_url="https://llm.example/v1")
+    session = _session(config)
+    session.save()
+
+    # loaded without its key, the session keeps its address
+    ResumeSession.load(session.session_id).chat("hello")
+    (kwargs,) = clients
+    assert kwargs["base_url"] == "https://llm.example/v1"
+    assert kwargs["api_key"] not in (None, FAKE_KEY, "invented-openai-key")
+    # None: the client reads OPENAI_API_KEY
+    own = LLMConfig("m", base_url="https://api.openai.com/v1")
+    assert own.client_kwargs()["api_key"] is None
+
+
+@pytest.mark.parametrize(
+    "provider, variable, host",
+    [
+        ("anthropic", "ANTHROPIC_API_KEY", "api.anthropic.com"),
+        ("together", "TOGETHER_API_KEY", "api.together.xyz"),
+    ],
+)
+def test_a_known_provider_needs_its_key(clients, monkeypatch, provider, variable, host):
+    config = LLMConfig("m", provider=provider)
+    session = _session(config, auto_persist=False)
+    for call in (
+        lambda: session.chat("hello"),
+        lambda: session._generate_with_llm("a prompt"),
+        lambda: ExpansionAgent(llm_config=config).expand("text", {}),
+    ):
+        with pytest.raises(ValueError, match=variable):
+            call()
+    assert clients == [] and session.history == []
+
+    monkeypatch.setenv(variable, FAKE_KEY)
+    session.chat("hello")
+    assert clients[0]["api_key"] == FAKE_KEY and host in clients[0]["base_url"]
+    assert len(session.history) == 2
+
+
+def test_each_role_of_a_registry_has_its_server(clients):
+    registry = ModelRegistry(
+        supervisor=LLMConfig("big", base_url="https://big.example/v1"),
+        workers=LLMConfig("small", base_url="https://small.example/v1"),
+        matching=LLMConfig("other", base_url="https://other.example/v1"),
+    )
+    session = ResumeSession("j", "c", model_registry=registry, auto_persist=False)
+    session.chat("hello")
+    session._expansion_agent.expand("text", {})
+    list(session._matching_agent.find_matches("candidate", "job"))
+    hosts = [c["base_url"].split("//")[1].split(".")[0] for c in clients]
+    assert hosts == ["big", "small", "other"]
+
+
+def test_openai_account_settings_stay_with_openai(clients, monkeypatch):
+    openai = sys.modules["openai"]
+    openai.OpenAI.organization = openai.OpenAI.project = "invented-account"
+    other = resume_agent._mk_openai_client(LLMConfig("m", provider="ollama"))
+    assert (other.organization, other.project) == (None, None)
+    own = resume_agent._mk_openai_client(LLMConfig("m"))
+    assert own.organization == "invented-account"
+
+
 def test_an_unknown_provider_needs_an_address(clients):
     session = _session(LLMConfig("m", provider="my-own"), auto_persist=False)
     with pytest.raises(ValueError, match="my-own.*base_url"):
@@ -153,12 +218,22 @@ def test_langchain_gets_the_same_endpoint():
     assert not {"api_key", "base_url"} & set(LLMConfig("m").to_langchain_kwargs())
 
 
-def test_endpoint_given_in_extra_params_is_honoured(clients):
+@pytest.mark.parametrize(
+    "url_name, key_name",
+    [("base_url", "api_key"), ("openai_api_base", "openai_api_key")],
+)
+def test_endpoint_given_in_extra_params_is_honoured(clients, url_name, key_name):
     config = LLMConfig(
-        "m", extra_params={"base_url": "https://llm.example/v1", "api_key": FAKE_KEY}
+        "m",
+        base_url="https://not-this.example/v1",
+        extra_params={url_name: "https://llm.example/v1", key_name: FAKE_KEY},
     )
     _session(config, auto_persist=False).chat("hello")
-    assert clients == [{"api_key": FAKE_KEY, "base_url": "https://llm.example/v1"}]
+    expected = {"api_key": FAKE_KEY, "base_url": "https://llm.example/v1"}
+    assert clients == [expected]
+    kwargs = config.to_langchain_kwargs()
+    assert expected.items() <= kwargs.items()
+    assert not {"openai_api_base", "openai_api_key"} & set(kwargs)
 
 
 # --------------------------------------------------------------------------- #
@@ -176,6 +251,12 @@ def test_saved_files_hold_no_credential(clients, data_root):
             "openai_api_key": FAKE_KEY,
             "default_headers": {"X-Any": FAKE_KEY},
             "model_kwargs": {"access_token": FAKE_KEY, "top_k": 3},
+            "fallbacks": [{"Client_Secret": FAKE_KEY, "model": "n"}],
+            "proxy": f"http://me:{FAKE_KEY}@proxy.example:1?token={FAKE_KEY}&v=2",
+            "auth": [FAKE_KEY],
+            "api_keys": [FAKE_KEY],
+            "password": FAKE_KEY,
+            "Session-Cookie": FAKE_KEY,
             "seed": 1,
         },
     )
@@ -192,14 +273,50 @@ def test_saved_files_hold_no_credential(clients, data_root):
     saved = json.loads(files[0].read_text())["llm_config"]
     assert saved["base_url"] == "https://llm.example:8443/v1"
     assert saved["max_tokens"] == 7
-    assert saved["extra_params"] == {"model_kwargs": {"top_k": 3}, "seed": 1}
+    assert saved["extra_params"] == {
+        "model_kwargs": {"top_k": 3},
+        "fallbacks": [{"model": "n"}],
+        "proxy": "http://proxy.example:1?v=2",
+        "seed": 1,
+    }
     # The live session keeps what it was given.
     assert session.llm_config.api_key == FAKE_KEY
     assert session.llm_config.extra_params["openai_api_key"] == FAKE_KEY
 
 
 def test_the_key_is_not_shown_in_the_repr():
-    assert FAKE_KEY not in repr(LLMConfig("m", api_key=FAKE_KEY))
+    config = LLMConfig("m", api_key=FAKE_KEY, extra_params={"api_key": FAKE_KEY})
+    assert FAKE_KEY not in repr(config)
+
+
+def test_an_answer_that_quotes_the_key_is_kept_without_it(clients, monkeypatch):
+    session = _session(LLMConfig("m", api_key=FAKE_KEY))
+    monkeypatch.setattr(
+        session, "_process_with_supervisor", lambda _: f"Error: bad key {FAKE_KEY}"
+    )
+    assert session.chat("hello") == "Error: bad key ***"
+
+
+def test_an_unusable_address_does_not_stop_a_save(clients):
+    session = _session(LLMConfig("m", base_url="http://[::1/v1"))
+    session.save()
+    assert ResumeSession.load(session.session_id).llm_config.base_url is None
+
+
+def test_a_save_that_fails_keeps_the_earlier_one(clients, monkeypatch, data_root):
+    session = _session(LLMConfig("m"), name="first")
+    session.save()
+    monkeypatch.setattr(resume_agent.os, "replace", _disk_full)
+    session.name = "second"
+    with pytest.raises(OSError):
+        session.save()
+    assert ResumeSession.load(session.session_id).name == "first"
+    names = [p.name for p in (data_root / "resume_agent_sessions").iterdir()]
+    assert not [name for name in names if name.endswith(".part")]
+
+
+def _disk_full(*args):
+    raise OSError("no space left")
 
 
 @pytest.mark.skipif(os.name == "nt", reason="POSIX file modes")
@@ -314,3 +431,25 @@ def test_bringing_over_keeps_the_newer_file_and_skips_a_broken_one(data_root, tm
         store = SessionStore()
     assert sorted(store) == ["both", "fine"]
     assert store["both"].job_info == "the newer job"
+    # the sessions that were already there are in the current form too
+    for file in target.glob("*.*"):
+        assert FAKE_KEY.encode() not in file.read_bytes()
+
+
+def test_bringing_over_is_tried_again_after_a_full_disk(tmp_path, monkeypatch):
+    _write_old_session(tmp_path / "old_sessions", "old1")
+    with monkeypatch.context() as m:
+        m.setattr(resume_agent.os, "replace", _disk_full)
+        with pytest.warns(UserWarning, match="old1.pkl"):
+            assert list(SessionStore()) == []
+    assert list(SessionStore()) == ["old1"]
+
+
+def test_a_session_that_cannot_be_written_stops_no_other(tmp_path):
+    legacy = tmp_path / "old_sessions"
+    _write_old_session(legacy, "fine")
+    odd = {**_old_session_data("odd"), "state": {("a", "tuple"): 1}}  # not for JSON
+    (legacy / "odd.pkl").write_bytes(pickle.dumps(odd))
+    with pytest.warns(UserWarning, match="odd.pkl"):
+        assert list(SessionStore()) == ["fine"]
+    assert list(SessionStore()) == ["fine"]

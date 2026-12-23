@@ -190,14 +190,14 @@ candidate_info = """
 llm_config = LLMConfig(model="gpt-4-turbo")
 ```
 
-Every call goes to the server the config names. For another provider, give `provider` (`"anthropic"`, `"together"` and `"ollama"` are known) or any OpenAI-compatible `base_url`:
+Every call a session makes goes to the server its config names. For another provider, give `provider` (`"anthropic"`, `"together"` and `"ollama"` are known) or any OpenAI-compatible `base_url`:
 
 ```python
 LLMConfig(model="llama3", provider="ollama")  # http://localhost:11434
 LLMConfig(model="my-model", provider="mine", base_url="https://llm.example/v1", api_key=...)
 ```
 
-The key comes from `api_key` or the provider's environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`). Saved sessions hold no credentials: give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`.
+The key comes from `api_key` or the provider's environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`). `OPENAI_API_KEY` goes to OpenAI only: for another `base_url`, give the `api_key` (a server that needs none takes the call without it). Saved sessions hold no credentials: give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`.
 
 ### 2. Manual Mode: Interactive Resume Building
 
