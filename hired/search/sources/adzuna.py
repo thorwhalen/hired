@@ -21,6 +21,8 @@ from hired.search.base import (
 
 
 KM_PER_MILE = 1.609344
+MAX_PAGE_SIZE = 50  # Adzuna gives no more results in one answer
+COUNTRY_ALIASES = {"uk": "gb"}  # Adzuna knows a country by its ISO 3166 code
 
 
 class AdzunaSource(JobSearchSource):
@@ -117,7 +119,9 @@ Documentation:
         params["app_id"] = self._app_id
         params["app_key"] = self._app_key
 
-        url = f"{self.API_BASE_URL}/{self._country}{endpoint}"
+        country = self._country.lower()
+        country = COUNTRY_ALIASES.get(country, country)
+        url = f"{self.API_BASE_URL}/{country}{endpoint}"
 
         try:
             response = requests.get(url, params=params, timeout=30)
@@ -136,6 +140,24 @@ Documentation:
             raise Exception("Adzuna API request timed out")
         except requests.exceptions.RequestException as e:
             raise Exception(f"Adzuna API request failed: {str(e)}")
+
+    def _fetch(
+        self, params: Dict[str, Any], *, offset: int, wanted: int
+    ) -> List[Dict[str, Any]]:
+        """The ``wanted`` results after the first ``offset``: one request per page."""
+        page_size = params["results_per_page"]
+        if not page_size:
+            return []
+        page, skip = divmod(offset, page_size)
+        found: List[Dict[str, Any]] = []
+        while len(found) < skip + wanted:
+            page += 1  # Adzuna counts pages from 1, in the path
+            answer = self._make_request(f"/search/{page}", params)
+            results = answer.get("results") or []
+            found += results
+            if len(results) < page_size:
+                break
+        return found[skip : skip + wanted]
 
     def _map_job_type(self, contract_type: Optional[str]) -> Optional[JobType]:
         """Map Adzuna contract type to our JobType enum."""
@@ -256,11 +278,9 @@ Documentation:
         self.validate_configured()
 
         # Build API parameters
-        page_size = min(criteria.results_wanted, 50)  # API max is 50
-        page = criteria.offset // max(page_size, 1) + 1  # part of the path
         params = {
             "what": criteria.query,
-            "results_per_page": page_size,
+            "results_per_page": min(criteria.results_wanted, MAX_PAGE_SIZE),
         }
 
         # Add location filter
@@ -276,7 +296,7 @@ Documentation:
 
         # Add distance filter (Adzuna uses kilometres)
         if criteria.distance_miles:
-            params["distance"] = round(criteria.distance_miles * KM_PER_MILE)
+            params["distance"] = max(1, round(criteria.distance_miles * KM_PER_MILE))
 
         # Add salary filter
         if criteria.min_salary:
@@ -301,7 +321,7 @@ Documentation:
         # Add any source-specific parameters
         country = criteria.source_params.get("country", self._country)
         for key, value in criteria.source_params.items():
-            if key not in ["country"] and key not in params:
+            if key not in ("country", "page") and key not in params:
                 params[key] = value
 
         # Make the API request
@@ -311,12 +331,12 @@ Documentation:
             if country != self._country:
                 self._country = country
 
-            response_data = self._make_request(f"/search/{page}", params)
-
-            # Restore original country
-            self._country = original_country
-
-            results_data = response_data.get("results", [])
+            try:
+                results_data = self._fetch(
+                    params, offset=criteria.offset, wanted=criteria.results_wanted
+                )
+            finally:
+                self._country = original_country
 
             if not results_data:
                 return []

@@ -4,7 +4,7 @@ Base classes and interfaces for job search functionality.
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
-from typing import Optional, List, Dict, Any
+from typing import Optional, List, Dict, Any, Tuple
 from datetime import datetime
 from enum import Enum
 
@@ -21,6 +21,10 @@ class JobType(str, Enum):
     OTHER = "other"
 
 
+#: How many times a year each kind of pay is paid, for full-time work.
+PAID_PER_YEAR = {"yearly": 1, "monthly": 12, "weekly": 52, "daily": 260, "hourly": 2080}
+
+
 @dataclass
 class CompensationInfo:
     """Compensation information for a job."""
@@ -29,6 +33,20 @@ class CompensationInfo:
     max_amount: Optional[float] = None
     currency: Optional[str] = None
     interval: Optional[str] = None  # e.g., "yearly", "monthly", "hourly"
+
+    def per_year(self) -> Tuple[Optional[float], Optional[float]]:
+        """The two amounts per year of full-time work; None when that is not known.
+
+        Without an ``interval``, pay is taken to be per year.
+
+        >>> CompensationInfo(50, None, "USD", "hourly").per_year()
+        (104000, None)
+        >>> CompensationInfo(50, 60, "USD", "per shift").per_year()
+        (None, None)
+        """
+        times = PAID_PER_YEAR.get((self.interval or "yearly").lower())
+        amounts = (self.min_amount, self.max_amount)
+        return tuple(a * times if a and times else None for a in amounts)
 
 
 @dataclass

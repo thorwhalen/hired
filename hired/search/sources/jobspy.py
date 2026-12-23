@@ -161,6 +161,7 @@ Documentation:
             "contract": JobType.CONTRACT,
             "internship": JobType.INTERNSHIP,
             "temporary": JobType.TEMPORARY,
+            "volunteer": JobType.VOLUNTEER,
         }
         return mapping.get(job_type_str.lower(), JobType.OTHER)
 
@@ -168,7 +169,7 @@ Documentation:
         """Convert a JobSpy result row to JobResult.
 
         A row is flat: pay is in ``min_amount``, ``max_amount``, ``currency`` and
-        ``interval``, and the lists (``job_type``, ``emails``) are comma-joined text. A
+        ``interval``, and the lists (``job_type``, ``emails``, ``skills``) are comma-joined text. A
         nested ``compensation`` or ``salary`` dict is read too.
         """
         row = {k: None if _is_missing(v) else v for k, v in row.items()}
@@ -223,6 +224,7 @@ Documentation:
             compensation=compensation,
             date_posted=_as_datetime(row.get("date_posted")),
             emails=_as_list(row.get("emails")),
+            skills=_as_list(row.get("skills")),
             raw_data=row,
         )
 
