@@ -891,11 +891,31 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Configuration for LLM model selection and parameters.
 
+Every call goes to the server that `provider` and `base_url` name (see
+`client_kwargs`). `api_key` is never saved with a session, nor shown.
+
 ```pycon
 >>> config = LLMConfig(model="gpt-4", temperature=0.7)
 >>> config.model
 'gpt-4'
 ```
+
+#### client_kwargs()
+
+The `api_key` and `base_url` for an OpenAI-compatible client.
+
+The address decides the key: without an `api_key`, a provider’s environment
+variable is read for that provider’s own address only. Both are None when the
+config names neither: the client then uses its own defaults (OPENAI_API_KEY
+and OPENAI_BASE_URL).
+
+```pycon
+>>> LLMConfig("llama3", provider="ollama").client_kwargs()["base_url"]
+'http://localhost:11434/v1'
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 #### to_dspy_lm()
 

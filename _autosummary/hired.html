@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=dcb4eb81"></script>
+    <script src="../_static/documentation_options.js?v=eb4c61eb"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.45" />
+  <meta name="docsearch:version" content="0.0.46" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1708,6 +1708,8 @@ to registered job sources.</p>
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.</span></span><span class="sig-name descname"><span class="pre">LLMConfig</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">model</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">temperature</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_tokens</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">top_p</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'openai'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">api_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_url</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">extra_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">dict()</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/resume_agent.html#LLMConfig"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.LLMConfig" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
 <p>Configuration for LLM model selection and parameters.</p>
+<p>Every call goes to the server that <code class="code docutils literal notranslate"><span class="pre">provider</span></code> and <code class="code docutils literal notranslate"><span class="pre">base_url</span></code> name (see
+<code class="code docutils literal notranslate"><span class="pre">client_kwargs</span></code>). <code class="code docutils literal notranslate"><span class="pre">api_key</span></code> is never saved with a session, nor shown.</p>
 <div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">config</span> <span class="o">=</span> <span class="n">LLMConfig</span><span class="p">(</span><span class="n">model</span><span class="o">=</span><span class="s2">"gpt-4"</span><span class="p">,</span> <span class="n">temperature</span><span class="o">=</span><span class="mf">0.7</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">config</span><span class="o">.</span><span class="n">model</span>
 <span class="go">'gpt-4'</span>
@@ -1715,6 +1717,25 @@ to registered job sources.</p>
 </div>
 <dl class="field-list simple">
 </dl>
+<dl class="py method">
+<dt class="sig sig-object py" id="hired.LLMConfig.client_kwargs">
+<span class="sig-name descname"><span class="pre">client_kwargs</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/resume_agent.html#LLMConfig.client_kwargs"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.LLMConfig.client_kwargs" title="Link to this definition">#</a></dt>
+<dd><p>The <code class="code docutils literal notranslate"><span class="pre">api_key</span></code> and <code class="code docutils literal notranslate"><span class="pre">base_url</span></code> for an OpenAI-compatible client.</p>
+<p>The address decides the key: without an <code class="code docutils literal notranslate"><span class="pre">api_key</span></code>, a provider’s environment
+variable is read for that provider’s own address only. Both are None when the
+config names neither: the client then uses its own defaults (OPENAI_API_KEY
+and OPENAI_BASE_URL).</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">LLMConfig</span><span class="p">(</span><span class="s2">"llama3"</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="s2">"ollama"</span><span class="p">)</span><span class="o">.</span><span class="n">client_kwargs</span><span class="p">()[</span><span class="s2">"base_url"</span><span class="p">]</span>
+<span class="go">'http://localhost:11434/v1'</span>
+</pre></div>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a> | <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#None" title="(in Python v3.15)"><code class="xref py py-obj docutils literal notranslate"><span class="kc"><span class="pre">None</span></span></code></a></span>]</span></p>
+</dd>
+</dl>
+</dd></dl>
+
 <dl class="py method">
 <dt class="sig sig-object py" id="hired.LLMConfig.to_dspy_lm">
 <span class="sig-name descname"><span class="pre">to_dspy_lm</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/resume_agent.html#LLMConfig.to_dspy_lm"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.LLMConfig.to_dspy_lm" title="Link to this definition">#</a></dt>
@@ -2568,6 +2589,7 @@ built, what it was <code class="docutils literal notranslate"><span class="pre">
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.JobType"><code class="docutils literal notranslate"><span class="pre">JobType</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.LLMConfig"><code class="docutils literal notranslate"><span class="pre">LLMConfig</span></code></a><ul class="nav section-nav flex-column">
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.LLMConfig.client_kwargs"><code class="docutils literal notranslate"><span class="pre">LLMConfig.client_kwargs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.LLMConfig.to_dspy_lm"><code class="docutils literal notranslate"><span class="pre">LLMConfig.to_dspy_lm()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.LLMConfig.to_langchain_kwargs"><code class="docutils literal notranslate"><span class="pre">LLMConfig.to_langchain_kwargs()</span></code></a></li>
 </ul>

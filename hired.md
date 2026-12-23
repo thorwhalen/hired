@@ -1,4 +1,4 @@
-> built 2026-12-22 21:45 UTC from 7992f15 (main) · hired 0.0.45. Details: build_info.json
+> built 2026-12-23 06:24 UTC from 9a72297 (main) · hired 0.0.46. Details: build_info.json
 
 # index.html.md
 
@@ -196,6 +196,17 @@ candidate_info = """
 # (This is a conceptual example; you would integrate your preferred LLM provider)
 llm_config = LLMConfig(model="gpt-4-turbo")
 ```
+
+Every call a session makes goes to the server its config names. For another provider, give `provider` (`"anthropic"`, `"together"` and `"ollama"` are known) or any OpenAI-compatible `base_url`:
+
+```python
+LLMConfig(model="llama3", provider="ollama")  # http://localhost:11434
+LLMConfig(model="my-model", provider="mine", base_url="https://llm.example/v1", api_key=...)
+```
+
+The key comes from `api_key`, or from the provider’s environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`) when the address is that provider’s own. For any other `base_url`, a gateway included, give the `api_key`; a server that needs none takes the call without it.
+
+Saved sessions hold no credentials: give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`. Of the `extra_params`, the usual model settings are saved, and a warning names the others. Sessions from the older folder, `~/.cache/hired/resume_agent_sessions`, are copied to the current one; the older folder is left as it is, so delete it when you no longer need it.
 
 ## 2. Manual Mode: Interactive Resume Building
 
@@ -1170,11 +1181,31 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Configuration for LLM model selection and parameters.
 
+Every call goes to the server that `provider` and `base_url` name (see
+`client_kwargs`). `api_key` is never saved with a session, nor shown.
+
 ```pycon
 >>> config = LLMConfig(model="gpt-4", temperature=0.7)
 >>> config.model
 'gpt-4'
 ```
+
+#### client_kwargs()
+
+The `api_key` and `base_url` for an OpenAI-compatible client.
+
+The address decides the key: without an `api_key`, a provider’s environment
+variable is read for that provider’s own address only. Both are None when the
+config names neither: the client then uses its own defaults (OPENAI_API_KEY
+and OPENAI_BASE_URL).
+
+```pycon
+>>> LLMConfig("llama3", provider="ollama").client_kwargs()["base_url"]
+'http://localhost:11434/v1'
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 #### to_dspy_lm()
 
@@ -6537,10 +6568,10 @@ Minimal docstring: Stores and retrieves conversation turns with summarization.
 
 #### add_turn(role, content, \*\*metadata)
 
-Add a conversation turn.
+Add a conversation turn, and return it.
 
 * **Return type:**
-  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+  [`Turn`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.Turn)
 
 #### get_all_turns()
 
@@ -6565,6 +6596,13 @@ Get the n most recent turns (defaults to max_recent_turns).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Turn`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.Turn)]
 
+#### remove_turn(turn)
+
+Take one turn, as `add_turn` returned it, out of the history.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### summarize_old_turns()
 
 Placeholder for summarization of old history.
@@ -6574,7 +6612,7 @@ Placeholder for summarization of old history.
 
 ### *class* hired.resume_agent.DistillationAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Distills verbose text into concise, impactful statements.
 
@@ -6596,7 +6634,7 @@ Distill verbose text into concise statement.
 
 ### *class* hired.resume_agent.ExpansionAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Expands brief bullet points into detailed achievement descriptions.
 
@@ -6622,11 +6660,31 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Configuration for LLM model selection and parameters.
 
+Every call goes to the server that `provider` and `base_url` name (see
+`client_kwargs`). `api_key` is never saved with a session, nor shown.
+
 ```pycon
 >>> config = LLMConfig(model="gpt-4", temperature=0.7)
 >>> config.model
 'gpt-4'
 ```
+
+#### client_kwargs()
+
+The `api_key` and `base_url` for an OpenAI-compatible client.
+
+The address decides the key: without an `api_key`, a provider’s environment
+variable is read for that provider’s own address only. Both are None when the
+config names neither: the client then uses its own defaults (OPENAI_API_KEY
+and OPENAI_BASE_URL).
+
+```pycon
+>>> LLMConfig("llama3", provider="ollama").client_kwargs()["base_url"]
+'http://localhost:11434/v1'
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 #### to_dspy_lm()
 
@@ -6664,7 +6722,7 @@ Generate completion for prompt.
 
 ### *class* hired.resume_agent.MatchingAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Performs semantic matching between candidate info and job requirements.
 
@@ -6926,7 +6984,7 @@ Switch between manual and auto operation modes.
 
 ### *class* hired.resume_agent.SearchAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Performs web searches to expand context about companies, technologies, etc.
 
@@ -6988,7 +7046,9 @@ Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html
 
 Manages automatic persistence of resume sessions.
 
-Sessions are saved after each chat turn to enable recovery and history.
+Sessions are saved after each chat turn to enable recovery and history. No
+credential is saved: pass `llm_config` to `load_session` to give one again,
+or set the provider’s environment variable.
 
 ```pycon
 >>> store = SessionStore()
@@ -9740,18 +9800,16 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-22 21:45 UTC** from commit 7992f15 on branch main, for **hired 0.0.45** (from pyproject.toml).
+This documentation was built on **2026-12-23 06:24 UTC** from commit 9a72297 on branch main, for **hired 0.0.46** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.45) is behind the latest release on PyPI (0.0.46): `pip install hired` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 7992f150a67eadb9aa96a315709715e7263ea6ee |
+| Commit              | 9a7229739da58e06e3befe5112425476c6ca92a6 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9762,9 +9820,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51177547488                                                                   |
+| Run          | 51265135415                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 7992f150a67eadb9aa96a315709715e7263ea6ee (in the history of the built commit) |
+| Event commit | 9a7229739da58e06e3befe5112425476c6ca92a6 (in the history of the built commit) |
 
 ## Tools
 
@@ -9789,13 +9847,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.46, newer than the documented version (0.0.45).
+Latest release: 0.0.46, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 7992f150a67eadb9aa96a315709715e7263ea6ee
+git checkout 9a7229739da58e06e3befe5112425476c6ca92a6
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

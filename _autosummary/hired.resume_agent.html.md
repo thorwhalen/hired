@@ -42,10 +42,10 @@ Minimal docstring: Stores and retrieves conversation turns with summarization.
 
 #### add_turn(role, content, \*\*metadata)
 
-Add a conversation turn.
+Add a conversation turn, and return it.
 
 * **Return type:**
-  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+  [`Turn`](#hired.resume_agent.Turn)
 
 #### get_all_turns()
 
@@ -70,6 +70,13 @@ Get the n most recent turns (defaults to max_recent_turns).
 * **Return type:**
   [`list`](https://docs.python.org/3/builtins/stdtypes.html#list)[[`Turn`](#hired.resume_agent.Turn)]
 
+#### remove_turn(turn)
+
+Take one turn, as `add_turn` returned it, out of the history.
+
+* **Return type:**
+  [`None`](https://docs.python.org/3/builtins/constants.html#None)
+
 #### summarize_old_turns()
 
 Placeholder for summarization of old history.
@@ -79,7 +86,7 @@ Placeholder for summarization of old history.
 
 ### *class* hired.resume_agent.DistillationAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Distills verbose text into concise, impactful statements.
 
@@ -101,7 +108,7 @@ Distill verbose text into concise statement.
 
 ### *class* hired.resume_agent.ExpansionAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Expands brief bullet points into detailed achievement descriptions.
 
@@ -127,11 +134,31 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Configuration for LLM model selection and parameters.
 
+Every call goes to the server that `provider` and `base_url` name (see
+`client_kwargs`). `api_key` is never saved with a session, nor shown.
+
 ```pycon
 >>> config = LLMConfig(model="gpt-4", temperature=0.7)
 >>> config.model
 'gpt-4'
 ```
+
+#### client_kwargs()
+
+The `api_key` and `base_url` for an OpenAI-compatible client.
+
+The address decides the key: without an `api_key`, a provider’s environment
+variable is read for that provider’s own address only. Both are None when the
+config names neither: the client then uses its own defaults (OPENAI_API_KEY
+and OPENAI_BASE_URL).
+
+```pycon
+>>> LLMConfig("llama3", provider="ollama").client_kwargs()["base_url"]
+'http://localhost:11434/v1'
+```
+
+* **Return type:**
+  [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str) | [`None`](https://docs.python.org/3/builtins/constants.html#None)]
 
 #### to_dspy_lm()
 
@@ -169,7 +196,7 @@ Generate completion for prompt.
 
 ### *class* hired.resume_agent.MatchingAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Performs semantic matching between candidate info and job requirements.
 
@@ -431,7 +458,7 @@ Switch between manual and auto operation modes.
 
 ### *class* hired.resume_agent.SearchAgent(`*`, llm_config=None)
 
-Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
+Bases: `_WorkerAgent`
 
 Performs web searches to expand context about companies, technologies, etc.
 
@@ -493,7 +520,9 @@ Bases: [`MutableMapping`](https://docs.python.org/3/library/collections.abc.html
 
 Manages automatic persistence of resume sessions.
 
-Sessions are saved after each chat turn to enable recovery and history.
+Sessions are saved after each chat turn to enable recovery and history. No
+credential is saved: pass `llm_config` to `load_session` to give one again,
+or set the provider’s environment variable.
 
 ```pycon
 >>> store = SessionStore()
