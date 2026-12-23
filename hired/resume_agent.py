@@ -23,13 +23,12 @@ from datetime import datetime
 from enum import Enum
 from functools import cached_property
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+from urllib.parse import SplitResult, urlsplit, urlunsplit
 import json
 import hashlib
 import os
 import pickle
 import copy
-import re
 import tempfile
 import warnings
 
@@ -40,8 +39,8 @@ import warnings
 LEGACY_SESSION_DATA_PATH = Path.home() / ".cache" / "hired" / "resume_agent_sessions"
 
 
-# Left in the session dir once its files, and the legacy ones, are in the current form:
-# a session deleted since is not brought back.
+# Left in the session dir once it has been brought to the current form, so that a
+# session deleted since is not brought back. It names the files still to do.
 _MIGRATED_MARKER = ".migrated"
 
 
@@ -57,19 +56,24 @@ def _default_session_dir() -> Path:
 def _migrate_legacy_sessions(legacy: Path, target: Path) -> None:
     """Bring ``target``'s sessions, and the ``legacy`` ones it lacks, to the current form.
 
-    ``legacy`` is left as it is. A session that cannot be read or written is skipped
-    with a warning; when the cause is the disk, the next start tries again.
+    ``legacy`` is left as it is. A session that cannot be read or written is left in
+    place with a warning; when the cause is the disk, the next start tries it again.
     """
     marker = target / _MIGRATED_MARKER
-    if marker.exists() or not (legacy.is_dir() or target.is_dir()):
+    if marker.exists():
+        names = marker.read_text(encoding="utf-8").splitlines()
+    else:
+        names = sorted(
+            {file.name for d in (target, legacy) for file in d.glob("*.pkl")}
+        )
+    if not names:
         return
     target.mkdir(parents=True, exist_ok=True)
-    done = True
-    own = sorted(target.glob("*.pkl"))
-    missing = [
-        file for file in sorted(legacy.glob("*.pkl")) if target / file.name not in own
-    ]
-    for file in own + missing:
+    left = []
+    for name in names:
+        file = next((d / name for d in (target, legacy) if (d / name).exists()), None)
+        if file is None:
+            continue
         try:
             session_data = pickle.loads(file.read_bytes())
             session_data["llm_config"] = _storable_llm_config(
@@ -77,10 +81,13 @@ def _migrate_legacy_sessions(legacy: Path, target: Path) -> None:
             )
             _write_session_data(target, file.stem, session_data)
         except Exception as e:
-            done = done and not isinstance(e, OSError)
+            if isinstance(e, OSError):
+                left.append(name)
             warnings.warn(f"Session file not migrated, left in place: {file} ({e!r})")
-    if done:
-        marker.touch()
+    try:
+        _write_private(marker, "\n".join(left).encode())
+    except OSError as e:
+        warnings.warn(f"Could not write {marker}: {e!r}")
 
 
 # ============================================================================
@@ -98,6 +105,7 @@ class OperationMode(Enum):
 # Providers with an OpenAI-compatible server: its address, and the environment
 # variable that holds its key. Any other provider works when given its `base_url`.
 PROVIDER_ENDPOINTS: dict[str, tuple[str, str | None]] = {
+    "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY"),
     "anthropic": ("https://api.anthropic.com/v1/", "ANTHROPIC_API_KEY"),
     "together": ("https://api.together.xyz/v1", "TOGETHER_API_KEY"),
     "ollama": ("http://localhost:11434/v1", None),
@@ -108,18 +116,35 @@ _NO_KEY = "no-key"
 _ENDPOINT_ALIASES = {"openai_api_key", "openai_api_base"}
 
 
-def _is_openai_address(base_url: str | None) -> bool:
-    """Whether calls go to OpenAI itself: the client's default, or one of its hosts.
+def _key_variable(base_url: str) -> str | None:
+    """The environment variable whose key belongs to an address, if there is one.
 
-    >>> _is_openai_address(None), _is_openai_address("https://eu.api.openai.com/v1")
-    (True, True)
-    >>> _is_openai_address("https://api.openai.com.llm.example/v1")
-    False
+    >>> _key_variable("https://eu.api.openai.com/v1")
+    'OPENAI_API_KEY'
+    >>> _key_variable("https://api.openai.com.llm.example/v1")
     """
-    if not base_url:
-        return True
-    host = urlsplit(base_url).hostname or ""
-    return host == "api.openai.com" or host.endswith(".api.openai.com")
+    address = urlsplit(base_url)
+    if address.scheme == "https":
+        for url, variable in PROVIDER_ENDPOINTS.values():
+            host = urlsplit(url).hostname
+            if variable and f".{address.hostname}".endswith(f".{host}"):
+                return variable
+    return None
+
+
+def _split_address(base_url: str) -> SplitResult | None:
+    """The parts of an http(s) address, or None when it is not one."""
+    try:
+        address = urlsplit(base_url)
+        address.port  # raises on a bad one
+    except ValueError:
+        return None
+    return address if address.scheme in ("http", "https") and address.hostname else None
+
+
+def _is_openai_address(base_url: str | None) -> bool:
+    """Whether calls go to OpenAI itself (None: the client's own default)."""
+    return not base_url or _key_variable(base_url) == "OPENAI_API_KEY"
 
 
 @dataclass
@@ -147,39 +172,44 @@ class LLMConfig:
     def client_kwargs(self) -> dict[str, str | None]:
         """The `api_key` and `base_url` for an OpenAI-compatible client.
 
-        For OpenAI itself, None leaves the client's own default (the OPENAI_API_KEY and
-        OPENAI_BASE_URL variables). Another provider, or another address, gets its own
-        key and never the OpenAI one.
+        The address decides the key: without an `api_key`, a provider's environment
+        variable is read for that provider's own address only. Both are None when the
+        config names neither: the client then uses its own defaults (OPENAI_API_KEY
+        and OPENAI_BASE_URL).
 
         >>> LLMConfig("llama3", provider="ollama").client_kwargs()["base_url"]
         'http://localhost:11434/v1'
         """
         extra = self.extra_params
         api_key = extra.get("api_key") or extra.get("openai_api_key") or self.api_key
-        base_url = (
-            extra.get("base_url") or extra.get("openai_api_base") or self.base_url
-        )
+        base_url = self._given_base_url()
         provider = self.provider.lower()
-        if provider != "openai":
-            default_url, key_variable = PROVIDER_ENDPOINTS.get(provider, (None, None))
-            base_url = base_url or default_url
-            if not base_url:
+        if not base_url:
+            if provider == "openai":
+                return {"api_key": api_key, "base_url": None}
+            if provider not in PROVIDER_ENDPOINTS:
                 raise ValueError(
                     f"No known address for provider {self.provider!r}: give its "
-                    f"base_url, or use one of {['openai', *PROVIDER_ENDPOINTS]}"
+                    f"base_url, or use one of {list(PROVIDER_ENDPOINTS)}"
                 )
-            if provider == "ollama" and not urlsplit(base_url).path.strip("/"):
-                base_url = base_url.rstrip("/") + "/v1"
-            if not api_key and key_variable:
-                api_key = os.environ.get(key_variable)
-                if not api_key:
-                    raise ValueError(
-                        f"No key for provider {self.provider!r}: give its api_key, "
-                        f"or set {key_variable}"
-                    )
-        if not _is_openai_address(base_url):
-            api_key = api_key or _NO_KEY
+            base_url, _ = PROVIDER_ENDPOINTS[provider]
+        address = _split_address(base_url)
+        if address is None:
+            raise ValueError("The base_url is not an http(s) address: give another one")
+        if provider == "ollama" and not address.path.strip("/"):
+            base_url = base_url.rstrip("/") + "/v1"
+        if not api_key:
+            variable = _key_variable(base_url)
+            api_key = os.environ.get(variable) if variable else _NO_KEY
+            if not api_key:
+                raise ValueError(
+                    f"No key for {address.hostname}: give an api_key, or set {variable}"
+                )
         return {"api_key": api_key, "base_url": base_url}
+
+    def _given_base_url(self) -> str | None:
+        extra = self.extra_params
+        return extra.get("base_url") or extra.get("openai_api_base") or self.base_url
 
     def to_langchain_kwargs(self) -> dict[str, Any]:
         """Convert to LangChain model kwargs."""
@@ -205,16 +235,46 @@ class LLMConfig:
 
 
 def _mk_openai_client(config: LLMConfig) -> Any:
-    """The client for ``config``'s server: the only place where one is made."""
+    """The client for ``config``'s server."""
     from openai import OpenAI  # lazy: optional dependency
 
-    kwargs = config.client_kwargs()
-    client = OpenAI(**kwargs)
-    if not _is_openai_address(
-        kwargs["base_url"]
-    ):  # OPENAI_ORG_ID and OPENAI_PROJECT_ID are OpenAI's
-        client.organization = client.project = None
+    client = OpenAI(**config.client_kwargs())
+    _clear_openai_account(client, config)
     return client
+
+
+def _mk_langchain_llm(config: LLMConfig) -> Any:
+    """The LangChain model for ``config``'s server."""
+    from langchain_openai import ChatOpenAI  # lazy: optional dependency
+
+    llm = ChatOpenAI(**config.to_langchain_kwargs())
+    for name in ("root_client", "root_async_client"):
+        _clear_openai_account(getattr(llm, name, None), config)
+    return llm
+
+
+def _clear_openai_account(client: Any, config: LLMConfig) -> None:
+    """Keep OPENAI_ORG_ID and OPENAI_PROJECT_ID, which clients read, for OpenAI."""
+    if client and not _is_openai_address(config.client_kwargs()["base_url"]):
+        client.organization = client.project = None
+
+
+# A shorter key is a placeholder: masking it would only garble the text.
+_MIN_KEY_LENGTH = 8
+
+
+def _error_text(error: Exception, config: LLMConfig) -> str:
+    """What a failed call says: without the key, and with a hint when none was given."""
+    kwargs = config.client_kwargs()
+    key = kwargs["api_key"] or os.environ.get("OPENAI_API_KEY") or ""
+    text = str(error)
+    if key == _NO_KEY:
+        host = urlsplit(kwargs["base_url"]).hostname
+        return (
+            f"{text}\n\nNo api_key was given for {host}. If it needs one, give it: a "
+            "key in the environment is used for its own provider's address only."
+        )
+    return text.replace(key, "***") if len(key) >= _MIN_KEY_LENGTH else text
 
 
 class LLMProvider(Protocol):
@@ -405,59 +465,62 @@ class Plan:
 # ============================================================================
 
 
-_CREDENTIAL_NAME = re.compile(
-    r"keys?$|tokens?$|secret|passw|credential|auth|bearer|headers|cookie", re.IGNORECASE
-)
+# The `extra_params` a session file holds. Any other may be, or hold, a credential.
+_STORABLE_PARAMS = {
+    "frequency_penalty",
+    "logit_bias",
+    "logprobs",
+    "max_completion_tokens",
+    "max_retries",
+    "n",
+    "parallel_tool_calls",
+    "presence_penalty",
+    "reasoning_effort",
+    "request_timeout",
+    "response_format",
+    "seed",
+    "service_tier",
+    "stop",
+    "streaming",
+    "timeout",
+    "top_k",
+    "top_logprobs",
+    "verbosity",
+}
+# Stands for a `base_url` that is no address, so that a loaded session says so too.
+_UNUSABLE_ADDRESS = "(not an address)"
 
 
-def _is_credential(name: Any, value: Any) -> bool:
-    """Whether a setting may be a credential: by its name, unless it is a number.
+def _storable_address(base_url: str) -> str:
+    """The address without user, password, query and fragment.
 
-    >>> _is_credential("api_key", "x"), _is_credential("max_tokens", 5)
-    (True, False)
+    >>> _storable_address("https://me:pw@llm.example:8443/v1?api_key=x")
+    'https://llm.example:8443/v1'
     """
-    is_number = value is None or isinstance(value, (int, float))
-    return not is_number and bool(_CREDENTIAL_NAME.search(str(name)))
-
-
-def _url_without_credentials(url: str) -> str | None:
-    """
-    >>> _url_without_credentials("https://me:pw@llm.example/v1?api_key=x&api-version=2")
-    'https://llm.example/v1?api-version=2'
-    """
-    try:
-        parts = urlsplit(url)
-        query = parse_qsl(parts.query, keep_blank_values=True)
-    except ValueError:  # not an address: nothing can use it
-        return None
-    kept = [(name, value) for name, value in query if not _is_credential(name, value)]
-    return urlunsplit(
-        parts._replace(netloc=parts.netloc.split("@")[-1], query=urlencode(kept))
-    )
-
-
-def _without_credentials(value: Any) -> Any:
-    """``value`` without what is named as a credential, in dicts, lists and addresses.
-
-    >>> _without_credentials({"api_key": "x", "n": 5, "more": [{"auth": "y"}]})
-    {'n': 5, 'more': [{}]}
-    """
-    if isinstance(value, dict):
-        return {
-            name: _without_credentials(item)
-            for name, item in value.items()
-            if not _is_credential(name, item)
-        }
-    if isinstance(value, (list, tuple)):
-        return [_without_credentials(item) for item in value]
-    if isinstance(value, str) and "://" in value:
-        return _url_without_credentials(value)
-    return value
+    address = _split_address(base_url)
+    if address is None:
+        return _UNUSABLE_ADDRESS
+    host = address.netloc.rpartition("@")[-1]
+    return urlunsplit((address.scheme, host, address.path, "", ""))
 
 
 def _storable_llm_config(llm_config: dict[str, Any]) -> dict[str, Any]:
     """The fields of an `LLMConfig` as a session file holds them: no credentials."""
-    return _without_credentials({**llm_config, "api_key": None})
+    config = LLMConfig(**llm_config)
+    base_url = config._given_base_url()
+    known = {k: v for k, v in config.extra_params.items() if k in _STORABLE_PARAMS}
+    endpoint = {"base_url", "api_key", *_ENDPOINT_ALIASES}
+    if others := sorted(set(config.extra_params) - set(known) - endpoint):
+        warnings.warn(
+            f"Not saved with the session, as they may hold a credential: {others}. "
+            "Give them again, in the llm_config, when you load it."
+        )
+    return {
+        **llm_config,
+        "api_key": None,
+        "base_url": _storable_address(base_url) if base_url else None,
+        "extra_params": known,
+    }
 
 
 def _write_private(path: Path, content: bytes) -> None:
@@ -689,14 +752,15 @@ class ConversationMemory:
         self._max_recent_turns = max_recent_turns
         self._summary: str | None = None
 
-    def add_turn(self, role: str, content: str, **metadata: Any) -> None:
-        """Add a conversation turn."""
+    def add_turn(self, role: str, content: str, **metadata: Any) -> Turn:
+        """Add a conversation turn, and return it."""
         turn = Turn(role=role, content=content, metadata=metadata)
         self._turns.append(turn)
+        return turn
 
-    def truncate(self, n: int) -> None:
-        """Keep only the first n turns."""
-        del self._turns[n:]
+    def remove_turn(self, turn: Turn) -> None:
+        """Take one turn, as `add_turn` returned it, out of the history."""
+        self._turns = [t for t in self._turns if t is not turn]
 
     def get_recent_turns(self, n: int | None = None) -> list[Turn]:
         """Get the n most recent turns (defaults to max_recent_turns)."""
@@ -918,9 +982,8 @@ produce high-quality results."""
         This is the main interface for manual mode operation.
         Automatically persists session after each turn if auto_persist enabled.
         """
-        n_turns = len(self._memory.get_all_turns())
         # Add user message to history
-        self._memory.add_turn("user", user_message)
+        user_turn = self._memory.add_turn("user", user_message)
 
         # Create snapshot before processing
         self._create_snapshot()
@@ -928,14 +991,9 @@ produce high-quality results."""
         # Route to supervisor agent for processing
         try:
             assistant_response = self._process_with_supervisor(user_message)
-        except Exception:
-            self._memory.truncate(n_turns)  # so that asking again asks once
+        except BaseException:
+            self._memory.remove_turn(user_turn)  # so that asking again asks once
             raise
-        if assistant_response and self.llm_config.api_key:
-            # a server's error text may quote the key, and the history is saved
-            assistant_response = assistant_response.replace(
-                self.llm_config.api_key, "***"
-            )
 
         # Add assistant response to history
         self._memory.add_turn("assistant", assistant_response)
@@ -953,7 +1011,7 @@ produce high-quality results."""
         Supervisor analyzes instruction and routes to appropriate worker agents.
         """
         try:
-            from langchain_openai import ChatOpenAI
+            import langchain_openai  # noqa: F401
             from langchain.agents import AgentExecutor, create_tool_calling_agent
             from langchain_core.prompts import ChatPromptTemplate
             from langchain_core.tools import tool
@@ -961,7 +1019,7 @@ produce high-quality results."""
             return self._fallback_processing(instruction)
 
         # Initialize LLM with session config
-        llm = ChatOpenAI(**self.llm_config.to_langchain_kwargs())
+        llm = _mk_langchain_llm(self.llm_config)
 
         # Define tools for the supervisor
         tools = self._create_supervisor_tools()
@@ -1029,7 +1087,7 @@ produce high-quality results."""
             return response.choices[0].message.content
 
         except Exception as e:
-            return f"Error: {e}\n\n{_INSTALL_HINT}"
+            return f"Error: {_error_text(e, self.llm_config)}"
 
     def _create_supervisor_tools(self) -> list:
         """Create tools for supervisor agent."""
@@ -1215,7 +1273,7 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 
             return response.choices[0].message.content
         except Exception as e:
-            return f"Error generating content: {e}"
+            return f"Error generating content: {_error_text(e, self.llm_config)}"
 
     def _create_snapshot(self) -> None:
         """Create and store session snapshot."""
@@ -1392,7 +1450,7 @@ Expanded description:"""
             )
             return response.choices[0].message.content.strip()
         except Exception as e:
-            return f"[EXPANSION ERROR: {e}] {brief_text}"
+            return f"[EXPANSION ERROR: {_error_text(e, self.llm_config)}] {brief_text}"
 
 
 class DistillationAgent(_WorkerAgent):
@@ -1448,7 +1506,7 @@ Distilled version:"""
             )
             return response.choices[0].message.content.strip()
         except Exception as e:
-            return f"[DISTILLATION ERROR: {e}] {verbose_text[:50]}..."
+            return f"[DISTILLATION ERROR: {_error_text(e, self.llm_config)}] {verbose_text[:50]}..."
 
 
 class MatchingAgent(_WorkerAgent):
@@ -1508,7 +1566,7 @@ Format as JSON array:
 
         except Exception as e:
             yield {
-                "candidate_snippet": f"Error: {e}",
+                "candidate_snippet": f"Error: {_error_text(e, self.llm_config)}",
                 "job_requirement": "N/A",
                 "score": 0.0,
                 "model": self.llm_config.model,
@@ -1566,7 +1624,7 @@ Focus on information relevant for a job candidate researching this company/topic
         except Exception as e:
             yield {
                 "title": f"Search for: {query}",
-                "snippet": f"Error performing search: {e}",
+                "snippet": f"Error performing search: {_error_text(e, self.llm_config)}",
                 "url": "https://example.com",
                 "model": self.llm_config.model,
             }
