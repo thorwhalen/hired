@@ -1,4 +1,4 @@
-> built 2026-12-23 12:11 UTC from 0571d47 (main) · hired 0.0.49. Details: build_info.json
+> built 2026-12-23 12:14 UTC from 57e4184 (main) · hired 0.0.50. Details: build_info.json
 
 # index.html.md
 
@@ -261,9 +261,9 @@ results = agent.execute_plan(session, plan)
 
 if results["success"]:
     print("\nPlan executed successfully!")
-    # The final resume content is stored in the session state
-    final_resume = session.state.get("final_resume_content")
-    # print(final_resume)
+    print(results["resume"])
+else:  # for instance, a model call failed
+    print(results["error"], "- done before that:", results["completed_steps"])
 ```
 
 ## 4. Fully Automatic Mode: End-to-End Resume Generation
@@ -278,6 +278,8 @@ print("--- AUTONOMOUSLY GENERATED RESUME ---")
 print(final_resume_content)
 print("------------------------------------")
 ```
+
+It raises a `RuntimeError` when a model call fails, so an error message is never taken for a resume.
 
 
 # api.html.md
@@ -757,6 +759,21 @@ Convert to dictionary for template rendering.
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Default AI agent implementation (mock).
+
+### *class* hired.FailedReply
+
+Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+What a chat answers when a model call failed: text that says why.
+
+A `chat` that changes the answer (`super().chat(message).strip()`) gives plain
+text: make it a `FailedReply` again, or a plan takes the error for an answer.
+
+```pycon
+>>> reply = FailedReply("Error: no connection")
+>>> reply == "Error: no connection", isinstance(reply, FailedReply)
+(True, True)
+```
 
 ### *class* hired.JDWorkspace(kb, jd_id, `*`, store=None)
 
@@ -1323,6 +1340,8 @@ Operates in plan-and-execute pattern:
 4. Generate resume
 5. Critique and refine
 
+Raises RuntimeError when the plan fails or gives no resume.
+
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
@@ -1337,7 +1356,10 @@ Execute a plan step by step.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 * **Returns:**
-  Dict with execution results and final outputs
+  Dict with `success`, `completed_steps` (ids, in the order they were done),
+  `results` (by step id) and `resume` (its text, None without one). A step
+  whose model call fails ends the plan: `success` is then False, `error`
+  says why and `failed_step` is its id.
 
 #### propose_plan(session, `*`, mode='standard')
 
@@ -1405,6 +1427,7 @@ Process user instruction and return assistant response.
 
 This is the main interface for manual mode operation.
 Automatically persists session after each turn if auto_persist enabled.
+The answer is a `FailedReply` when the model call failed.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -6549,6 +6572,7 @@ Architecture follows supervisor-worker pattern with:
 |-----------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
 | [`DistillationAgent`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.DistillationAgent)(\*[, llm_config])                | Distills verbose text into concise, impactful statements.                   |
 | [`ExpansionAgent`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.ExpansionAgent)(\*[, llm_config])                   | Expands brief bullet points into detailed achievement descriptions.         |
+| [`FailedReply`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.FailedReply)                                        | What a chat answers when a model call failed: text that says why.           |
 | [`LLMConfig`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.LLMConfig)(model[, temperature, max_tokens, ...])   | Configuration for LLM model selection and parameters.                       |
 | [`LLMProvider`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.LLMProvider)(\*args, \*\*kwargs)                    | Protocol for LLM execution.                                                 |
 | [`MatchingAgent`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.MatchingAgent)(\*[, llm_config])                    | Performs semantic matching between candidate info and job requirements.     |
@@ -6659,6 +6683,21 @@ Expand brief text into detailed description.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+### *class* hired.resume_agent.FailedReply
+
+Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+What a chat answers when a model call failed: text that says why.
+
+A `chat` that changes the answer (`super().chat(message).strip()`) gives plain
+text: make it a `FailedReply` again, or a plan takes the error for an answer.
+
+```pycon
+>>> reply = FailedReply("Error: no connection")
+>>> reply == "Error: no connection", isinstance(reply, FailedReply)
+(True, True)
+```
 
 ### *class* hired.resume_agent.LLMConfig(model, temperature=0.7, max_tokens=None, top_p=1.0, provider='openai', api_key=None, base_url=None, extra_params=dict())
 
@@ -6864,6 +6903,8 @@ Operates in plan-and-execute pattern:
 4. Generate resume
 5. Critique and refine
 
+Raises RuntimeError when the plan fails or gives no resume.
+
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
@@ -6878,7 +6919,10 @@ Execute a plan step by step.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 * **Returns:**
-  Dict with execution results and final outputs
+  Dict with `success`, `completed_steps` (ids, in the order they were done),
+  `results` (by step id) and `resume` (its text, None without one). A step
+  whose model call fails ends the plan: `success` is then False, `error`
+  says why and `failed_step` is its id.
 
 #### propose_plan(session, `*`, mode='standard')
 
@@ -6925,6 +6969,7 @@ Process user instruction and return assistant response.
 
 This is the main interface for manual mode operation.
 Automatically persists session after each turn if auto_persist enabled.
+The answer is a `FailedReply` when the model call failed.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
@@ -9893,7 +9938,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 12:11 UTC** from commit 0571d47 on branch main, for **hired 0.0.49** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:14 UTC** from commit 57e4184 on branch main, for **hired 0.0.50** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9902,7 +9947,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0571d4721c8a65250a9bdda5b114056ba2e7aec7 |
+| Commit              | 57e4184957aa6880b52dc54318cd52c3c3dcf633 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9913,9 +9958,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51328603973                                                                   |
+| Run          | 51329210548                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0571d4721c8a65250a9bdda5b114056ba2e7aec7 (in the history of the built commit) |
+| Event commit | 57e4184957aa6880b52dc54318cd52c3c3dcf633 (in the history of the built commit) |
 
 ## Tools
 
@@ -9940,13 +9985,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.49, the same as the documented version.
+Latest release: 0.0.50, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 0571d4721c8a65250a9bdda5b114056ba2e7aec7
+git checkout 57e4184957aa6880b52dc54318cd52c3c3dcf633
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

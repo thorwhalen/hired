@@ -11,6 +11,7 @@ hired.resume\_agent
       ConversationMemory
       DistillationAgent
       ExpansionAgent
+      FailedReply
       LLMConfig
       LLMProvider
       MatchingAgent

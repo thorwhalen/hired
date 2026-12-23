@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=0356c229"></script>
+    <script src="../_static/documentation_options.js?v=e072a57b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.49" />
+  <meta name="docsearch:version" content="0.0.50" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -472,46 +472,49 @@ and autonomous operation modes.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.ExpansionAgent" title="hired.resume_agent.ExpansionAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ExpansionAgent</span></code></a>(*[, llm_config])</p></td>
 <td><p>Expands brief bullet points into detailed achievement descriptions.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.LLMConfig" title="hired.resume_agent.LLMConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LLMConfig</span></code></a>(model[, temperature, max_tokens, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.FailedReply" title="hired.resume_agent.FailedReply"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FailedReply</span></code></a></p></td>
+<td><p>What a chat answers when a model call failed: text that says why.</p></td>
+</tr>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.LLMConfig" title="hired.resume_agent.LLMConfig"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LLMConfig</span></code></a>(model[, temperature, max_tokens, ...])</p></td>
 <td><p>Configuration for LLM model selection and parameters.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.LLMProvider" title="hired.resume_agent.LLMProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LLMProvider</span></code></a>(*args, **kwargs)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.LLMProvider" title="hired.resume_agent.LLMProvider"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LLMProvider</span></code></a>(*args, **kwargs)</p></td>
 <td><p>Protocol for LLM execution.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.MatchingAgent" title="hired.resume_agent.MatchingAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MatchingAgent</span></code></a>(*[, llm_config])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.MatchingAgent" title="hired.resume_agent.MatchingAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">MatchingAgent</span></code></a>(*[, llm_config])</p></td>
 <td><p>Performs semantic matching between candidate info and job requirements.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.ModelRegistry" title="hired.resume_agent.ModelRegistry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ModelRegistry</span></code></a>(supervisor, workers[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.ModelRegistry" title="hired.resume_agent.ModelRegistry"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ModelRegistry</span></code></a>(supervisor, workers[, ...])</p></td>
 <td><p>Registry for different model configurations by role.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.OperationMode" title="hired.resume_agent.OperationMode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OperationMode</span></code></a>(*values)</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.OperationMode" title="hired.resume_agent.OperationMode"><code class="xref py py-obj docutils literal notranslate"><span class="pre">OperationMode</span></code></a>(*values)</p></td>
 <td><p>Session operation mode.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.Plan" title="hired.resume_agent.Plan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Plan</span></code></a>(steps, rationale[, created_at])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.Plan" title="hired.resume_agent.Plan"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Plan</span></code></a>(steps, rationale[, created_at])</p></td>
 <td><p>Structured execution plan for resume creation.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.PlanStep" title="hired.resume_agent.PlanStep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlanStep</span></code></a>(id, action, description[, params, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.PlanStep" title="hired.resume_agent.PlanStep"><code class="xref py py-obj docutils literal notranslate"><span class="pre">PlanStep</span></code></a>(id, action, description[, params, ...])</p></td>
 <td><p>A single step in an execution plan.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.ResumeExpertAgent" title="hired.resume_agent.ResumeExpertAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResumeExpertAgent</span></code></a>(*[, llm_config, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.ResumeExpertAgent" title="hired.resume_agent.ResumeExpertAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResumeExpertAgent</span></code></a>(*[, llm_config, ...])</p></td>
 <td><p>Autonomous agent that uses ResumeSession as a tool.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.ResumeSession" title="hired.resume_agent.ResumeSession"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResumeSession</span></code></a>(job_info, candidate_info, *[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.ResumeSession" title="hired.resume_agent.ResumeSession"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ResumeSession</span></code></a>(job_info, candidate_info, *[, ...])</p></td>
 <td><p>Stateful conversation session for resume creation.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.SearchAgent" title="hired.resume_agent.SearchAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SearchAgent</span></code></a>(*[, llm_config])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.SearchAgent" title="hired.resume_agent.SearchAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SearchAgent</span></code></a>(*[, llm_config])</p></td>
 <td><p>Performs web searches to expand context about companies, technologies, etc.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.SessionSnapshot" title="hired.resume_agent.SessionSnapshot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SessionSnapshot</span></code></a>(turn_count, data, mode[, ...])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.SessionSnapshot" title="hired.resume_agent.SessionSnapshot"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SessionSnapshot</span></code></a>(turn_count, data, mode[, ...])</p></td>
 <td><p>Immutable snapshot of session state at a point in time.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.SessionState" title="hired.resume_agent.SessionState"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SessionState</span></code></a>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.SessionState" title="hired.resume_agent.SessionState"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SessionState</span></code></a>()</p></td>
 <td><p>Structured state for resume creation session.</p></td>
 </tr>
-<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.SessionStore" title="hired.resume_agent.SessionStore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SessionStore</span></code></a>(*[, data_dir])</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.SessionStore" title="hired.resume_agent.SessionStore"><code class="xref py py-obj docutils literal notranslate"><span class="pre">SessionStore</span></code></a>(*[, data_dir])</p></td>
 <td><p>Manages automatic persistence of resume sessions.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.Turn" title="hired.resume_agent.Turn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Turn</span></code></a>(role, content[, timestamp, metadata])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.resume_agent.Turn" title="hired.resume_agent.Turn"><code class="xref py py-obj docutils literal notranslate"><span class="pre">Turn</span></code></a>(role, content[, timestamp, metadata])</p></td>
 <td><p>A single conversation turn.</p></td>
 </tr>
 </tbody>
@@ -646,6 +649,20 @@ and autonomous operation modes.</p>
 </dl>
 </dd></dl>
 
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="hired.resume_agent.FailedReply">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.resume_agent.</span></span><span class="sig-name descname"><span class="pre">FailedReply</span></span><a class="reference internal" href="../_modules/hired/resume_agent.html#FailedReply"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.resume_agent.FailedReply" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></p>
+<p>What a chat answers when a model call failed: text that says why.</p>
+<p>A <code class="code docutils literal notranslate"><span class="pre">chat</span></code> that changes the answer (<code class="code docutils literal notranslate"><span class="pre">super().chat(message).strip()</span></code>) gives plain
+text: make it a <code class="code docutils literal notranslate"><span class="pre">FailedReply</span></code> again, or a plan takes the error for an answer.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reply</span> <span class="o">=</span> <span class="n">FailedReply</span><span class="p">(</span><span class="s2">"Error: no connection"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reply</span> <span class="o">==</span> <span class="s2">"Error: no connection"</span><span class="p">,</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">FailedReply</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
 </dd></dl>
 
 <dl class="py class">
@@ -915,6 +932,7 @@ search, and generation operations to produce complete resumes.</p>
 <li><p>Generate resume</p></li>
 <li><p>Critique and refine</p></li>
 </ol>
+<p>Raises RuntimeError when the plan fails or gives no resume.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -938,7 +956,10 @@ search, and generation operations to produce complete resumes.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Dict with execution results and final outputs</p>
+<dd class="field-odd"><p>Dict with <code class="code docutils literal notranslate"><span class="pre">success</span></code>, <code class="code docutils literal notranslate"><span class="pre">completed_steps</span></code> (ids, in the order they were done),
+<code class="code docutils literal notranslate"><span class="pre">results</span></code> (by step id) and <code class="code docutils literal notranslate"><span class="pre">resume</span></code> (its text, None without one). A step
+whose model call fails ends the plan: <code class="code docutils literal notranslate"><span class="pre">success</span></code> is then False, <code class="code docutils literal notranslate"><span class="pre">error</span></code>
+says why and <code class="code docutils literal notranslate"><span class="pre">failed_step</span></code> is its id.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -994,7 +1015,8 @@ operations. Maintains conversation history and structured state.</p>
 <span class="sig-name descname"><span class="pre">chat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_message</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/resume_agent.html#ResumeSession.chat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.resume_agent.ResumeSession.chat" title="Link to this definition">#</a></dt>
 <dd><p>Process user instruction and return assistant response.</p>
 <p>This is the main interface for manual mode operation.
-Automatically persists session after each turn if auto_persist enabled.</p>
+Automatically persists session after each turn if auto_persist enabled.
+The answer is a <code class="code docutils literal notranslate"><span class="pre">FailedReply</span></code> when the model call failed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -1317,6 +1339,7 @@ or set the provider’s environment variable.</p>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.ExpansionAgent.expand"><code class="docutils literal notranslate"><span class="pre">ExpansionAgent.expand()</span></code></a></li>
 </ul>
 </li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.FailedReply"><code class="docutils literal notranslate"><span class="pre">FailedReply</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.LLMConfig"><code class="docutils literal notranslate"><span class="pre">LLMConfig</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.LLMConfig.client_kwargs"><code class="docutils literal notranslate"><span class="pre">LLMConfig.client_kwargs()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.LLMConfig.to_dspy_lm"><code class="docutils literal notranslate"><span class="pre">LLMConfig.to_dspy_lm()</span></code></a></li>

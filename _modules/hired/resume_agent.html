@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=0356c229"></script>
+    <script src="../../_static/documentation_options.js?v=e072a57b"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.49" />
+  <meta name="docsearch:version" content="0.0.50" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -732,7 +732,13 @@ window.runMermaid = runMermaid;</script>
     <span class="n">List</span><span class="p">,</span>
     <span class="n">Set</span><span class="p">,</span>
 <span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Iterable</span><span class="p">,</span> <span class="n">Iterator</span><span class="p">,</span> <span class="n">MutableMapping</span><span class="p">,</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+    <span class="n">Callable</span><span class="p">,</span>
+    <span class="n">Collection</span><span class="p">,</span>
+    <span class="n">Iterable</span><span class="p">,</span>
+    <span class="n">Iterator</span><span class="p">,</span>
+    <span class="n">MutableMapping</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">cached_property</span>
@@ -1145,7 +1151,7 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="PlanStep.can_execute">
 <a class="viewcode-back" href="../../_autosummary/hired.resume_agent.html#hired.PlanStep.can_execute">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">can_execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">completed_steps</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">can_execute</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">completed_steps</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Check if all dependencies are satisfied."""</span>
         <span class="k">return</span> <span class="nb">all</span><span class="p">(</span><span class="n">dep_id</span> <span class="ow">in</span> <span class="n">completed_steps</span> <span class="k">for</span> <span class="n">dep_id</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">dependencies</span><span class="p">)</span></div>
 </div>
@@ -1226,7 +1232,7 @@ window.runMermaid = runMermaid;</script>
 
 <div class="viewcode-block" id="Plan.get_executable_steps">
 <a class="viewcode-back" href="../../_autosummary/hired.resume_agent.html#hired.Plan.get_executable_steps">[docs]</a>
-    <span class="k">def</span><span class="w"> </span><span class="nf">get_executable_steps</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">completed_steps</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">PlanStep</span><span class="p">]:</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">get_executable_steps</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">completed_steps</span><span class="p">:</span> <span class="n">Collection</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="n">PlanStep</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Get steps that can currently be executed."""</span>
         <span class="k">return</span> <span class="p">[</span>
             <span class="n">step</span>
@@ -1664,6 +1670,21 @@ window.runMermaid = runMermaid;</script>
 <span class="p">)</span>
 
 
+<div class="viewcode-block" id="FailedReply">
+<a class="viewcode-back" href="../../_autosummary/hired.resume_agent.html#hired.FailedReply">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">FailedReply</span><span class="p">(</span><span class="nb">str</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""What a chat answers when a model call failed: text that says why.</span>
+
+<span class="sd">    A `chat` that changes the answer (`super().chat(message).strip()`) gives plain</span>
+<span class="sd">    text: make it a `FailedReply` again, or a plan takes the error for an answer.</span>
+
+<span class="sd">    &gt;&gt;&gt; reply = FailedReply("Error: no connection")</span>
+<span class="sd">    &gt;&gt;&gt; reply == "Error: no connection", isinstance(reply, FailedReply)</span>
+<span class="sd">    (True, True)</span>
+<span class="sd">    """</span></div>
+
+
+
 <div class="viewcode-block" id="ResumeSession">
 <a class="viewcode-back" href="../../_autosummary/hired.resume_agent.html#hired.ResumeSession">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">ResumeSession</span><span class="p">:</span>
@@ -1719,6 +1740,8 @@ window.runMermaid = runMermaid;</script>
         <span class="bp">self</span><span class="o">.</span><span class="n">_memory</span> <span class="o">=</span> <span class="n">ConversationMemory</span><span class="p">(</span><span class="n">max_recent_turns</span><span class="o">=</span><span class="n">max_recent_turns</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_state</span> <span class="o">=</span> <span class="n">SessionState</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_snapshots</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">SessionSnapshot</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1"># What tools could not make, by section and key, and why</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span> <span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
 
         <span class="c1"># Session metadata</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">created_at</span><span class="p">:</span> <span class="n">datetime</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
@@ -1813,6 +1836,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">        This is the main interface for manual mode operation.</span>
 <span class="sd">        Automatically persists session after each turn if auto_persist enabled.</span>
+<span class="sd">        The answer is a `FailedReply` when the model call failed.</span>
 <span class="sd">        """</span>
         <span class="c1"># Add user message to history</span>
         <span class="n">user_turn</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_memory</span><span class="o">.</span><span class="n">add_turn</span><span class="p">(</span><span class="s2">"user"</span><span class="p">,</span> <span class="n">user_message</span><span class="p">)</span>
@@ -1828,7 +1852,10 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span>
 
         <span class="c1"># Add assistant response to history</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">_memory</span><span class="o">.</span><span class="n">add_turn</span><span class="p">(</span><span class="s2">"assistant"</span><span class="p">,</span> <span class="n">assistant_response</span><span class="p">)</span>
+        <span class="n">failed</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">assistant_response</span><span class="p">,</span> <span class="n">FailedReply</span><span class="p">)</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_memory</span><span class="o">.</span><span class="n">add_turn</span><span class="p">(</span>
+            <span class="s2">"assistant"</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">assistant_response</span><span class="p">)</span> <span class="k">if</span> <span class="n">failed</span> <span class="k">else</span> <span class="n">assistant_response</span>
+        <span class="p">)</span>
 
         <span class="c1"># Auto-save session</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">auto_persist</span><span class="p">:</span>
@@ -1879,8 +1906,27 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"current_state"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_format_state_for_prompt</span><span class="p">(),</span>
         <span class="p">}</span>
 
+        <span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span> <span class="o">=</span> <span class="p">{}</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">agent_executor</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"output"</span><span class="p">,</span> <span class="s2">"No response generated"</span><span class="p">)</span>
+        <span class="n">output</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"output"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"No response generated"</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span><span class="p">:</span>
+            <span class="n">reasons</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">output</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">reasons</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">gave_up</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">output</span><span class="p">)</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"Agent stopped due to"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">gave_up</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"output"</span><span class="p">):</span>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span><span class="n">output</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">output</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_keep</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">section</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">result</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">reply</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Keep a tool's result in the state, unless its model call failed."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">reply</span><span class="p">:</span>
+            <span class="n">reply</span> <span class="o">=</span> <span class="n">FailedReply</span><span class="p">(</span><span class="n">_NO_ANSWER</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">FailedReply</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span><span class="p">[</span><span class="n">section</span><span class="p">,</span> <span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">reply</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span><span class="o">.</span><span class="n">pop</span><span class="p">((</span><span class="n">section</span><span class="p">,</span> <span class="n">key</span><span class="p">),</span> <span class="kc">None</span><span class="p">)</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="o">.</span><span class="n">update</span><span class="p">({</span><span class="n">section</span><span class="p">:</span> <span class="p">{</span><span class="n">key</span><span class="p">:</span> <span class="n">result</span><span class="p">}})</span>
+        <span class="k">return</span> <span class="n">reply</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_fallback_processing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">instruction</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""</span>
@@ -1891,7 +1937,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">client</span> <span class="o">=</span> <span class="n">_mk_openai_client</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">_INSTALL_HINT</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">_INSTALL_HINT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">messages</span> <span class="o">=</span> <span class="p">[</span>
@@ -1920,7 +1966,7 @@ window.runMermaid = runMermaid;</script>
             <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
 
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_create_supervisor_tools</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create tools for supervisor agent."""</span>
@@ -1938,8 +1984,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            """</span>
             <span class="n">context_dict</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"additional_context"</span><span class="p">:</span> <span class="n">context</span><span class="p">}</span>
             <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_expansion_agent</span><span class="o">.</span><span class="n">expand</span><span class="p">(</span><span class="n">brief_text</span><span class="p">,</span> <span class="n">context_dict</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">[</span><span class="s2">"expansions"</span><span class="p">][</span><span class="n">brief_text</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
-            <span class="k">return</span> <span class="n">result</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keep</span><span class="p">(</span><span class="s2">"expansions"</span><span class="p">,</span> <span class="n">brief_text</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">reply</span><span class="o">=</span><span class="n">result</span><span class="p">)</span>
 
         <span class="nd">@tool</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">distill_text</span><span class="p">(</span><span class="n">verbose_text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">max_words</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">50</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1952,8 +1997,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">                max_words: Maximum word count for the result</span>
 <span class="sd">            """</span>
             <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_distillation_agent</span><span class="o">.</span><span class="n">distill</span><span class="p">(</span><span class="n">verbose_text</span><span class="p">,</span> <span class="n">max_words</span><span class="o">=</span><span class="n">max_words</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">[</span><span class="s2">"distillations"</span><span class="p">][</span><span class="n">verbose_text</span><span class="p">[:</span><span class="mi">50</span><span class="p">]]</span> <span class="o">=</span> <span class="n">result</span>
-            <span class="k">return</span> <span class="n">result</span>
+            <span class="n">key</span> <span class="o">=</span> <span class="n">verbose_text</span><span class="p">[:</span><span class="mi">50</span><span class="p">]</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keep</span><span class="p">(</span><span class="s2">"distillations"</span><span class="p">,</span> <span class="n">key</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">reply</span><span class="o">=</span><span class="n">result</span><span class="p">)</span>
 
         <span class="nd">@tool</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">search_company_info</span><span class="p">(</span><span class="n">company_name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1971,8 +2016,11 @@ window.runMermaid = runMermaid;</script>
                     <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span>
                 <span class="p">]</span>
             <span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">[</span><span class="s2">"searches"</span><span class="p">][</span><span class="n">company_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">summary</span>
-            <span class="k">return</span> <span class="n">summary</span>
+            <span class="k">if</span> <span class="n">failed</span> <span class="o">:=</span> <span class="p">[</span><span class="n">r</span> <span class="k">for</span> <span class="n">r</span> <span class="ow">in</span> <span class="n">results</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">r</span><span class="p">[</span><span class="s2">"snippet"</span><span class="p">],</span> <span class="n">FailedReply</span><span class="p">)]:</span>
+                <span class="n">summary</span> <span class="o">=</span> <span class="n">failed</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"snippet"</span><span class="p">]</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keep</span><span class="p">(</span>
+                <span class="s2">"searches"</span><span class="p">,</span> <span class="n">company_name</span><span class="p">,</span> <span class="n">summary</span><span class="p">,</span> <span class="n">reply</span><span class="o">=</span><span class="n">summary</span> <span class="ow">or</span> <span class="n">_NOTHING</span>
+            <span class="p">)</span>
 
         <span class="nd">@tool</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">find_skill_matches</span><span class="p">(</span><span class="n">candidate_section</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">job_requirements</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
@@ -1994,8 +2042,13 @@ window.runMermaid = runMermaid;</script>
                     <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">matches</span>
                 <span class="p">]</span>
             <span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">[</span><span class="s2">"extracted_entities"</span><span class="p">][</span><span class="s2">"matches"</span><span class="p">]</span> <span class="o">=</span> <span class="n">matches</span>
-            <span class="k">return</span> <span class="n">result</span>
+            <span class="k">if</span> <span class="n">failed</span> <span class="o">:=</span> <span class="p">[</span>
+                <span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">matches</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">[</span><span class="s2">"candidate_snippet"</span><span class="p">],</span> <span class="n">FailedReply</span><span class="p">)</span>
+            <span class="p">]:</span>
+                <span class="n">result</span> <span class="o">=</span> <span class="n">failed</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"candidate_snippet"</span><span class="p">]</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keep</span><span class="p">(</span>
+                <span class="s2">"extracted_entities"</span><span class="p">,</span> <span class="s2">"matches"</span><span class="p">,</span> <span class="n">matches</span><span class="p">,</span> <span class="n">reply</span><span class="o">=</span><span class="n">result</span> <span class="ow">or</span> <span class="n">_NOTHING</span>
+            <span class="p">)</span>
 
         <span class="nd">@tool</span>
         <span class="k">def</span><span class="w"> </span><span class="nf">generate_resume_section</span><span class="p">(</span>
@@ -2027,8 +2080,7 @@ window.runMermaid = runMermaid;</script>
 
             <span class="c1"># Direct LLM call for generation</span>
             <span class="n">result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_generate_with_llm</span><span class="p">(</span><span class="n">prompt</span><span class="p">)</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_state</span><span class="p">[</span><span class="s2">"drafts"</span><span class="p">][</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">result</span>
-            <span class="k">return</span> <span class="n">result</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_keep</span><span class="p">(</span><span class="s2">"drafts"</span><span class="p">,</span> <span class="n">section_name</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">reply</span><span class="o">=</span><span class="n">result</span><span class="p">)</span>
 
         <span class="k">return</span> <span class="p">[</span>
             <span class="n">expand_bullet_point</span><span class="p">,</span>
@@ -2094,7 +2146,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">try</span><span class="p">:</span>
             <span class="n">client</span> <span class="o">=</span> <span class="n">_mk_openai_client</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"Error generating content: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error generating content: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">response</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">chat</span><span class="o">.</span><span class="n">completions</span><span class="o">.</span><span class="n">create</span><span class="p">(</span>
@@ -2106,7 +2158,9 @@ window.runMermaid = runMermaid;</script>
 
             <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"Error generating content: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Error generating content: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_create_snapshot</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Create and store session snapshot."""</span>
@@ -2232,6 +2286,33 @@ window.runMermaid = runMermaid;</script>
 <span class="c1"># ============================================================================</span>
 
 
+<span class="n">_NO_ANSWER</span> <span class="o">=</span> <span class="s2">"Error: the model gave no answer"</span>
+<span class="n">_NOTHING</span> <span class="o">=</span> <span class="s2">"Nothing was found."</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_json_rows</span><span class="p">(</span><span class="n">text</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">keys</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The objects of a model's JSON array, or None when it is not one with these keys.</span>
+
+<span class="sd">    &gt;&gt;&gt; _json_rows('```json\\n[{"a": 1}]\\n```', ["a"])</span>
+<span class="sd">    [{'a': 1}]</span>
+<span class="sd">    &gt;&gt;&gt; _json_rows('[{"a": 1}, {"a"', ["a"]), _json_rows('[{"b": 1}]', ["a"])</span>
+<span class="sd">    (None, None)</span>
+<span class="sd">    &gt;&gt;&gt; _json_rows("[]", ["a"])</span>
+<span class="sd">    []</span>
+<span class="sd">    """</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">text</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"```"</span><span class="p">):</span>
+        <span class="n">text</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="p">)[</span><span class="mi">2</span><span class="p">]</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"```"</span><span class="p">)[</span><span class="mi">0</span><span class="p">]</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">rows</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">None</span>
+    <span class="n">fits</span> <span class="o">=</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">all</span><span class="p">(</span>
+        <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">,</span> <span class="nb">dict</span><span class="p">)</span> <span class="ow">and</span> <span class="n">row</span><span class="o">.</span><span class="n">keys</span><span class="p">()</span> <span class="o">&gt;=</span> <span class="nb">set</span><span class="p">(</span><span class="n">keys</span><span class="p">)</span> <span class="k">for</span> <span class="n">row</span> <span class="ow">in</span> <span class="n">rows</span>
+    <span class="p">)</span>
+    <span class="k">return</span> <span class="n">rows</span> <span class="k">if</span> <span class="n">fits</span> <span class="k">else</span> <span class="kc">None</span>
+
+
 <span class="k">class</span><span class="w"> </span><span class="nc">_WorkerAgent</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""What the worker agents share: a config, and the client made from it on use."""</span>
 
@@ -2300,7 +2381,9 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
             <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"[EXPANSION ERROR: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">brief_text</span><span class="si">}</span><span class="s2">"</span></div>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"[EXPANSION ERROR: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">brief_text</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span></div>
 </div>
 
 
@@ -2362,7 +2445,9 @@ window.runMermaid = runMermaid;</script>
             <span class="p">)</span>
             <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"[DISTILLATION ERROR: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">verbose_text</span><span class="p">[:</span><span class="mi">50</span><span class="p">]</span><span class="si">}</span><span class="s2">..."</span></div>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"[DISTILLATION ERROR: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">] </span><span class="si">{</span><span class="n">verbose_text</span><span class="p">[:</span><span class="mi">50</span><span class="p">]</span><span class="si">}</span><span class="s2">..."</span>
+            <span class="p">)</span></div>
 </div>
 
 
@@ -2419,20 +2504,15 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">max_tokens</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="o">.</span><span class="n">max_tokens</span> <span class="ow">or</span> <span class="mi">500</span><span class="p">,</span>
             <span class="p">)</span>
 
-            <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-            <span class="n">matches</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="n">matches</span><span class="p">:</span>
-                <span class="k">match</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="o">.</span><span class="n">model</span>
-                <span class="k">yield</span> <span class="n">match</span>
-
+            <span class="n">answer</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span> <span class="ow">or</span> <span class="n">FailedReply</span><span class="p">(</span><span class="n">_NO_ANSWER</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">yield</span> <span class="p">{</span>
-                <span class="s2">"candidate_snippet"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                <span class="s2">"job_requirement"</span><span class="p">:</span> <span class="s2">"N/A"</span><span class="p">,</span>
-                <span class="s2">"score"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">,</span>
-                <span class="s2">"model"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
-            <span class="p">}</span></div>
+            <span class="n">answer</span> <span class="o">=</span> <span class="n">FailedReply</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+        <span class="n">keys</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"candidate_snippet"</span><span class="p">,</span> <span class="s2">"job_requirement"</span><span class="p">,</span> <span class="s2">"score"</span><span class="p">)</span>
+        <span class="n">as_it_is</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"candidate_snippet"</span><span class="p">:</span> <span class="n">answer</span><span class="p">,</span> <span class="s2">"job_requirement"</span><span class="p">:</span> <span class="s2">"N/A"</span><span class="p">,</span> <span class="s2">"score"</span><span class="p">:</span> <span class="mf">0.0</span><span class="p">}</span>
+        <span class="n">matches</span> <span class="o">=</span> <span class="n">_json_rows</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="n">keys</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">match</span> <span class="ow">in</span> <span class="p">[</span><span class="n">as_it_is</span><span class="p">]</span> <span class="k">if</span> <span class="n">matches</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">matches</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="p">{</span><span class="o">**</span><span class="n">match</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="o">.</span><span class="n">model</span><span class="p">}</span></div>
 </div>
 
 
@@ -2482,20 +2562,20 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">max_tokens</span><span class="o">=</span><span class="mi">500</span><span class="p">,</span>
             <span class="p">)</span>
 
-            <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-            <span class="n">results</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span><span class="p">)</span>
-            <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results</span><span class="p">:</span>
-                <span class="n">result</span><span class="p">[</span><span class="s2">"model"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="o">.</span><span class="n">model</span>
-                <span class="k">yield</span> <span class="n">result</span>
-
+            <span class="n">answer</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">choices</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="o">.</span><span class="n">message</span><span class="o">.</span><span class="n">content</span> <span class="ow">or</span> <span class="n">FailedReply</span><span class="p">(</span><span class="n">_NO_ANSWER</span><span class="p">)</span>
         <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">yield</span> <span class="p">{</span>
-                <span class="s2">"title"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Search for: </span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                <span class="s2">"snippet"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Error performing search: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-                <span class="s2">"url"</span><span class="p">:</span> <span class="s2">"https://example.com"</span><span class="p">,</span>
-                <span class="s2">"model"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="o">.</span><span class="n">model</span><span class="p">,</span>
-            <span class="p">}</span></div>
+            <span class="n">answer</span> <span class="o">=</span> <span class="n">FailedReply</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Error performing search: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="p">)</span>
+
+        <span class="n">as_it_is</span> <span class="o">=</span> <span class="p">{</span>
+            <span class="s2">"title"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Search for: </span><span class="si">{</span><span class="n">query</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+            <span class="s2">"snippet"</span><span class="p">:</span> <span class="n">answer</span><span class="p">,</span>
+            <span class="s2">"url"</span><span class="p">:</span> <span class="s2">"https://example.com"</span><span class="p">,</span>
+        <span class="p">}</span>
+        <span class="n">results</span> <span class="o">=</span> <span class="n">_json_rows</span><span class="p">(</span><span class="n">answer</span><span class="p">,</span> <span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"snippet"</span><span class="p">,</span> <span class="s2">"url"</span><span class="p">))</span>
+        <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="p">[</span><span class="n">as_it_is</span><span class="p">]</span> <span class="k">if</span> <span class="n">results</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">results</span><span class="p">:</span>
+            <span class="k">yield</span> <span class="p">{</span><span class="o">**</span><span class="n">result</span><span class="p">,</span> <span class="s2">"model"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="o">.</span><span class="n">model</span><span class="p">}</span></div>
 </div>
 
 
@@ -2564,6 +2644,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        3. Execute operations (expand, distill, match)</span>
 <span class="sd">        4. Generate resume</span>
 <span class="sd">        5. Critique and refine</span>
+
+<span class="sd">        Raises RuntimeError when the plan fails or gives no resume.</span>
 <span class="sd">        """</span>
         <span class="c1"># Generate plan</span>
         <span class="n">plan</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">propose_plan</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">mode</span><span class="o">=</span><span class="n">mode</span><span class="p">)</span>
@@ -2572,19 +2654,11 @@ window.runMermaid = runMermaid;</script>
         <span class="n">execution_result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">execute_plan</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="n">plan</span><span class="p">,</span> <span class="n">interactive</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">execution_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"success"</span><span class="p">):</span>
-            <span class="k">return</span> <span class="sa">f</span><span class="s2">"Error executing plan: </span><span class="si">{</span><span class="n">execution_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'error'</span><span class="p">,</span><span class="w"> </span><span class="s1">'Unknown error'</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-
-        <span class="c1"># Extract final resume from session state</span>
-        <span class="k">if</span> <span class="s2">"resume"</span> <span class="ow">in</span> <span class="n">session</span><span class="o">.</span><span class="n">state</span><span class="o">.</span><span class="n">_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"drafts"</span><span class="p">,</span> <span class="p">{}):</span>
-            <span class="k">return</span> <span class="n">session</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s2">"drafts"</span><span class="p">][</span><span class="s2">"resume"</span><span class="p">]</span>
-
-        <span class="c1"># Fallback: get from last generation step</span>
-        <span class="k">for</span> <span class="n">step_id</span> <span class="ow">in</span> <span class="nb">reversed</span><span class="p">(</span><span class="n">execution_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"completed_steps"</span><span class="p">,</span> <span class="p">[])):</span>
-            <span class="n">result</span> <span class="o">=</span> <span class="n">execution_result</span><span class="p">[</span><span class="s2">"results"</span><span class="p">]</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">step_id</span><span class="p">)</span>
-            <span class="k">if</span> <span class="n">result</span> <span class="ow">and</span> <span class="n">result</span><span class="p">[</span><span class="s2">"action"</span><span class="p">]</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"generate_draft"</span><span class="p">,</span> <span class="s2">"refine"</span><span class="p">]:</span>
-                <span class="k">return</span> <span class="n">result</span><span class="p">[</span><span class="s2">"response"</span><span class="p">]</span>
-
-        <span class="k">return</span> <span class="s2">"Resume generation completed but no resume found in results."</span></div>
+            <span class="n">reason</span> <span class="o">=</span> <span class="n">execution_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"error"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">execution_result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"errors"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No resume was made. </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">execution_result</span><span class="p">[</span><span class="s2">"resume"</span><span class="p">]:</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"No resume was made: no step of the plan gave one."</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">execution_result</span><span class="p">[</span><span class="s2">"resume"</span><span class="p">]</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_create_plan</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">session</span><span class="p">:</span> <span class="n">ResumeSession</span><span class="p">,</span> <span class="n">mode</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
@@ -2787,15 +2861,19 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">            interactive: If True, pause after each step for approval</span>
 
 <span class="sd">        Returns:</span>
-<span class="sd">            Dict with execution results and final outputs</span>
+<span class="sd">            Dict with `success`, `completed_steps` (ids, in the order they were done),</span>
+<span class="sd">            `results` (by step id) and `resume` (its text, None without one). A step</span>
+<span class="sd">            whose model call fails ends the plan: `success` is then False, `error`</span>
+<span class="sd">            says why and `failed_step` is its id.</span>
 <span class="sd">        """</span>
         <span class="c1"># Validate plan first</span>
         <span class="n">errors</span> <span class="o">=</span> <span class="n">plan</span><span class="o">.</span><span class="n">validate</span><span class="p">()</span>
         <span class="k">if</span> <span class="n">errors</span><span class="p">:</span>
             <span class="k">return</span> <span class="p">{</span><span class="s2">"success"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span> <span class="s2">"errors"</span><span class="p">:</span> <span class="n">errors</span><span class="p">,</span> <span class="s2">"completed_steps"</span><span class="p">:</span> <span class="p">[]}</span>
 
-        <span class="n">completed_steps</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="n">results</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">completed_steps</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="n">results</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+        <span class="n">resume</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># what the last step that wrote one wrote</span>
 
         <span class="c1"># Switch to auto mode for execution</span>
         <span class="n">original_mode</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">mode</span>
@@ -2811,7 +2889,7 @@ window.runMermaid = runMermaid;</script>
                     <span class="k">return</span> <span class="p">{</span>
                         <span class="s2">"success"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
                         <span class="s2">"error"</span><span class="p">:</span> <span class="s2">"Plan deadlock: no executable steps remaining"</span><span class="p">,</span>
-                        <span class="s2">"completed_steps"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">completed_steps</span><span class="p">),</span>
+                        <span class="s2">"completed_steps"</span><span class="p">:</span> <span class="n">completed_steps</span><span class="p">,</span>
                         <span class="s2">"results"</span><span class="p">:</span> <span class="n">results</span><span class="p">,</span>
                     <span class="p">}</span>
 
@@ -2828,12 +2906,22 @@ window.runMermaid = runMermaid;</script>
                     <span class="k">if</span> <span class="n">response</span> <span class="o">==</span> <span class="s2">"n"</span><span class="p">:</span>
                         <span class="k">break</span>
                     <span class="k">elif</span> <span class="n">response</span> <span class="o">==</span> <span class="s2">"skip"</span><span class="p">:</span>
-                        <span class="n">completed_steps</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+                        <span class="n">completed_steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
                         <span class="k">continue</span>
 
                 <span class="c1"># Execute the step</span>
                 <span class="n">instruction</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_step_to_instruction</span><span class="p">(</span><span class="n">step</span><span class="p">)</span>
+                <span class="n">draft_before</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resume_draft</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
                 <span class="n">response</span> <span class="o">=</span> <span class="n">session</span><span class="o">.</span><span class="n">chat</span><span class="p">(</span><span class="n">instruction</span><span class="p">)</span>
+                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">response</span><span class="p">,</span> <span class="n">FailedReply</span><span class="p">)</span> <span class="ow">or</span> <span class="ow">not</span> <span class="nb">str</span><span class="p">(</span><span class="n">response</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
+                    <span class="n">reason</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">response</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="ow">or</span> <span class="n">_NO_ANSWER</span>
+                    <span class="k">return</span> <span class="p">{</span>
+                        <span class="s2">"success"</span><span class="p">:</span> <span class="kc">False</span><span class="p">,</span>
+                        <span class="s2">"error"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Step </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">id</span><span class="si">!r}</span><span class="s2"> (</span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">action</span><span class="si">}</span><span class="s2">): </span><span class="si">{</span><span class="n">reason</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
+                        <span class="s2">"failed_step"</span><span class="p">:</span> <span class="n">step</span><span class="o">.</span><span class="n">id</span><span class="p">,</span>
+                        <span class="s2">"completed_steps"</span><span class="p">:</span> <span class="n">completed_steps</span><span class="p">,</span>
+                        <span class="s2">"results"</span><span class="p">:</span> <span class="n">results</span><span class="p">,</span>
+                    <span class="p">}</span>
 
                 <span class="c1"># Record result</span>
                 <span class="n">results</span><span class="p">[</span><span class="n">step</span><span class="o">.</span><span class="n">id</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
@@ -2842,7 +2930,12 @@ window.runMermaid = runMermaid;</script>
                     <span class="s2">"response"</span><span class="p">:</span> <span class="n">response</span><span class="p">,</span>
                     <span class="s2">"timestamp"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
                 <span class="p">}</span>
-                <span class="n">completed_steps</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+                <span class="n">completed_steps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">id</span><span class="p">)</span>
+                <span class="n">draft</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_resume_draft</span><span class="p">(</span><span class="n">session</span><span class="p">)</span>
+                <span class="k">if</span> <span class="n">draft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">draft</span> <span class="ow">is</span> <span class="ow">not</span> <span class="n">draft_before</span><span class="p">:</span>
+                    <span class="n">resume</span> <span class="o">=</span> <span class="n">draft</span>
+                <span class="k">elif</span> <span class="n">step</span><span class="o">.</span><span class="n">action</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"generate_draft"</span><span class="p">,</span> <span class="s2">"refine"</span><span class="p">):</span>
+                    <span class="n">resume</span> <span class="o">=</span> <span class="n">response</span>
 
                 <span class="c1"># Record in execution history</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_execution_history</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
@@ -2857,14 +2950,22 @@ window.runMermaid = runMermaid;</script>
 
             <span class="k">return</span> <span class="p">{</span>
                 <span class="s2">"success"</span><span class="p">:</span> <span class="kc">True</span><span class="p">,</span>
-                <span class="s2">"completed_steps"</span><span class="p">:</span> <span class="nb">list</span><span class="p">(</span><span class="n">completed_steps</span><span class="p">),</span>
+                <span class="s2">"completed_steps"</span><span class="p">:</span> <span class="n">completed_steps</span><span class="p">,</span>
                 <span class="s2">"results"</span><span class="p">:</span> <span class="n">results</span><span class="p">,</span>
+                <span class="s2">"resume"</span><span class="p">:</span> <span class="n">resume</span><span class="p">,</span>
             <span class="p">}</span>
 
         <span class="k">finally</span><span class="p">:</span>
             <span class="c1"># Restore original mode</span>
             <span class="n">session</span><span class="o">.</span><span class="n">switch_mode</span><span class="p">(</span><span class="n">original_mode</span><span class="p">)</span></div>
 
+
+    <span class="nd">@staticmethod</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_resume_draft</span><span class="p">(</span><span class="n">session</span><span class="p">:</span> <span class="n">ResumeSession</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The session's draft section named "resume", which a tool may have written."""</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"state"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">drafts</span> <span class="o">=</span> <span class="n">state</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"drafts"</span><span class="p">)</span> <span class="k">if</span> <span class="n">state</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="k">return</span> <span class="p">(</span><span class="n">drafts</span> <span class="ow">or</span> <span class="p">{})</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"resume"</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_step_to_instruction</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">step</span><span class="p">:</span> <span class="n">PlanStep</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Convert a plan step to natural language instruction."""</span>
@@ -2874,9 +2975,9 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"search_company"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Search for information about </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'company_name'</span><span class="p">,</span><span class="w"> </span><span class="s1">'the company'</span><span class="p">)</span><span class="si">}</span><span class="s2"> and provide relevant context for a job candidate."</span><span class="p">,</span>
             <span class="s2">"match_skills"</span><span class="p">:</span> <span class="s2">"Identify and list the strongest matches between the candidate's experience and the job requirements."</span><span class="p">,</span>
             <span class="s2">"expand_achievements"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Expand the candidate's top </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'count'</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="si">}</span><span class="s2"> achievements into detailed bullet points with metrics and impact."</span><span class="p">,</span>
-            <span class="s2">"generate_draft"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Generate a complete </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'length'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="si">}</span><span class="s2"> resume in </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'format'</span><span class="p">,</span><span class="w"> </span><span class="s1">'markdown'</span><span class="p">)</span><span class="si">}</span><span class="s2"> format."</span><span class="p">,</span>
+            <span class="s2">"generate_draft"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"Generate a complete </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'length'</span><span class="p">,</span><span class="w"> </span><span class="s1">''</span><span class="p">)</span><span class="si">}</span><span class="s2"> resume in </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'format'</span><span class="p">,</span><span class="w"> </span><span class="s1">'markdown'</span><span class="p">)</span><span class="si">}</span><span class="s2"> format. Answer with the whole resume and nothing else."</span><span class="p">,</span>
             <span class="s2">"critique"</span><span class="p">:</span> <span class="s2">"Critique the current resume draft and identify specific areas for improvement."</span><span class="p">,</span>
-            <span class="s2">"refine"</span><span class="p">:</span> <span class="s2">"Refine the resume based on the previous critique, implementing the suggested improvements."</span><span class="p">,</span>
+            <span class="s2">"refine"</span><span class="p">:</span> <span class="s2">"Refine the resume based on the previous critique, implementing the suggested improvements. Answer with the whole resume, not only what changed, and nothing else."</span><span class="p">,</span>
         <span class="p">}</span>
 
         <span class="k">return</span> <span class="n">action_templates</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">step</span><span class="o">.</span><span class="n">action</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"Perform action: </span><span class="si">{</span><span class="n">step</span><span class="o">.</span><span class="n">description</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>

@@ -1,6 +1,6 @@
 # About this build
 
-This documentation was built on **2026-12-23 12:11 UTC** from commit 0571d47 on branch main, for **hired 0.0.49** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:14 UTC** from commit 57e4184 on branch main, for **hired 0.0.50** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9,7 +9,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 0571d4721c8a65250a9bdda5b114056ba2e7aec7 |
+| Commit              | 57e4184957aa6880b52dc54318cd52c3c3dcf633 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -20,9 +20,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51328603973                                                                   |
+| Run          | 51329210548                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 0571d4721c8a65250a9bdda5b114056ba2e7aec7 (in the history of the built commit) |
+| Event commit | 57e4184957aa6880b52dc54318cd52c3c3dcf633 (in the history of the built commit) |
 
 ## Tools
 
@@ -47,13 +47,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.49, the same as the documented version.
+Latest release: 0.0.50, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 0571d4721c8a65250a9bdda5b114056ba2e7aec7
+git checkout 57e4184957aa6880b52dc54318cd52c3c3dcf633
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

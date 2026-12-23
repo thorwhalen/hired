@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=0356c229"></script>
+    <script src="../_static/documentation_options.js?v=e072a57b"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.49" />
+  <meta name="docsearch:version" content="0.0.50" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -1106,6 +1106,20 @@ hand-edited — so it can be regenerated at any time without loss.</p>
 </dd></dl>
 
 <dl class="py class">
+<dt class="sig sig-object py" id="hired.FailedReply">
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.</span></span><span class="sig-name descname"><span class="pre">FailedReply</span></span><a class="reference internal" href="../_modules/hired/resume_agent.html#FailedReply"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.FailedReply" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></p>
+<p>What a chat answers when a model call failed: text that says why.</p>
+<p>A <code class="code docutils literal notranslate"><span class="pre">chat</span></code> that changes the answer (<code class="code docutils literal notranslate"><span class="pre">super().chat(message).strip()</span></code>) gives plain
+text: make it a <code class="code docutils literal notranslate"><span class="pre">FailedReply</span></code> again, or a plan takes the error for an answer.</p>
+<div class="doctest highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">reply</span> <span class="o">=</span> <span class="n">FailedReply</span><span class="p">(</span><span class="s2">"Error: no connection"</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">reply</span> <span class="o">==</span> <span class="s2">"Error: no connection"</span><span class="p">,</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">reply</span><span class="p">,</span> <span class="n">FailedReply</span><span class="p">)</span>
+<span class="go">(True, True)</span>
+</pre></div>
+</div>
+</dd></dl>
+
+<dl class="py class">
 <dt class="sig sig-object py" id="hired.JDWorkspace">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.</span></span><span class="sig-name descname"><span class="pre">JDWorkspace</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">kb</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">jd_id</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">store</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/candidate/workspace.html#JDWorkspace"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.JDWorkspace" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
@@ -1886,6 +1900,7 @@ search, and generation operations to produce complete resumes.</p>
 <li><p>Generate resume</p></li>
 <li><p>Critique and refine</p></li>
 </ol>
+<p>Raises RuntimeError when the plan fails or gives no resume.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -1909,7 +1924,10 @@ search, and generation operations to produce complete resumes.</p>
 <dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#dict" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Any" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Any</span></code></a>]</span></p>
 </dd>
 <dt class="field-odd">Returns<span class="colon">:</span></dt>
-<dd class="field-odd"><p>Dict with execution results and final outputs</p>
+<dd class="field-odd"><p>Dict with <code class="code docutils literal notranslate"><span class="pre">success</span></code>, <code class="code docutils literal notranslate"><span class="pre">completed_steps</span></code> (ids, in the order they were done),
+<code class="code docutils literal notranslate"><span class="pre">results</span></code> (by step id) and <code class="code docutils literal notranslate"><span class="pre">resume</span></code> (its text, None without one). A step
+whose model call fails ends the plan: <code class="code docutils literal notranslate"><span class="pre">success</span></code> is then False, <code class="code docutils literal notranslate"><span class="pre">error</span></code>
+says why and <code class="code docutils literal notranslate"><span class="pre">failed_step</span></code> is its id.</p>
 </dd>
 </dl>
 </dd></dl>
@@ -1996,7 +2014,8 @@ operations. Maintains conversation history and structured state.</p>
 <span class="sig-name descname"><span class="pre">chat</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">user_message</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/resume_agent.html#ResumeSession.chat"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.ResumeSession.chat" title="Link to this definition">#</a></dt>
 <dd><p>Process user instruction and return assistant response.</p>
 <p>This is the main interface for manual mode operation.
-Automatically persists session after each turn if auto_persist enabled.</p>
+Automatically persists session after each turn if auto_persist enabled.
+The answer is a <code class="code docutils literal notranslate"><span class="pre">FailedReply</span></code> when the model call failed.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
@@ -2537,6 +2556,7 @@ built, what it was <code class="docutils literal notranslate"><span class="pre">
 </ul>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.DefaultAIAgent"><code class="docutils literal notranslate"><span class="pre">DefaultAIAgent</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.FailedReply"><code class="docutils literal notranslate"><span class="pre">FailedReply</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.JDWorkspace"><code class="docutils literal notranslate"><span class="pre">JDWorkspace</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.JDWorkspace.report_versions"><code class="docutils literal notranslate"><span class="pre">JDWorkspace.report_versions()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.JDWorkspace.save_alignment"><code class="docutils literal notranslate"><span class="pre">JDWorkspace.save_alignment()</span></code></a></li>

@@ -5,7 +5,7 @@ orphan: true
 
 # About this build
 
-This documentation was built on **2026-12-23 12:11 UTC** from commit <a href="https://github.com/thorwhalen/hired/commit/0571d4721c8a65250a9bdda5b114056ba2e7aec7"><code>0571d47</code></a> on branch <code>main</code>, for **hired 0.0.49** (from <code>pyproject.toml</code>).
+This documentation was built on **2026-12-23 12:14 UTC** from commit <a href="https://github.com/thorwhalen/hired/commit/57e4184957aa6880b52dc54318cd52c3c3dcf633"><code>57e4184</code></a> on branch <code>main</code>, for **hired 0.0.50** (from <code>pyproject.toml</code>).
 
 :::{note}
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -15,7 +15,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 | | |
 |---|---|
-| Commit | <a href="https://github.com/thorwhalen/hired/commit/0571d4721c8a65250a9bdda5b114056ba2e7aec7"><code>0571d4721c8a65250a9bdda5b114056ba2e7aec7</code></a> |
+| Commit | <a href="https://github.com/thorwhalen/hired/commit/57e4184957aa6880b52dc54318cd52c3c3dcf633"><code>57e4184957aa6880b52dc54318cd52c3c3dcf633</code></a> |
 | Branch | <code>main</code> |
 | Tags at this commit | none |
 | Working tree | clean |
@@ -26,9 +26,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 | | |
 |---|---|
 | Repository | <code>thorwhalen/hired</code> |
-| Run | <a href="https://github.com/thorwhalen/hired/actions/runs/51328603973">51328603973</a> |
+| Run | <a href="https://github.com/thorwhalen/hired/actions/runs/51329210548">51329210548</a> |
 | Ref | <code>refs/heads/main</code> |
-| Event commit | <code>0571d4721c8a65250a9bdda5b114056ba2e7aec7</code> (in the history of the built commit) |
+| Event commit | <code>57e4184957aa6880b52dc54318cd52c3c3dcf633</code> (in the history of the built commit) |
 
 ## Tools
 
@@ -53,13 +53,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: <a href="https://pypi.org/project/hired/0.0.49/">0.0.49</a>, the same as the documented version.
+Latest release: <a href="https://pypi.org/project/hired/0.0.50/">0.0.50</a>, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 0571d4721c8a65250a9bdda5b114056ba2e7aec7
+git checkout 57e4184957aa6880b52dc54318cd52c3c3dcf633
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

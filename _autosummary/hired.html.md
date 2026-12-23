@@ -466,6 +466,21 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Default AI agent implementation (mock).
 
+### *class* hired.FailedReply
+
+Bases: [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
+
+What a chat answers when a model call failed: text that says why.
+
+A `chat` that changes the answer (`super().chat(message).strip()`) gives plain
+text: make it a `FailedReply` again, or a plan takes the error for an answer.
+
+```pycon
+>>> reply = FailedReply("Error: no connection")
+>>> reply == "Error: no connection", isinstance(reply, FailedReply)
+(True, True)
+```
+
 ### *class* hired.JDWorkspace(kb, jd_id, `*`, store=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
@@ -1031,6 +1046,8 @@ Operates in plan-and-execute pattern:
 4. Generate resume
 5. Critique and refine
 
+Raises RuntimeError when the plan fails or gives no resume.
+
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
@@ -1045,7 +1062,10 @@ Execute a plan step by step.
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
 * **Returns:**
-  Dict with execution results and final outputs
+  Dict with `success`, `completed_steps` (ids, in the order they were done),
+  `results` (by step id) and `resume` (its text, None without one). A step
+  whose model call fails ends the plan: `success` is then False, `error`
+  says why and `failed_step` is its id.
 
 #### propose_plan(session, `*`, mode='standard')
 
@@ -1113,6 +1133,7 @@ Process user instruction and return assistant response.
 
 This is the main interface for manual mode operation.
 Automatically persists session after each turn if auto_persist enabled.
+The answer is a `FailedReply` when the model call failed.
 
 * **Return type:**
   [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)

@@ -257,9 +257,9 @@ results = agent.execute_plan(session, plan)
 
 if results["success"]:
     print("\nPlan executed successfully!")
-    # The final resume content is stored in the session state
-    final_resume = session.state.get("final_resume_content")
-    # print(final_resume)
+    print(results["resume"])
+else:  # for instance, a model call failed
+    print(results["error"], "- done before that:", results["completed_steps"])
 ```
 
 ## 4. Fully Automatic Mode: End-to-End Resume Generation
@@ -274,3 +274,5 @@ print("--- AUTONOMOUSLY GENERATED RESUME ---")
 print(final_resume_content)
 print("------------------------------------")
 ```
+
+It raises a `RuntimeError` when a model call fails, so an error message is never taken for a resume.
