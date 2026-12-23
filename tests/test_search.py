@@ -625,6 +625,13 @@ def test_a_dated_job_can_be_tracked(jobspy_results, tmp_path):
     assert json.loads(second.source_data)["company"] is None
 
 
+class _Calls(list):
+    """The calls made; ``left_out`` titles are not in any answer, ``failing`` pages fail."""
+
+    def __init__(self):
+        self.left_out, self.failing = set(), set()
+
+
 @pytest.fixture
 def adzuna_calls(monkeypatch):
     """Adzuna with 230 jobs, the first one from its API documentation; its calls."""
@@ -642,12 +649,18 @@ def adzuna_calls(monkeypatch):
         "salary_max": 55000,
     }
     jobs = [{"title": f"job {i}", **documented} for i in range(230)]
-    calls = []
+    calls = _Calls()
+    calls_left_out, failing = calls.left_out, calls.failing
+    busy = requests.exceptions.HTTPError("429")
 
     def get(url, params, timeout):
         calls.append((url, dict(params)))
         size, page = params["results_per_page"], int(url.rpartition("/")[2])
-        answer = {"results": jobs[(page - 1) * size : page * size]}
+        rows = jobs[(page - 1) * size : page * size]
+        rows = [job for job in rows if job["title"] not in calls_left_out]
+        answer = {"results": rows, "count": len(jobs)}
+        if page in failing:
+            return Mock(status_code=429, raise_for_status=Mock(side_effect=busy))
         return Mock(status_code=200, json=lambda: answer)
 
     monkeypatch.setattr(requests, "get", get)
@@ -684,6 +697,26 @@ def test_adzuna_gives_the_results_asked_for(
     assert all("page" not in params for _, params in adzuna_calls)
     titles = [job.title for job in jobs]
     assert titles == ([] if first is None else [f"job {i}" for i in range(first, last + 1)])
+
+
+def test_a_short_adzuna_page_is_not_the_last(adzuna_calls):
+    adzuna_calls.left_out.add("job 60")
+    assert len(_adzuna_search(results_wanted=150)) == 150
+
+
+def test_adzuna_keeps_what_it_read_before_an_error(adzuna_calls):
+    adzuna_calls.failing.add(2)
+    with pytest.warns(UserWarning, match="Only 50 .*429"):
+        assert len(_adzuna_search(results_wanted=100)) == 50
+    adzuna_calls.failing.add(1)
+    with pytest.raises(Exception, match="429"):
+        _adzuna_search(results_wanted=100)
+
+
+def test_adzuna_pay_is_in_the_currency_of_the_country_asked(adzuna_calls):
+    uk = _adzuna_search(country="us", source_params={"country": "gb"})[0]
+    assert uk.compensation.currency is None, "it was labelled USD"
+    assert _adzuna_search(country="us")[0].compensation.currency == "USD"
 
 
 def test_adzuna_knows_the_uk_as_gb(adzuna_calls):
@@ -742,7 +775,7 @@ def test_pay_is_compared_per_year(low, high, interval, limits, expected):
 
     pay = CompensationInfo(low, high, "USD", interval)
     job = JobResult(title="Python", source="test", compensation=pay)
-    matcher = JobMatcher({"skills": [{"name": "Python"}]}, **limits)
+    matcher = JobMatcher(["python"], **limits)
     assert matcher.score_job(job).compensation_match is expected
 
 

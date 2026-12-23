@@ -8,6 +8,8 @@ Requires a free API key (app_id and app_key) from the Adzuna Developer Portal.
 import os
 from typing import List, Optional, Dict, Any
 from datetime import datetime, timedelta
+import warnings
+
 import requests
 from hired.search.base import (
     JobSearchSource,
@@ -152,10 +154,18 @@ Documentation:
         found: List[Dict[str, Any]] = []
         while len(found) < skip + wanted:
             page += 1  # Adzuna counts pages from 1, in the path
-            answer = self._make_request(f"/search/{page}", params)
+            try:
+                answer = self._make_request(f"/search/{page}", params)
+            except SourceConfigError:
+                raise
+            except Exception as e:
+                if not found:
+                    raise
+                warnings.warn(f"Only {len(found)} Adzuna results were read: {e}")
+                break
             results = answer.get("results") or []
             found += results
-            if len(results) < page_size:
+            if not results or page * page_size >= answer.get("count", 0):
                 break
         return found[skip : skip + wanted]
 
@@ -335,21 +345,15 @@ Documentation:
                 results_data = self._fetch(
                     params, offset=criteria.offset, wanted=criteria.results_wanted
                 )
+                # Within the country: pay and place depend on it
+                results = []
+                for result in results_data:
+                    try:
+                        results.append(self._convert_adzuna_result(result))
+                    except Exception:
+                        continue  # an odd result does not stop the others
             finally:
                 self._country = original_country
-
-            if not results_data:
-                return []
-
-            # Convert to JobResult objects
-            results = []
-            for result in results_data:
-                try:
-                    job_result = self._convert_adzuna_result(result)
-                    results.append(job_result)
-                except Exception as e:
-                    # Log error but continue processing
-                    continue
 
             return results
 
