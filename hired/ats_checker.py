@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from typing import Any, ClassVar, Dict, List, Optional, Set
 from hired.search.base import JobResult
 from hired.job_utils import JobAnalyzer
+from hired.util import plain_resume
 
 
 @dataclass
@@ -163,6 +164,7 @@ class ATSChecker:
         Returns:
             ATSReport with compatibility score and issues
         """
+        resume_content = plain_resume(resume_content)
         issues = []
         score = 100.0
 
@@ -451,7 +453,7 @@ class ATSChecker:
         # Work
         for job in resume.get("work", []):
             parts.append(job.get("position", ""))
-            parts.append(job.get("company", ""))
+            parts.append(job.get("name", ""))
             parts.append(job.get("summary", ""))
             parts.extend(job.get("highlights", []))
 

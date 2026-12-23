@@ -191,6 +191,42 @@ def _prune_none(obj: Any) -> Any:
     return obj
 
 
+def with_employer_name(work_item: Any) -> Any:
+    """Fill ``name`` from the legacy ``company`` key when ``name`` is absent.
+
+    JSON Resume v1 names the employer ``name``; the pre-v1 schema (and inputs
+    this package still accepts, e.g. ``tests/fixtures/candidate.json`` and the
+    rendercv adapter) call it ``company``. ``WorkItem`` allows extra fields, so
+    ``company`` survives validation; templates read ``name`` only, so this is
+    the single place the alias is resolved.
+
+    >>> with_employer_name({'company': 'Acme', 'position': 'Eng'})['name']
+    'Acme'
+    >>> with_employer_name({'name': 'New', 'company': 'Old'})['name']
+    'New'
+    """
+    if isinstance(work_item, dict) and not work_item.get("name"):
+        company = work_item.get("company")
+        if company:
+            return {**work_item, "name": company}
+    return work_item
+
+
+def plain_resume(resume: Mapping[str, Any]) -> dict[str, Any]:
+    """A resume dict for code that reads it key by key: no ``None``, employers in ``name``.
+
+    ``model_dump()`` gives ``None`` for every unset field, which ``.get(key, default)``
+    does not replace.
+
+    >>> plain_resume({'basics': None, 'work': [{'company': 'Acme', 'summary': None}]})
+    {'work': [{'company': 'Acme', 'name': 'Acme'}]}
+    """
+    resume = _prune_none(dict(resume))
+    if resume.get("work"):
+        resume["work"] = [with_employer_name(item) for item in resume["work"]]
+    return resume
+
+
 def normalize_and_validate_resume(
     raw: Mapping[str, Any], *, strict: bool = True
 ) -> ResumeSchemaExtended:

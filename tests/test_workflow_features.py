@@ -375,3 +375,54 @@ class TestApplicationTracker:
 
 if __name__ == '__main__':
     pytest.main([__file__, '-v'])
+
+
+# Candidates as this package's own models give them (JSON Resume v1, None for unset)
+
+@pytest.fixture
+def dumped_resume():
+    """The ``model_dump()`` of a resume with most fields unset."""
+    from hired import ResumeSchemaExtended
+
+    resume = ResumeSchemaExtended(
+        basics={'name': 'Jane Doe', 'email': 'jane@example.com'},
+        work=[
+            {'name': 'Acme Robotics', 'position': 'Engineer'},
+            {'name': 'Beta', 'summary': 'Cut costs by 10%', 'highlights': ['Led 4']},
+        ],
+        skills=[{'name': 'Python'}, {'keywords': ['Django']}],
+        education=[{'institution': 'University'}],
+        projects=[{'name': 'Rover'}],
+    )
+    return resume.model_dump()
+
+
+@pytest.mark.parametrize('missing', [(), ('basics', 'work', 'skills', 'education')])
+def test_ats_check_reads_a_dumped_resume(dumped_resume, sample_job, missing):
+    for section in missing:
+        dumped_resume[section] = None
+    report = check_resume_ats(dumped_resume, sample_job)
+    assert ('python' in {k.lower() for k in report.matched_keywords}) == (not missing)
+    assert bool(report.get_critical_issues()) or not missing
+
+
+def test_ats_check_sees_the_employer(dumped_resume):
+    job = JobResult(title='Robotics', source='test', description='Robotics robotics')
+    assert 'robotics' in {
+        k.lower() for k in check_resume_ats(dumped_resume, job).matched_keywords
+    }
+
+
+def test_cover_letter_names_the_employer(dumped_resume, sample_job):
+    letter = mk_cover_letter(dumped_resume, sample_job)
+    assert 'as Engineer at Acme Robotics' in letter
+    assert 'None' not in letter
+    dumped_resume['basics']['email'] = None
+    assert 'None' not in mk_cover_letter(dumped_resume, sample_job)
+
+
+def test_cover_letter_reads_the_new_employer_key_first(sample_job):
+    work = [{'name': 'New Name', 'company': 'Old Name', 'position': None}]
+    resume = {'basics': {'name': 'Jane'}, 'work': work}
+    assert 'as my previous role at New Name' in mk_cover_letter(resume, sample_job)
+    assert work == [{'name': 'New Name', 'company': 'Old Name', 'position': None}]

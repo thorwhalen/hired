@@ -9,6 +9,7 @@ from html.parser import HTMLParser
 from collections.abc import Mapping as ABCMapping
 from hired.base import Renderer, RenderingConfig
 from hired.labels import html_lang, section_labels
+from hired.util import with_employer_name
 
 __all__ = ["ThemeRegistry", "HTMLRenderer", "html_to_pdf"]
 
@@ -353,7 +354,7 @@ class HTMLRenderer:
         )
 
         # Filter out empty entries from every list-valued core section.
-        work = [_with_employer_name(w) for w in work if not _is_empty_section(w)]
+        work = [with_employer_name(w) for w in work if not _is_empty_section(w)]
         education = [e for e in education if not _is_empty_section(e)]
         sections = {
             name: [
@@ -413,27 +414,6 @@ def _extra_section_ids(content: Any) -> list[str]:
     if hasattr(content, "model_dump"):
         content = content.model_dump(exclude_none=True)
     return [name for name in content if name not in CORE_SECTIONS]
-
-
-def _with_employer_name(work_item: Any) -> Any:
-    """Fill ``name`` from the legacy ``company`` key when ``name`` is absent.
-
-    JSON Resume v1 names the employer ``name``; the pre-v1 schema (and inputs
-    this package still accepts, e.g. ``tests/fixtures/candidate.json`` and the
-    rendercv adapter) call it ``company``. ``WorkItem`` allows extra fields, so
-    ``company`` survives validation; templates read ``name`` only, so this is
-    the single place the alias is resolved.
-
-    >>> _with_employer_name({'company': 'Acme', 'position': 'Eng'})['name']
-    'Acme'
-    >>> _with_employer_name({'name': 'New', 'company': 'Old'})['name']
-    'New'
-    """
-    if isinstance(work_item, dict) and not work_item.get("name"):
-        company = work_item.get("company")
-        if company:
-            return {**work_item, "name": company}
-    return work_item
 
 
 WORK_GROUP_KEY = "x_group"  # the work entry field naming its group
