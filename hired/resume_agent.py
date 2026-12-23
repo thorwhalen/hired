@@ -1182,7 +1182,9 @@ produce high-quality results."""
             )
             if failed := [r for r in results if isinstance(r["snippet"], FailedReply)]:
                 summary = failed[0]["snippet"]
-            return self._keep("searches", company_name, summary, reply=summary)
+            return self._keep(
+                "searches", company_name, summary, reply=summary or _NOTHING
+            )
 
         @tool
         def find_skill_matches(candidate_section: str, job_requirements: str) -> str:
@@ -1208,7 +1210,9 @@ produce high-quality results."""
                 m for m in matches if isinstance(m["candidate_snippet"], FailedReply)
             ]:
                 result = failed[0]["candidate_snippet"]
-            return self._keep("extracted_entities", "matches", matches, reply=result)
+            return self._keep(
+                "extracted_entities", "matches", matches, reply=result or _NOTHING
+            )
 
         @tool
         def generate_resume_section(
@@ -1434,15 +1438,18 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 
 
 _NO_ANSWER = "Error: the model gave no answer"
+_NOTHING = "Nothing was found."
 
 
-def _json_rows(text: str, keys: Iterable[str]) -> list[dict[str, Any]]:
-    """The objects of a model's JSON array, or none when it is not one with these keys.
+def _json_rows(text: str, keys: Iterable[str]) -> list[dict[str, Any]] | None:
+    """The objects of a model's JSON array, or None when it is not one with these keys.
 
     >>> _json_rows('```json\\n[{"a": 1}]\\n```', ["a"])
     [{'a': 1}]
     >>> _json_rows('[{"a": 1}, {"a"', ["a"]), _json_rows('[{"b": 1}]', ["a"])
-    ([], [])
+    (None, None)
+    >>> _json_rows("[]", ["a"])
+    []
     """
     text = text.strip()
     if text.startswith("```"):
@@ -1450,11 +1457,11 @@ def _json_rows(text: str, keys: Iterable[str]) -> list[dict[str, Any]]:
     try:
         rows = json.loads(text)
     except ValueError:
-        return []
+        return None
     fits = isinstance(rows, list) and all(
         isinstance(row, dict) and row.keys() >= set(keys) for row in rows
     )
-    return rows if fits else []
+    return rows if fits else None
 
 
 class _WorkerAgent:
@@ -1638,7 +1645,8 @@ Format as JSON array:
 
         keys = ("candidate_snippet", "job_requirement", "score")
         as_it_is = {"candidate_snippet": answer, "job_requirement": "N/A", "score": 0.0}
-        for match in _json_rows(answer, keys) or [as_it_is]:
+        matches = _json_rows(answer, keys)
+        for match in [as_it_is] if matches is None else matches:
             yield {**match, "model": self.llm_config.model}
 
 
@@ -1694,7 +1702,8 @@ Focus on information relevant for a job candidate researching this company/topic
             "snippet": answer,
             "url": "https://example.com",
         }
-        for result in _json_rows(answer, ("title", "snippet", "url")) or [as_it_is]:
+        results = _json_rows(answer, ("title", "snippet", "url"))
+        for result in [as_it_is] if results is None else results:
             yield {**result, "model": self.llm_config.model}
 
 

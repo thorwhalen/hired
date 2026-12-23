@@ -309,6 +309,14 @@ def test_an_answer_that_is_not_plain_json_is_no_failure(
     assert seen in answer and not isinstance(answer, FailedReply)
 
 
+def test_an_empty_list_is_an_answer(session, replies, act):
+    act += [lambda tools: tools.search_company_info("Acme")]
+    act += [lambda tools: tools.find_skill_matches("Python", "Rust")]
+    replies += ["[]", "[]"]
+    assert [session.chat(each) for each in ("search", "match")] == ["Nothing was found."] * 2
+    assert session.state["extracted_entities"]["matches"] == []
+
+
 def test_an_answer_in_blocks_is_left_as_it_is(session, act):
     blocks = [{"type": "text", "text": "hello"}]
     act += [lambda tools: blocks]
