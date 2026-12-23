@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from hired.base import ResumeSchemaExtended
 
 
-def read_text_file(path: str | Path, *, what: str = "text") -> str:
+def read_nonblank_text(path: str | Path, *, what: str = "text") -> str:
     """The text of a file; ``ValueError`` naming it when it cannot be read or is blank."""
     try:
         text = Path(path).read_text(encoding="utf-8-sig")
