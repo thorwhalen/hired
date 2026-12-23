@@ -8,6 +8,7 @@ Implement:
 """
 
 import json
+from pathlib import Path
 from typing import Any
 from collections.abc import Mapping, Iterable
 from hired.base import (
@@ -20,17 +21,27 @@ from hired.util import _load_json_file, load_yaml
 DFLT_LLM_MODEL = "gpt-4o-mini"
 
 
-class FileContentSource:
-    """Implements ContentSource for file-based data."""
+TEXT_SUFFIXES = (".txt", ".md")
 
-    def __init__(self, path: str) -> None:
+
+class FileContentSource:
+    """Implements ContentSource for file-based data (JSON or YAML).
+
+    With ``text_key``, a ``.txt`` or ``.md`` file is accepted too: its text is read
+    as ``{text_key: text}``.
+    """
+
+    def __init__(self, path: str, *, text_key: str | None = None) -> None:
         self._path = path
+        self._text_key = text_key
 
     def read(self) -> Mapping[str, Any]:
         if self._path.endswith(".json"):
             return _load_json_file(self._path)
         elif self._path.endswith(".yaml") or self._path.endswith(".yml"):
             return load_yaml(self._path)
+        elif self._text_key and self._path.lower().endswith(TEXT_SUFFIXES):
+            return {self._text_key: Path(self._path).read_text(encoding="utf-8-sig")}
         else:
             raise ValueError(f"Unsupported file type: {self._path}")
 

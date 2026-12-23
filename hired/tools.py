@@ -40,7 +40,8 @@ def mk_content_for_resume(
 
     Args:
         candidate_info_src: Candidate information as ContentSource, file path, or dict
-        job_info_src: Job information as ContentSource, file path, dict, or JobResult
+        job_info_src: Job information as ContentSource, file path (JSON, YAML, or the
+            text of the posting as .txt or .md), dict, or JobResult
         agent: Optional AI agent for content generation
         validate: Whether to validate the generated content
         strict: Whether to use strict validation
@@ -59,22 +60,24 @@ def mk_content_for_resume(
         >>> content = mk_content_for_resume(candidate_dict, jobs[0])  # doctest: +SKIP
     """
 
-    def _to_source(src):
+    job_text_key = "job_description"
+
+    def _to_source(src, *, text_key=None):
         # Check if it's a JobResult
         if hasattr(src, "title") and hasattr(src, "source"):
             # It's a JobResult, convert to text
             from hired.job_utils import job_to_text
 
             job_text = job_to_text(src)
-            return DictContentSource({"job_description": job_text})
+            return DictContentSource({job_text_key: job_text})
         elif isinstance(src, dict):
             return DictContentSource(src)
         elif isinstance(src, str):
-            return FileContentSource(src)
+            return FileContentSource(src, text_key=text_key)
         return src
 
     candidate = _to_source(candidate_info_src).read()
-    job = _to_source(job_info_src).read()
+    job = _to_source(job_info_src, text_key=job_text_key).read()
     agent = agent or DefaultAIAgent()
     content = agent.generate_content(candidate, job)
     if validate:

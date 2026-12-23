@@ -80,3 +80,29 @@ def test_default_and_llm_agents_share_protocol():
     # Both implement generate_content(candidate, job) -> ResumeSchemaExtended.
     assert hasattr(DefaultAIAgent(), "generate_content")
     assert hasattr(LLMResumeAgent(), "generate_content")
+
+
+class _RecordsTheJob:
+    def generate_content(self, candidate_info, job_info):
+        self.job = dict(job_info)
+        return hired.ResumeSchemaExtended(**candidate_info)
+
+
+@pytest.mark.parametrize("name", ["job.txt", "job.MD"])
+def test_the_job_can_be_a_text_file(tmp_path, name):
+    """The README's first example: ``mk_content_for_resume("candidate.json", "job.txt")``."""
+    candidate = tmp_path / "candidate.json"
+    candidate.write_text(json.dumps(MINIMAL_CANDIDATE), encoding="utf-8")
+    job = tmp_path / name
+    job.write_text("D\u00e9veloppeur Python, 5 years", encoding="utf-8")
+    agent = _RecordsTheJob()
+    content = mk_content_for_resume(str(candidate), str(job), agent=agent)
+    assert agent.job == {"job_description": "D\u00e9veloppeur Python, 5 years"}
+    assert content.basics.name == MINIMAL_CANDIDATE["basics"]["name"]
+
+
+def test_a_text_file_is_still_refused_as_the_candidate(tmp_path):
+    cv = tmp_path / "cv.txt"
+    cv.write_text("Jane Doe")
+    with pytest.raises(ValueError, match="Unsupported file type"):
+        mk_content_for_resume(str(cv), JOB)
