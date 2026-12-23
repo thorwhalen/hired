@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=4f34e5f2"></script>
+    <script src="../../../_static/documentation_options.js?v=a72e4630"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.47" />
+  <meta name="docsearch:version" content="0.0.48" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -718,7 +718,7 @@ window.runMermaid = runMermaid;</script>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">ABC</span><span class="p">,</span> <span class="n">abstractmethod</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Tuple</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">enum</span><span class="w"> </span><span class="kn">import</span> <span class="n">Enum</span>
 
@@ -738,6 +738,10 @@ window.runMermaid = runMermaid;</script>
 
 
 
+<span class="c1">#: How many times a year each kind of pay is paid, for full-time work.</span>
+<span class="n">PAID_PER_YEAR</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"yearly"</span><span class="p">:</span> <span class="mi">1</span><span class="p">,</span> <span class="s2">"monthly"</span><span class="p">:</span> <span class="mi">12</span><span class="p">,</span> <span class="s2">"weekly"</span><span class="p">:</span> <span class="mi">52</span><span class="p">,</span> <span class="s2">"daily"</span><span class="p">:</span> <span class="mi">260</span><span class="p">,</span> <span class="s2">"hourly"</span><span class="p">:</span> <span class="mi">2080</span><span class="p">}</span>
+
+
 <div class="viewcode-block" id="CompensationInfo">
 <a class="viewcode-back" href="../../../_autosummary/hired.search.base.html#hired.CompensationInfo">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -747,7 +751,24 @@ window.runMermaid = runMermaid;</script>
     <span class="n">min_amount</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">max_amount</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="n">currency</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-    <span class="n">interval</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># e.g., "yearly", "monthly", "hourly"</span></div>
+    <span class="n">interval</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># e.g., "yearly", "monthly", "hourly"</span>
+
+<div class="viewcode-block" id="CompensationInfo.per_year">
+<a class="viewcode-back" href="../../../_autosummary/hired.search.base.html#hired.CompensationInfo.per_year">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">per_year</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">],</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">float</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""The two amounts per year of full-time work; None when that is not known.</span>
+
+<span class="sd">        Without an ``interval``, pay is taken to be per year.</span>
+
+<span class="sd">        &gt;&gt;&gt; CompensationInfo(50, None, "USD", "hourly").per_year()</span>
+<span class="sd">        (104000, None)</span>
+<span class="sd">        &gt;&gt;&gt; CompensationInfo(50, 60, "USD", "per shift").per_year()</span>
+<span class="sd">        (None, None)</span>
+<span class="sd">        """</span>
+        <span class="n">times</span> <span class="o">=</span> <span class="n">PAID_PER_YEAR</span><span class="o">.</span><span class="n">get</span><span class="p">((</span><span class="bp">self</span><span class="o">.</span><span class="n">interval</span> <span class="ow">or</span> <span class="s2">"yearly"</span><span class="p">)</span><span class="o">.</span><span class="n">lower</span><span class="p">())</span>
+        <span class="n">amounts</span> <span class="o">=</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">min_amount</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">max_amount</span><span class="p">)</span>
+        <span class="k">return</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">a</span> <span class="o">*</span> <span class="n">times</span> <span class="k">if</span> <span class="n">a</span> <span class="ow">and</span> <span class="n">times</span> <span class="k">else</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">a</span> <span class="ow">in</span> <span class="n">amounts</span><span class="p">)</span></div>
+</div>
 
 
 

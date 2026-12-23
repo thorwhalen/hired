@@ -2,6 +2,11 @@
 
 Base classes and interfaces for job search functionality.
 
+### Module Attributes
+
+| [`PAID_PER_YEAR`](#hired.search.base.PAID_PER_YEAR)   | How many times a year each kind of pay is paid, for full-time work.   |
+|------------------------------------------------------------------|-----------------------------------------------------------------------|
+
 ### Classes
 
 | [`CompensationInfo`](#hired.search.base.CompensationInfo)([min_amount, max_amount, ...])   | Compensation information for a job.              |
@@ -22,6 +27,22 @@ Base classes and interfaces for job search functionality.
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Compensation information for a job.
+
+#### per_year()
+
+The two amounts per year of full-time work; None when that is not known.
+
+Without an `interval`, pay is taken to be per year.
+
+```pycon
+>>> CompensationInfo(50, None, "USD", "hourly").per_year()
+(104000, None)
+>>> CompensationInfo(50, 60, "USD", "per shift").per_year()
+(None, None)
+```
+
+* **Return type:**
+  [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
 
 ### *class* hired.search.base.JobResult(title, source, company=None, company_url=None, job_url=None, location=None, is_remote=None, description=None, job_type=None, compensation=None, date_posted=None, date_updated=None, application_deadline=None, skills=list(), benefits=list(), emails=list(), raw_data=dict())
 
@@ -118,6 +139,10 @@ Standardized job types across all sources.
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Location information for a job.
+
+### hired.search.base.PAID_PER_YEAR *= {'daily': 260, 'hourly': 2080, 'monthly': 12, 'weekly': 52, 'yearly': 1}*
+
+How many times a year each kind of pay is paid, for full-time work.
 
 ### *class* hired.search.base.SearchCriteria(query, location=None, country=None, city=None, state=None, postal_code=None, distance_miles=None, job_type=None, is_remote=None, posted_within_days=None, results_wanted=20, offset=0, min_salary=None, max_salary=None, keywords=list(), exclude_keywords=list(), source_params=dict())
 

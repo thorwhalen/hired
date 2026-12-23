@@ -116,6 +116,22 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Compensation information for a job.
 
+#### per_year()
+
+The two amounts per year of full-time work; None when that is not known.
+
+Without an `interval`, pay is taken to be per year.
+
+```pycon
+>>> CompensationInfo(50, None, "USD", "hourly").per_year()
+(104000, None)
+>>> CompensationInfo(50, 60, "USD", "per shift").per_year()
+(None, None)
+```
+
+* **Return type:**
+  [`Tuple`](https://docs.python.org/3/library/typing.html#typing.Tuple)[[`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)], [`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`float`](https://docs.python.org/3/builtins/functions.html#float)]]
+
 ### *class* hired.search.JobResult(title, source, company=None, company_url=None, job_url=None, location=None, is_remote=None, description=None, job_type=None, compensation=None, date_posted=None, date_updated=None, application_deadline=None, skills=list(), benefits=list(), emails=list(), raw_data=dict())
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)

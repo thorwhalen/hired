@@ -4,6 +4,12 @@ hired.search.base
 .. automodule:: hired.search.base
 
    
+   .. rubric:: Module Attributes
+
+   .. autosummary::
+   
+      PAID_PER_YEAR
+   
    .. rubric:: Classes
 
    .. autosummary::

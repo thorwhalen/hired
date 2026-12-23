@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=4f34e5f2"></script>
+    <script src="../../../../_static/documentation_options.js?v=a72e4630"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.47" />
+  <meta name="docsearch:version" content="0.0.48" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -722,7 +722,7 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">date</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hired.search.base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">JobSearchSource</span><span class="p">,</span>
     <span class="n">JobResult</span><span class="p">,</span>
@@ -744,6 +744,49 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"python-jobspy is not installed. Install it with: pip install python-jobspy"</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
     <span class="k">return</span> <span class="n">scrape_jobs</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_missing</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Is this how a DataFrame says "no value"? (``None``, NaN, NaT, NA)</span>
+
+<span class="sd">    &gt;&gt;&gt; [_is_missing(v) for v in (None, float("nan"), 0, "", [])]</span>
+<span class="sd">    [True, True, False, False, False]</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="n">value</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">value</span> <span class="o">!=</span> <span class="n">value</span><span class="p">)</span>
+    <span class="k">except</span> <span class="p">(</span><span class="ne">TypeError</span><span class="p">,</span> <span class="ne">ValueError</span><span class="p">):</span>  <span class="c1"># pandas.NA has no truth value</span>
+        <span class="k">return</span> <span class="nb">type</span><span class="p">(</span><span class="n">value</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span> <span class="o">==</span> <span class="s2">"NAType"</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_datetime</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">datetime</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""A posting date (JobSpy gives a ``date``; text is read as ISO 8601) as a datetime.</span>
+
+<span class="sd">    &gt;&gt;&gt; _as_datetime(date(2026, 12, 1))</span>
+<span class="sd">    datetime.datetime(2026, 12, 1, 0, 0)</span>
+<span class="sd">    &gt;&gt;&gt; _as_datetime("yesterday") is None</span>
+<span class="sd">    True</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span><span class="n">value</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span> <span class="s2">"+00:00"</span><span class="p">))</span>
+        <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+            <span class="k">return</span> <span class="kc">None</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">date</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">datetime</span><span class="p">):</span>
+        <span class="k">return</span> <span class="n">datetime</span><span class="o">.</span><span class="n">combine</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">time</span><span class="o">.</span><span class="n">min</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">value</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="n">datetime</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_as_list</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="w">    </span><span class="sd">"""JobSpy joins lists with commas: ``"fulltime, contract"``.</span>
+
+<span class="sd">    &gt;&gt;&gt; _as_list("fulltime, contract"), _as_list(["a"]), _as_list(None)</span>
+<span class="sd">    (['fulltime', 'contract'], ['a'], [])</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">","</span><span class="p">)</span> <span class="k">if</span> <span class="n">part</span><span class="o">.</span><span class="n">strip</span><span class="p">()]</span>
+    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="n">value</span><span class="p">)</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="p">(</span><span class="nb">list</span><span class="p">,</span> <span class="nb">tuple</span><span class="p">))</span> <span class="k">else</span> <span class="p">[]</span>
 
 
 <div class="viewcode-block" id="JobSpySource">
@@ -840,11 +883,18 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"contract"</span><span class="p">:</span> <span class="n">JobType</span><span class="o">.</span><span class="n">CONTRACT</span><span class="p">,</span>
             <span class="s2">"internship"</span><span class="p">:</span> <span class="n">JobType</span><span class="o">.</span><span class="n">INTERNSHIP</span><span class="p">,</span>
             <span class="s2">"temporary"</span><span class="p">:</span> <span class="n">JobType</span><span class="o">.</span><span class="n">TEMPORARY</span><span class="p">,</span>
+            <span class="s2">"volunteer"</span><span class="p">:</span> <span class="n">JobType</span><span class="o">.</span><span class="n">VOLUNTEER</span><span class="p">,</span>
         <span class="p">}</span>
         <span class="k">return</span> <span class="n">mapping</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">job_type_str</span><span class="o">.</span><span class="n">lower</span><span class="p">(),</span> <span class="n">JobType</span><span class="o">.</span><span class="n">OTHER</span><span class="p">)</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_convert_jobspy_result</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">row</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">site</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">JobResult</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Convert a JobSpy result row to JobResult."""</span>
+<span class="w">        </span><span class="sd">"""Convert a JobSpy result row to JobResult.</span>
+
+<span class="sd">        A row is flat: pay is in ``min_amount``, ``max_amount``, ``currency`` and</span>
+<span class="sd">        ``interval``, and the lists (``job_type``, ``emails``, ``skills``) are comma-joined text. A</span>
+<span class="sd">        nested ``compensation`` or ``salary`` dict is read too.</span>
+<span class="sd">        """</span>
+        <span class="n">row</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">_is_missing</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">else</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">row</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
         <span class="c1"># Extract location info</span>
         <span class="n">location</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="k">if</span> <span class="nb">any</span><span class="p">(</span>
@@ -871,7 +921,9 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># Extract compensation info</span>
         <span class="n">compensation</span> <span class="o">=</span> <span class="kc">None</span>
         <span class="n">comp_data</span> <span class="o">=</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"compensation"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"salary"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">comp_data</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">comp_data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">comp_data</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+            <span class="n">comp_data</span> <span class="o">=</span> <span class="n">row</span>
+        <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">comp_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">k</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"min_amount"</span><span class="p">,</span> <span class="s2">"max_amount"</span><span class="p">)):</span>
             <span class="n">compensation</span> <span class="o">=</span> <span class="n">CompensationInfo</span><span class="p">(</span>
                 <span class="n">min_amount</span><span class="o">=</span><span class="n">comp_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"min_amount"</span><span class="p">),</span>
                 <span class="n">max_amount</span><span class="o">=</span><span class="n">comp_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"max_amount"</span><span class="p">),</span>
@@ -879,21 +931,10 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">interval</span><span class="o">=</span><span class="n">comp_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"interval"</span><span class="p">),</span>
             <span class="p">)</span>
 
-        <span class="c1"># Parse date posted</span>
-        <span class="n">date_posted</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date_posted"</span><span class="p">):</span>
-            <span class="k">try</span><span class="p">:</span>
-                <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"date_posted"</span><span class="p">],</span> <span class="nb">str</span><span class="p">):</span>
-                    <span class="n">date_posted</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromisoformat</span><span class="p">(</span>
-                        <span class="n">row</span><span class="p">[</span><span class="s2">"date_posted"</span><span class="p">]</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s2">"Z"</span><span class="p">,</span> <span class="s2">"+00:00"</span><span class="p">)</span>
-                    <span class="p">)</span>
-                <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="p">[</span><span class="s2">"date_posted"</span><span class="p">],</span> <span class="n">datetime</span><span class="p">):</span>
-                    <span class="n">date_posted</span> <span class="o">=</span> <span class="n">row</span><span class="p">[</span><span class="s2">"date_posted"</span><span class="p">]</span>
-            <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">AttributeError</span><span class="p">):</span>
-                <span class="k">pass</span>
+        <span class="n">job_types</span> <span class="o">=</span> <span class="n">_as_list</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"job_type"</span><span class="p">))</span>
 
         <span class="k">return</span> <span class="n">JobResult</span><span class="p">(</span>
-            <span class="n">title</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"Unknown"</span><span class="p">),</span>
+            <span class="n">title</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"title"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"Unknown"</span><span class="p">,</span>
             <span class="n">source</span><span class="o">=</span><span class="n">site</span><span class="p">,</span>
             <span class="n">company</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"company"</span><span class="p">),</span>
             <span class="n">company_url</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"company_url"</span><span class="p">),</span>
@@ -901,10 +942,11 @@ window.runMermaid = runMermaid;</script>
             <span class="n">location</span><span class="o">=</span><span class="n">location</span><span class="p">,</span>
             <span class="n">is_remote</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"is_remote"</span><span class="p">),</span>
             <span class="n">description</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"description"</span><span class="p">),</span>
-            <span class="n">job_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_map_job_type</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"job_type"</span><span class="p">)),</span>
+            <span class="n">job_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_map_job_type</span><span class="p">(</span><span class="n">job_types</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">job_types</span> <span class="k">else</span> <span class="kc">None</span><span class="p">),</span>
             <span class="n">compensation</span><span class="o">=</span><span class="n">compensation</span><span class="p">,</span>
-            <span class="n">date_posted</span><span class="o">=</span><span class="n">date_posted</span><span class="p">,</span>
-            <span class="n">emails</span><span class="o">=</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"emails"</span><span class="p">,</span> <span class="p">[])</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"emails"</span><span class="p">),</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">[],</span>
+            <span class="n">date_posted</span><span class="o">=</span><span class="n">_as_datetime</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"date_posted"</span><span class="p">)),</span>
+            <span class="n">emails</span><span class="o">=</span><span class="n">_as_list</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"emails"</span><span class="p">)),</span>
+            <span class="n">skills</span><span class="o">=</span><span class="n">_as_list</span><span class="p">(</span><span class="n">row</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"skills"</span><span class="p">)),</span>
             <span class="n">raw_data</span><span class="o">=</span><span class="n">row</span><span class="p">,</span>
         <span class="p">)</span>
 

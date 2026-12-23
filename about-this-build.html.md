@@ -1,17 +1,15 @@
 # About this build
 
-This documentation was built on **2026-12-23 12:03 UTC** from commit 2250f69 on branch main, for **hired 0.0.47** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:08 UTC** from commit 6c5a8a5 on branch main, for **hired 0.0.48** (from pyproject.toml).
 
-#### WARNING
-The documentation and the package may be misaligned:
-
-- The documented version (0.0.47) is behind the latest release on PyPI (0.0.48): `pip install hired` gives newer code than these docs describe.
+#### NOTE
+Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 2250f695f443032ab61c6afc1d61bbb5a96ba112 |
+| Commit              | 6c5a8a58e833c51568aacc29ee994b3d9ad7c534 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -22,9 +20,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51327157088                                                                   |
+| Run          | 51328102628                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 2250f695f443032ab61c6afc1d61bbb5a96ba112 (in the history of the built commit) |
+| Event commit | 6c5a8a58e833c51568aacc29ee994b3d9ad7c534 (in the history of the built commit) |
 
 ## Tools
 
@@ -49,13 +47,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.48, newer than the documented version (0.0.47).
+Latest release: 0.0.48, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 2250f695f443032ab61c6afc1d61bbb5a96ba112
+git checkout 6c5a8a58e833c51568aacc29ee994b3d9ad7c534
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

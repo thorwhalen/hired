@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=4f34e5f2"></script>
+    <script src="../../../../_static/documentation_options.js?v=a72e4630"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.47" />
+  <meta name="docsearch:version" content="0.0.48" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -722,6 +722,8 @@ window.runMermaid = runMermaid;</script>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hired.search.base</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">JobSearchSource</span><span class="p">,</span>
@@ -732,6 +734,11 @@ window.runMermaid = runMermaid;</script>
     <span class="n">CompensationInfo</span><span class="p">,</span>
     <span class="n">SourceConfigError</span><span class="p">,</span>
 <span class="p">)</span>
+
+
+<span class="n">KM_PER_MILE</span> <span class="o">=</span> <span class="mf">1.609344</span>
+<span class="n">MAX_PAGE_SIZE</span> <span class="o">=</span> <span class="mi">50</span>  <span class="c1"># Adzuna gives no more results in one answer</span>
+<span class="n">COUNTRY_ALIASES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"uk"</span><span class="p">:</span> <span class="s2">"gb"</span><span class="p">}</span>  <span class="c1"># Adzuna knows a country by its ISO 3166 code</span>
 
 
 <div class="viewcode-block" id="AdzunaSource">
@@ -836,7 +843,9 @@ window.runMermaid = runMermaid;</script>
         <span class="n">params</span><span class="p">[</span><span class="s2">"app_id"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_app_id</span>
         <span class="n">params</span><span class="p">[</span><span class="s2">"app_key"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_app_key</span>
 
-        <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">API_BASE_URL</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_country</span><span class="si">}{</span><span class="n">endpoint</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">country</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_country</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="n">country</span> <span class="o">=</span> <span class="n">COUNTRY_ALIASES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">country</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">API_BASE_URL</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">country</span><span class="si">}{</span><span class="n">endpoint</span><span class="si">}</span><span class="s2">"</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
@@ -855,6 +864,32 @@ window.runMermaid = runMermaid;</script>
             <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s2">"Adzuna API request timed out"</span><span class="p">)</span>
         <span class="k">except</span> <span class="n">requests</span><span class="o">.</span><span class="n">exceptions</span><span class="o">.</span><span class="n">RequestException</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Adzuna API request failed: </span><span class="si">{</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_fetch</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="o">*</span><span class="p">,</span> <span class="n">offset</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">wanted</span><span class="p">:</span> <span class="nb">int</span>
+    <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]:</span>
+<span class="w">        </span><span class="sd">"""The ``wanted`` results after the first ``offset``: one request per page."""</span>
+        <span class="n">page_size</span> <span class="o">=</span> <span class="n">params</span><span class="p">[</span><span class="s2">"results_per_page"</span><span class="p">]</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">page_size</span><span class="p">:</span>
+            <span class="k">return</span> <span class="p">[]</span>
+        <span class="n">page</span><span class="p">,</span> <span class="n">skip</span> <span class="o">=</span> <span class="nb">divmod</span><span class="p">(</span><span class="n">offset</span><span class="p">,</span> <span class="n">page_size</span><span class="p">)</span>
+        <span class="n">found</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]]</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">while</span> <span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span> <span class="o">&lt;</span> <span class="n">skip</span> <span class="o">+</span> <span class="n">wanted</span><span class="p">:</span>
+            <span class="n">page</span> <span class="o">+=</span> <span class="mi">1</span>  <span class="c1"># Adzuna counts pages from 1, in the path</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">answer</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_request</span><span class="p">(</span><span class="sa">f</span><span class="s2">"/search/</span><span class="si">{</span><span class="n">page</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
+            <span class="k">except</span> <span class="n">SourceConfigError</span><span class="p">:</span>
+                <span class="k">raise</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">found</span><span class="p">:</span>
+                    <span class="k">raise</span>
+                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Only </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">found</span><span class="p">)</span><span class="si">}</span><span class="s2"> Adzuna results were read: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">break</span>
+            <span class="n">results</span> <span class="o">=</span> <span class="n">answer</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+            <span class="n">found</span> <span class="o">+=</span> <span class="n">results</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">results</span> <span class="ow">or</span> <span class="n">page</span> <span class="o">*</span> <span class="n">page_size</span> <span class="o">&gt;=</span> <span class="n">answer</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"count"</span><span class="p">,</span> <span class="mi">0</span><span class="p">):</span>
+                <span class="k">break</span>
+        <span class="k">return</span> <span class="n">found</span><span class="p">[</span><span class="n">skip</span> <span class="p">:</span> <span class="n">skip</span> <span class="o">+</span> <span class="n">wanted</span><span class="p">]</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_map_job_type</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">contract_type</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">JobType</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""Map Adzuna contract type to our JobType enum."""</span>
@@ -900,18 +935,12 @@ window.runMermaid = runMermaid;</script>
         <span class="n">area</span> <span class="o">=</span> <span class="n">location_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"area"</span><span class="p">,</span> <span class="p">[])</span>
 
         <span class="c1"># Try to parse structured location</span>
-        <span class="n">city</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">state</span> <span class="o">=</span> <span class="kc">None</span>
-        <span class="n">country</span> <span class="o">=</span> <span class="kc">None</span>
-
-        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
-            <span class="c1"># area is typically [city, state, country] or similar</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">1</span><span class="p">:</span>
-                <span class="n">city</span> <span class="o">=</span> <span class="n">area</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">2</span><span class="p">:</span>
-                <span class="n">state</span> <span class="o">=</span> <span class="n">area</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="mi">3</span><span class="p">:</span>
-                <span class="n">country</span> <span class="o">=</span> <span class="n">area</span><span class="p">[</span><span class="mi">2</span><span class="p">]</span>
+        <span class="c1"># ``area`` goes from the country down to the town, as deep as Adzuna knows:</span>
+        <span class="c1"># ["UK", "South East England", "Buckinghamshire", "Marlow"]</span>
+        <span class="n">area</span> <span class="o">=</span> <span class="n">area</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">area</span><span class="p">,</span> <span class="nb">list</span><span class="p">)</span> <span class="k">else</span> <span class="p">[]</span>
+        <span class="n">country</span> <span class="o">=</span> <span class="n">area</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="k">if</span> <span class="n">area</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">state</span> <span class="o">=</span> <span class="n">area</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="n">city</span> <span class="o">=</span> <span class="n">area</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">area</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">2</span> <span class="k">else</span> <span class="kc">None</span>
 
         <span class="k">return</span> <span class="n">LocationInfo</span><span class="p">(</span>
             <span class="n">city</span><span class="o">=</span><span class="n">city</span><span class="p">,</span>
@@ -958,7 +987,11 @@ window.runMermaid = runMermaid;</script>
             <span class="n">location</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_parse_location</span><span class="p">(</span><span class="n">result</span><span class="p">),</span>
             <span class="n">is_remote</span><span class="o">=</span><span class="n">is_remote</span><span class="p">,</span>
             <span class="n">description</span><span class="o">=</span><span class="n">description</span><span class="p">,</span>
-            <span class="n">job_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_map_job_type</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contract_type"</span><span class="p">)),</span>
+            <span class="n">job_type</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_map_job_type</span><span class="p">(</span>
+                <span class="s2">"part_time"</span>
+                <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contract_time"</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"part_time"</span>
+                <span class="k">else</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contract_type"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"contract_time"</span><span class="p">)</span>
+            <span class="p">),</span>
             <span class="n">compensation</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_parse_salary</span><span class="p">(</span><span class="n">result</span><span class="p">),</span>
             <span class="n">date_posted</span><span class="o">=</span><span class="n">date_posted</span><span class="p">,</span>
             <span class="n">raw_data</span><span class="o">=</span><span class="n">result</span><span class="p">,</span>
@@ -981,8 +1014,7 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># Build API parameters</span>
         <span class="n">params</span> <span class="o">=</span> <span class="p">{</span>
             <span class="s2">"what"</span><span class="p">:</span> <span class="n">criteria</span><span class="o">.</span><span class="n">query</span><span class="p">,</span>
-            <span class="s2">"results_per_page"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">criteria</span><span class="o">.</span><span class="n">results_wanted</span><span class="p">,</span> <span class="mi">50</span><span class="p">),</span>  <span class="c1"># API max is 50</span>
-            <span class="s2">"page"</span><span class="p">:</span> <span class="p">(</span><span class="n">criteria</span><span class="o">.</span><span class="n">offset</span> <span class="o">//</span> <span class="n">criteria</span><span class="o">.</span><span class="n">results_wanted</span><span class="p">)</span> <span class="o">+</span> <span class="mi">1</span><span class="p">,</span>
+            <span class="s2">"results_per_page"</span><span class="p">:</span> <span class="nb">min</span><span class="p">(</span><span class="n">criteria</span><span class="o">.</span><span class="n">results_wanted</span><span class="p">,</span> <span class="n">MAX_PAGE_SIZE</span><span class="p">),</span>
         <span class="p">}</span>
 
         <span class="c1"># Add location filter</span>
@@ -996,9 +1028,9 @@ window.runMermaid = runMermaid;</script>
                 <span class="n">location_parts</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">criteria</span><span class="o">.</span><span class="n">state</span><span class="p">)</span>
             <span class="n">params</span><span class="p">[</span><span class="s2">"where"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">location_parts</span><span class="p">)</span>
 
-        <span class="c1"># Add distance filter (Adzuna uses miles)</span>
+        <span class="c1"># Add distance filter (Adzuna uses kilometres)</span>
         <span class="k">if</span> <span class="n">criteria</span><span class="o">.</span><span class="n">distance_miles</span><span class="p">:</span>
-            <span class="n">params</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]</span> <span class="o">=</span> <span class="n">criteria</span><span class="o">.</span><span class="n">distance_miles</span>
+            <span class="n">params</span><span class="p">[</span><span class="s2">"distance"</span><span class="p">]</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">criteria</span><span class="o">.</span><span class="n">distance_miles</span> <span class="o">*</span> <span class="n">KM_PER_MILE</span><span class="p">))</span>
 
         <span class="c1"># Add salary filter</span>
         <span class="k">if</span> <span class="n">criteria</span><span class="o">.</span><span class="n">min_salary</span><span class="p">:</span>
@@ -1010,21 +1042,20 @@ window.runMermaid = runMermaid;</script>
         <span class="k">if</span> <span class="n">criteria</span><span class="o">.</span><span class="n">posted_within_days</span><span class="p">:</span>
             <span class="n">params</span><span class="p">[</span><span class="s2">"max_days_old"</span><span class="p">]</span> <span class="o">=</span> <span class="n">criteria</span><span class="o">.</span><span class="n">posted_within_days</span>
 
-        <span class="c1"># Add contract type filter</span>
+        <span class="c1"># Add job type filter: one flag per type (Adzuna has none for the other types)</span>
         <span class="k">if</span> <span class="n">criteria</span><span class="o">.</span><span class="n">job_type</span><span class="p">:</span>
-            <span class="n">type_mapping</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="n">JobType</span><span class="o">.</span><span class="n">FULL_TIME</span><span class="p">:</span> <span class="s2">"permanent"</span><span class="p">,</span>
+            <span class="n">type_flags</span> <span class="o">=</span> <span class="p">{</span>
+                <span class="n">JobType</span><span class="o">.</span><span class="n">FULL_TIME</span><span class="p">:</span> <span class="s2">"full_time"</span><span class="p">,</span>
                 <span class="n">JobType</span><span class="o">.</span><span class="n">PART_TIME</span><span class="p">:</span> <span class="s2">"part_time"</span><span class="p">,</span>
                 <span class="n">JobType</span><span class="o">.</span><span class="n">CONTRACT</span><span class="p">:</span> <span class="s2">"contract"</span><span class="p">,</span>
-                <span class="n">JobType</span><span class="o">.</span><span class="n">TEMPORARY</span><span class="p">:</span> <span class="s2">"temporary"</span><span class="p">,</span>
             <span class="p">}</span>
-            <span class="k">if</span> <span class="n">criteria</span><span class="o">.</span><span class="n">job_type</span> <span class="ow">in</span> <span class="n">type_mapping</span><span class="p">:</span>
-                <span class="n">params</span><span class="p">[</span><span class="s2">"contract"</span><span class="p">]</span> <span class="o">=</span> <span class="n">type_mapping</span><span class="p">[</span><span class="n">criteria</span><span class="o">.</span><span class="n">job_type</span><span class="p">]</span>
+            <span class="k">if</span> <span class="n">criteria</span><span class="o">.</span><span class="n">job_type</span> <span class="ow">in</span> <span class="n">type_flags</span><span class="p">:</span>
+                <span class="n">params</span><span class="p">[</span><span class="n">type_flags</span><span class="p">[</span><span class="n">criteria</span><span class="o">.</span><span class="n">job_type</span><span class="p">]]</span> <span class="o">=</span> <span class="mi">1</span>
 
         <span class="c1"># Add any source-specific parameters</span>
         <span class="n">country</span> <span class="o">=</span> <span class="n">criteria</span><span class="o">.</span><span class="n">source_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"country"</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_country</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">key</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">criteria</span><span class="o">.</span><span class="n">source_params</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"country"</span><span class="p">]</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"country"</span><span class="p">,</span> <span class="s2">"page"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">params</span><span class="p">:</span>
                 <span class="n">params</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">value</span>
 
         <span class="c1"># Make the API request</span>
@@ -1034,25 +1065,19 @@ window.runMermaid = runMermaid;</script>
             <span class="k">if</span> <span class="n">country</span> <span class="o">!=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_country</span><span class="p">:</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">_country</span> <span class="o">=</span> <span class="n">country</span>
 
-            <span class="n">response_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_make_request</span><span class="p">(</span><span class="s2">"/search/1"</span><span class="p">,</span> <span class="n">params</span><span class="p">)</span>
-
-            <span class="c1"># Restore original country</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">_country</span> <span class="o">=</span> <span class="n">original_country</span>
-
-            <span class="n">results_data</span> <span class="o">=</span> <span class="n">response_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"results"</span><span class="p">,</span> <span class="p">[])</span>
-
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">results_data</span><span class="p">:</span>
-                <span class="k">return</span> <span class="p">[]</span>
-
-            <span class="c1"># Convert to JobResult objects</span>
-            <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
-            <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results_data</span><span class="p">:</span>
-                <span class="k">try</span><span class="p">:</span>
-                    <span class="n">job_result</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_convert_adzuna_result</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
-                    <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">job_result</span><span class="p">)</span>
-                <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                    <span class="c1"># Log error but continue processing</span>
-                    <span class="k">continue</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">results_data</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fetch</span><span class="p">(</span>
+                    <span class="n">params</span><span class="p">,</span> <span class="n">offset</span><span class="o">=</span><span class="n">criteria</span><span class="o">.</span><span class="n">offset</span><span class="p">,</span> <span class="n">wanted</span><span class="o">=</span><span class="n">criteria</span><span class="o">.</span><span class="n">results_wanted</span>
+                <span class="p">)</span>
+                <span class="c1"># Within the country: pay and place depend on it</span>
+                <span class="n">results</span> <span class="o">=</span> <span class="p">[]</span>
+                <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">results_data</span><span class="p">:</span>
+                    <span class="k">try</span><span class="p">:</span>
+                        <span class="n">results</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_convert_adzuna_result</span><span class="p">(</span><span class="n">result</span><span class="p">))</span>
+                    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                        <span class="k">continue</span>  <span class="c1"># an odd result does not stop the others</span>
+            <span class="k">finally</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_country</span> <span class="o">=</span> <span class="n">original_country</span>
 
             <span class="k">return</span> <span class="n">results</span>
 
