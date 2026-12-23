@@ -10,6 +10,8 @@ from pathlib import Path
 from datetime import datetime
 import jinja2
 
+from hired.util import plain_resume
+
 if TYPE_CHECKING:
     from hired.search.base import JobResult
 
@@ -86,6 +88,7 @@ def generate_cover_letter_content(
         ...     job_info={'title': 'Software Engineer', 'company': 'TechCorp'},
         ... )
     """
+    candidate_info = plain_resume(candidate_info)
     # Extract applicant info
     basics = candidate_info.get("basics", candidate_info)
     applicant_name = basics.get("name", "Applicant")
@@ -171,7 +174,7 @@ def _generate_body(
     if work:
         recent_job = work[0]
         position = recent_job.get("position", "my previous role")
-        company = recent_job.get("company", "my previous employer")
+        company = recent_job.get("name", "my previous employer")
 
         para1 = (
             f"In my current role as {position} at {company}, I have developed strong skills "
