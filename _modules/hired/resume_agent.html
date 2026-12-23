@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=e072a57b"></script>
+    <script src="../../_static/documentation_options.js?v=440a2162"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.50" />
+  <meta name="docsearch:version" content="0.0.51" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -724,7 +724,7 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">- Specialized worker agents: expansion, distillation, matching, search</span>
 <span class="sd">"""</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">asdict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">dataclasses</span><span class="w"> </span><span class="kn">import</span> <span class="n">asdict</span><span class="p">,</span> <span class="n">dataclass</span><span class="p">,</span> <span class="n">field</span><span class="p">,</span> <span class="n">fields</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
     <span class="n">Optional</span><span class="p">,</span>
     <span class="n">Protocol</span><span class="p">,</span>
@@ -776,18 +776,22 @@ window.runMermaid = runMermaid;</script>
 <span class="k">def</span><span class="w"> </span><span class="nf">_migrate_legacy_sessions</span><span class="p">(</span><span class="n">legacy</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span> <span class="n">target</span><span class="p">:</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""Bring ``target``'s sessions, and the ``legacy`` ones it lacks, to the current form.</span>
 
-<span class="sd">    ``legacy`` is left as it is. A session that cannot be read or written is left in</span>
+<span class="sd">    ``legacy`` is left as it is, and looked at on the first start only. A session that cannot be read or written is left in</span>
 <span class="sd">    place with a warning; when the cause is the disk, the next start tries it again.</span>
 <span class="sd">    """</span>
     <span class="n">marker</span> <span class="o">=</span> <span class="n">target</span> <span class="o">/</span> <span class="n">_MIGRATED_MARKER</span>
     <span class="k">if</span> <span class="n">marker</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-        <span class="n">names</span> <span class="o">=</span> <span class="n">marker</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">names</span> <span class="o">=</span> <span class="n">marker</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span>
+        <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">UnicodeDecodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Could not read </span><span class="si">{</span><span class="n">marker</span><span class="si">}</span><span class="s2">, so nothing is migrated: </span><span class="si">{</span><span class="n">e</span><span class="si">!r}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
+            <span class="k">return</span>
     <span class="k">else</span><span class="p">:</span>
         <span class="n">names</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span>
             <span class="p">{</span><span class="n">file</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">d</span> <span class="ow">in</span> <span class="p">(</span><span class="n">target</span><span class="p">,</span> <span class="n">legacy</span><span class="p">)</span> <span class="k">for</span> <span class="n">file</span> <span class="ow">in</span> <span class="n">d</span><span class="o">.</span><span class="n">glob</span><span class="p">(</span><span class="s2">"*.pkl"</span><span class="p">)}</span>
         <span class="p">)</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">names</span><span class="p">:</span>
-        <span class="k">return</span>
     <span class="n">target</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">left</span> <span class="o">=</span> <span class="p">[]</span>
     <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span><span class="p">:</span>
@@ -870,6 +874,24 @@ window.runMermaid = runMermaid;</script>
     <span class="k">return</span> <span class="ow">not</span> <span class="n">base_url</span> <span class="ow">or</span> <span class="n">_key_variable</span><span class="p">(</span><span class="n">base_url</span><span class="p">)</span> <span class="o">==</span> <span class="s2">"OPENAI_API_KEY"</span>
 
 
+<span class="k">def</span><span class="w"> </span><span class="nf">_given_base_url</span><span class="p">(</span><span class="n">base_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">,</span> <span class="n">extra_params</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The address given: `extra_params` wins, spaces and newlines around it do not count.</span>
+
+<span class="sd">    &gt;&gt;&gt; _given_base_url("https://a.example", {"openai_api_base": " https://b.example "})</span>
+<span class="sd">    'https://b.example'</span>
+<span class="sd">    """</span>
+    <span class="n">given</span> <span class="o">=</span> <span class="n">extra_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"base_url"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">extra_params</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openai_api_base"</span><span class="p">)</span>
+    <span class="n">given</span> <span class="o">=</span> <span class="n">given</span> <span class="ow">or</span> <span class="n">base_url</span>
+    <span class="k">return</span> <span class="n">given</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span> <span class="k">if</span> <span class="n">given</span> <span class="k">else</span> <span class="kc">None</span>
+
+
+<div class="viewcode-block" id="ConfigError">
+<a class="viewcode-back" href="../../_autosummary/hired.resume_agent.html#hired.ConfigError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">ConfigError</span><span class="p">(</span><span class="ne">ValueError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""An `LLMConfig` that names no server to call, or no key for it."""</span></div>
+
+
+
 <div class="viewcode-block" id="LLMConfig">
 <a class="viewcode-back" href="../../_autosummary/hired.resume_agent.html#hired.LLMConfig">[docs]</a>
 <span class="nd">@dataclass</span>
@@ -911,33 +933,34 @@ window.runMermaid = runMermaid;</script>
         <span class="n">api_key</span> <span class="o">=</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"api_key"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openai_api_key"</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">api_key</span>
         <span class="n">base_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_given_base_url</span><span class="p">()</span>
         <span class="n">provider</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-        <span class="k">if</span> <span class="ow">not</span> <span class="n">base_url</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">base_url</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"openai"</span><span class="p">:</span>
                 <span class="k">return</span> <span class="p">{</span><span class="s2">"api_key"</span><span class="p">:</span> <span class="n">api_key</span><span class="p">,</span> <span class="s2">"base_url"</span><span class="p">:</span> <span class="kc">None</span><span class="p">}</span>
             <span class="k">if</span> <span class="n">provider</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">PROVIDER_ENDPOINTS</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"No known address for provider </span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">provider</span><span class="si">!r}</span><span class="s2">: give its "</span>
                     <span class="sa">f</span><span class="s2">"base_url, or use one of </span><span class="si">{</span><span class="nb">list</span><span class="p">(</span><span class="n">PROVIDER_ENDPOINTS</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
             <span class="n">base_url</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">PROVIDER_ENDPOINTS</span><span class="p">[</span><span class="n">provider</span><span class="p">]</span>
         <span class="n">address</span> <span class="o">=</span> <span class="n">_split_address</span><span class="p">(</span><span class="n">base_url</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">address</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"The base_url is not an http(s) address: give another one"</span><span class="p">)</span>
+            <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span>
+                <span class="s2">"The base_url is not an http(s) address: give another one"</span>
+            <span class="p">)</span>
         <span class="k">if</span> <span class="n">provider</span> <span class="o">==</span> <span class="s2">"ollama"</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">address</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">):</span>
             <span class="n">base_url</span> <span class="o">=</span> <span class="n">base_url</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="o">+</span> <span class="s2">"/v1"</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">api_key</span><span class="p">:</span>
             <span class="n">variable</span> <span class="o">=</span> <span class="n">_key_variable</span><span class="p">(</span><span class="n">base_url</span><span class="p">)</span>
             <span class="n">api_key</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">variable</span><span class="p">)</span> <span class="k">if</span> <span class="n">variable</span> <span class="k">else</span> <span class="n">_NO_KEY</span>
             <span class="k">if</span> <span class="ow">not</span> <span class="n">api_key</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s2">"No key for </span><span class="si">{</span><span class="n">address</span><span class="o">.</span><span class="n">hostname</span><span class="si">}</span><span class="s2">: give an api_key, or set </span><span class="si">{</span><span class="n">variable</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
         <span class="k">return</span> <span class="p">{</span><span class="s2">"api_key"</span><span class="p">:</span> <span class="n">api_key</span><span class="p">,</span> <span class="s2">"base_url"</span><span class="p">:</span> <span class="n">base_url</span><span class="p">}</span></div>
 
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_given_base_url</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">extra</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra_params</span>
-        <span class="k">return</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"base_url"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openai_api_base"</span><span class="p">)</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">base_url</span>
+        <span class="k">return</span> <span class="n">_given_base_url</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">base_url</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">extra_params</span><span class="p">)</span>
 
 <div class="viewcode-block" id="LLMConfig.to_langchain_kwargs">
 <a class="viewcode-back" href="../../_autosummary/hired.resume_agent.html#hired.LLMConfig.to_langchain_kwargs">[docs]</a>
@@ -973,9 +996,22 @@ window.runMermaid = runMermaid;</script>
 <span class="w">    </span><span class="sd">"""The client for ``config``'s server."""</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">openai</span><span class="w"> </span><span class="kn">import</span> <span class="n">OpenAI</span>  <span class="c1"># lazy: optional dependency</span>
 
-    <span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="o">**</span><span class="n">config</span><span class="o">.</span><span class="n">client_kwargs</span><span class="p">())</span>
+    <span class="n">organization</span> <span class="o">=</span> <span class="n">_given_organization</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">account</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"organization"</span><span class="p">:</span> <span class="n">organization</span><span class="p">}</span> <span class="k">if</span> <span class="n">organization</span> <span class="k">else</span> <span class="p">{}</span>
+    <span class="n">kwargs</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">client_kwargs</span><span class="p">()</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">client</span> <span class="o">=</span> <span class="n">OpenAI</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">,</span> <span class="o">**</span><span class="n">account</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ImportError</span><span class="p">:</span>
+        <span class="k">raise</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># for instance, no key was given</span>
+        <span class="k">raise</span> <span class="n">ConfigError</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
     <span class="n">_clear_openai_account</span><span class="p">(</span><span class="n">client</span><span class="p">,</span> <span class="n">config</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">client</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_given_organization</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">LLMConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">extra_params</span>
+    <span class="k">return</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"organization"</span><span class="p">)</span> <span class="ow">or</span> <span class="n">extra</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"openai_organization"</span><span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_mk_langchain_llm</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">LLMConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
@@ -989,9 +1025,14 @@ window.runMermaid = runMermaid;</script>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_clear_openai_account</span><span class="p">(</span><span class="n">client</span><span class="p">:</span> <span class="n">Any</span><span class="p">,</span> <span class="n">config</span><span class="p">:</span> <span class="n">LLMConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Keep OPENAI_ORG_ID and OPENAI_PROJECT_ID, which clients read, for OpenAI."""</span>
-    <span class="k">if</span> <span class="n">client</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">_is_openai_address</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">client_kwargs</span><span class="p">()[</span><span class="s2">"base_url"</span><span class="p">]):</span>
-        <span class="n">client</span><span class="o">.</span><span class="n">organization</span> <span class="o">=</span> <span class="n">client</span><span class="o">.</span><span class="n">project</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="w">    </span><span class="sd">"""Keep OPENAI_ORG_ID and OPENAI_PROJECT_ID, which clients read, for OpenAI.</span>
+
+<span class="sd">    An organization that the config itself gives is for whatever server it names.</span>
+<span class="sd">    """</span>
+    <span class="n">organization</span> <span class="o">=</span> <span class="n">_given_organization</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
+    <span class="n">is_openai</span> <span class="o">=</span> <span class="n">_is_openai_address</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">client_kwargs</span><span class="p">()[</span><span class="s2">"base_url"</span><span class="p">])</span>
+    <span class="k">if</span> <span class="n">client</span> <span class="ow">and</span> <span class="p">(</span><span class="n">organization</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">is_openai</span><span class="p">):</span>  <span class="c1"># a project is one organization's</span>
+        <span class="n">client</span><span class="o">.</span><span class="n">organization</span><span class="p">,</span> <span class="n">client</span><span class="o">.</span><span class="n">project</span> <span class="o">=</span> <span class="n">organization</span><span class="p">,</span> <span class="kc">None</span>
 
 
 <span class="c1"># A shorter key is a placeholder: masking it would only garble the text.</span>
@@ -1004,11 +1045,14 @@ window.runMermaid = runMermaid;</script>
     <span class="n">key</span> <span class="o">=</span> <span class="n">kwargs</span><span class="p">[</span><span class="s2">"api_key"</span><span class="p">]</span> <span class="ow">or</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"OPENAI_API_KEY"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">""</span>
     <span class="n">text</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">error</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">key</span> <span class="o">==</span> <span class="n">_NO_KEY</span><span class="p">:</span>
-        <span class="n">host</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"base_url"</span><span class="p">])</span><span class="o">.</span><span class="n">hostname</span>
-        <span class="k">return</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="se">\n\n</span><span class="s2">No api_key was given for </span><span class="si">{</span><span class="n">host</span><span class="si">}</span><span class="s2">. If it needs one, give it: a "</span>
+        <span class="n">address</span> <span class="o">=</span> <span class="n">urlsplit</span><span class="p">(</span><span class="n">kwargs</span><span class="p">[</span><span class="s2">"base_url"</span><span class="p">])</span>
+        <span class="n">hint</span> <span class="o">=</span> <span class="p">(</span>
+            <span class="sa">f</span><span class="s2">"No api_key was given for </span><span class="si">{</span><span class="n">address</span><span class="o">.</span><span class="n">hostname</span><span class="si">}</span><span class="s2">. If it needs one, give it: a "</span>
             <span class="s2">"key in the environment is used for its own provider's address only."</span>
         <span class="p">)</span>
+        <span class="k">if</span> <span class="n">variable</span> <span class="o">:=</span> <span class="n">_key_variable</span><span class="p">(</span><span class="n">address</span><span class="o">.</span><span class="n">_replace</span><span class="p">(</span><span class="n">scheme</span><span class="o">=</span><span class="s2">"https"</span><span class="p">)</span><span class="o">.</span><span class="n">geturl</span><span class="p">()):</span>
+            <span class="n">hint</span> <span class="o">+=</span> <span class="sa">f</span><span class="s2">" </span><span class="si">{</span><span class="n">variable</span><span class="si">}</span><span class="s2"> is, over https: this address is http."</span>
+        <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">text</span><span class="si">}</span><span class="se">\n\n</span><span class="si">{</span><span class="n">hint</span><span class="si">}</span><span class="s2">"</span>
     <span class="k">return</span> <span class="n">text</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="s2">"***"</span><span class="p">)</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">key</span><span class="p">)</span> <span class="o">&gt;=</span> <span class="n">_MIN_KEY_LENGTH</span> <span class="k">else</span> <span class="n">text</span>
 
 
@@ -1255,6 +1299,7 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"logprobs"</span><span class="p">,</span>
     <span class="s2">"max_completion_tokens"</span><span class="p">,</span>
     <span class="s2">"max_retries"</span><span class="p">,</span>
+    <span class="s2">"max_tokens"</span><span class="p">,</span>
     <span class="s2">"n"</span><span class="p">,</span>
     <span class="s2">"parallel_tool_calls"</span><span class="p">,</span>
     <span class="s2">"presence_penalty"</span><span class="p">,</span>
@@ -1265,9 +1310,11 @@ window.runMermaid = runMermaid;</script>
     <span class="s2">"service_tier"</span><span class="p">,</span>
     <span class="s2">"stop"</span><span class="p">,</span>
     <span class="s2">"streaming"</span><span class="p">,</span>
+    <span class="s2">"temperature"</span><span class="p">,</span>
     <span class="s2">"timeout"</span><span class="p">,</span>
     <span class="s2">"top_k"</span><span class="p">,</span>
     <span class="s2">"top_logprobs"</span><span class="p">,</span>
+    <span class="s2">"top_p"</span><span class="p">,</span>
     <span class="s2">"verbosity"</span><span class="p">,</span>
 <span class="p">}</span>
 <span class="c1"># Stands for a `base_url` that is no address, so that a loaded session says so too.</span>
@@ -1289,19 +1336,25 @@ window.runMermaid = runMermaid;</script>
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_storable_llm_config</span><span class="p">(</span><span class="n">llm_config</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">    </span><span class="sd">"""The fields of an `LLMConfig` as a session file holds them: no credentials."""</span>
-    <span class="n">config</span> <span class="o">=</span> <span class="n">LLMConfig</span><span class="p">(</span><span class="o">**</span><span class="n">llm_config</span><span class="p">)</span>
-    <span class="n">base_url</span> <span class="o">=</span> <span class="n">config</span><span class="o">.</span><span class="n">_given_base_url</span><span class="p">()</span>
-    <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">config</span><span class="o">.</span><span class="n">extra_params</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">_STORABLE_PARAMS</span><span class="p">}</span>
+    <span class="n">extra</span> <span class="o">=</span> <span class="n">llm_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"extra_params"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+    <span class="n">base_url</span> <span class="o">=</span> <span class="n">_given_base_url</span><span class="p">(</span><span class="n">llm_config</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"base_url"</span><span class="p">),</span> <span class="n">extra</span><span class="p">)</span>
+    <span class="n">known</span> <span class="o">=</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">v</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">extra</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">_STORABLE_PARAMS</span><span class="p">}</span>
+    <span class="c1"># A subclass may have more fields than an LLMConfig.</span>
+    <span class="n">own</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="n">llm_config</span><span class="p">[</span><span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">]</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">LLMConfig</span><span class="p">)</span> <span class="k">if</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span> <span class="ow">in</span> <span class="n">llm_config</span>
+    <span class="p">}</span>
+    <span class="n">LLMConfig</span><span class="p">(</span><span class="o">**</span><span class="n">own</span><span class="p">)</span>  <span class="c1"># raises for a record that could not be loaded</span>
     <span class="n">endpoint</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"base_url"</span><span class="p">,</span> <span class="s2">"api_key"</span><span class="p">,</span> <span class="o">*</span><span class="n">_ENDPOINT_ALIASES</span><span class="p">}</span>
-    <span class="k">if</span> <span class="n">others</span> <span class="o">:=</span> <span class="nb">sorted</span><span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">config</span><span class="o">.</span><span class="n">extra_params</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">known</span><span class="p">)</span> <span class="o">-</span> <span class="n">endpoint</span><span class="p">):</span>
+    <span class="n">unsaved</span> <span class="o">=</span> <span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">extra</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">known</span><span class="p">)</span> <span class="o">-</span> <span class="n">endpoint</span><span class="p">)</span> <span class="o">|</span> <span class="p">(</span><span class="nb">set</span><span class="p">(</span><span class="n">llm_config</span><span class="p">)</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="n">own</span><span class="p">))</span>
+    <span class="k">if</span> <span class="n">others</span> <span class="o">:=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">unsaved</span><span class="p">):</span>
         <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"Not saved with the session, as they may hold a credential: </span><span class="si">{</span><span class="n">others</span><span class="si">}</span><span class="s2">. "</span>
             <span class="s2">"Give them again, in the llm_config, when you load it."</span>
         <span class="p">)</span>
     <span class="k">return</span> <span class="p">{</span>
-        <span class="o">**</span><span class="n">llm_config</span><span class="p">,</span>
+        <span class="o">**</span><span class="n">own</span><span class="p">,</span>
         <span class="s2">"api_key"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span>
-        <span class="s2">"base_url"</span><span class="p">:</span> <span class="n">_storable_address</span><span class="p">(</span><span class="n">base_url</span><span class="p">)</span> <span class="k">if</span> <span class="n">base_url</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="s2">"base_url"</span><span class="p">:</span> <span class="kc">None</span> <span class="k">if</span> <span class="n">base_url</span> <span class="ow">is</span> <span class="kc">None</span> <span class="k">else</span> <span class="n">_storable_address</span><span class="p">(</span><span class="n">base_url</span><span class="p">),</span>
         <span class="s2">"extra_params"</span><span class="p">:</span> <span class="n">known</span><span class="p">,</span>
     <span class="p">}</span>
 
@@ -1384,7 +1437,12 @@ window.runMermaid = runMermaid;</script>
             <span class="s2">"snapshots"</span><span class="p">:</span> <span class="p">[</span><span class="n">asdict</span><span class="p">(</span><span class="n">snap</span><span class="p">)</span> <span class="k">for</span> <span class="n">snap</span> <span class="ow">in</span> <span class="n">session</span><span class="o">.</span><span class="n">snapshots</span><span class="p">],</span>
             <span class="s2">"created_at"</span><span class="p">:</span> <span class="n">session</span><span class="o">.</span><span class="n">created_at</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
             <span class="s2">"updated_at"</span><span class="p">:</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">isoformat</span><span class="p">(),</span>
-            <span class="s2">"llm_config"</span><span class="p">:</span> <span class="n">_storable_llm_config</span><span class="p">(</span><span class="n">asdict</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)),</span>
+            <span class="s2">"llm_config"</span><span class="p">:</span> <span class="n">_storable_llm_config</span><span class="p">(</span>
+                <span class="p">{</span>
+                    <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">llm_config</span><span class="p">,</span> <span class="n">f</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
+                    <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">fields</span><span class="p">(</span><span class="n">session</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span>
+                <span class="p">}</span>
+            <span class="p">),</span>
             <span class="s2">"name"</span><span class="p">:</span> <span class="nb">getattr</span><span class="p">(</span><span class="n">session</span><span class="p">,</span> <span class="s2">"name"</span><span class="p">,</span> <span class="kc">None</span><span class="p">),</span>
         <span class="p">}</span>
 
@@ -1418,6 +1476,7 @@ window.runMermaid = runMermaid;</script>
             <span class="n">llm_config</span><span class="o">=</span><span class="n">config</span><span class="p">,</span>
             <span class="n">mode</span><span class="o">=</span><span class="n">OperationMode</span><span class="p">(</span><span class="n">session_data</span><span class="p">[</span><span class="s2">"mode"</span><span class="p">]),</span>
             <span class="n">auto_persist</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>  <span class="c1"># Prevent re-persisting during load</span>
+            <span class="n">data_dir</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">data_dir</span><span class="p">,</span>
             <span class="n">name</span><span class="o">=</span><span class="n">session_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"name"</span><span class="p">),</span>
         <span class="p">)</span>
 
@@ -1429,6 +1488,10 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># Restore history</span>
         <span class="n">session</span><span class="o">.</span><span class="n">_memory</span><span class="o">.</span><span class="n">_turns</span> <span class="o">=</span> <span class="p">[</span>
             <span class="n">Turn</span><span class="p">(</span><span class="o">**</span><span class="n">turn_data</span><span class="p">)</span> <span class="k">for</span> <span class="n">turn_data</span> <span class="ow">in</span> <span class="n">session_data</span><span class="p">[</span><span class="s2">"history"</span><span class="p">]</span>
+        <span class="p">]</span>
+        <span class="n">session</span><span class="o">.</span><span class="n">_snapshots</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">SessionSnapshot</span><span class="p">(</span><span class="o">**</span><span class="n">snapshot</span><span class="p">)</span>
+            <span class="k">for</span> <span class="n">snapshot</span> <span class="ow">in</span> <span class="n">session_data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"snapshots"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
         <span class="p">]</span>
 
         <span class="c1"># Restore optional name</span>
@@ -1705,6 +1768,8 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    'gpt-4'</span>
 <span class="sd">    """</span>
 
+    <span class="n">_data_dir</span><span class="p">:</span> <span class="n">Path</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>  <span class="c1"># also for an object pickled before there was one</span>
+
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span>
         <span class="n">job_info</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
@@ -1750,6 +1815,7 @@ window.runMermaid = runMermaid;</script>
         <span class="c1"># Persistence</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">auto_persist</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="n">auto_persist</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_store</span> <span class="o">=</span> <span class="n">SessionStore</span><span class="p">(</span><span class="n">data_dir</span><span class="o">=</span><span class="n">data_dir</span><span class="p">)</span> <span class="k">if</span> <span class="n">auto_persist</span> <span class="k">else</span> <span class="kc">None</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_data_dir</span> <span class="o">=</span> <span class="n">data_dir</span>
 
         <span class="c1"># Optional human-friendly name for the session</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="n">name</span>
@@ -1907,7 +1973,12 @@ window.runMermaid = runMermaid;</script>
         <span class="p">}</span>
 
         <span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span> <span class="o">=</span> <span class="p">{}</span>
-        <span class="n">result</span> <span class="o">=</span> <span class="n">agent_executor</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="n">result</span> <span class="o">=</span> <span class="n">agent_executor</span><span class="o">.</span><span class="n">invoke</span><span class="p">(</span><span class="n">context</span><span class="p">)</span>
+        <span class="k">except</span> <span class="n">ConfigError</span><span class="p">:</span>
+            <span class="k">raise</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">return</span> <span class="n">FailedReply</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error: </span><span class="si">{</span><span class="n">_error_text</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="bp">self</span><span class="o">.</span><span class="n">llm_config</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">output</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"output"</span><span class="p">)</span> <span class="ow">or</span> <span class="s2">"No response generated"</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span><span class="p">:</span>
             <span class="n">reasons</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_tool_failures</span><span class="o">.</span><span class="n">values</span><span class="p">())</span>
@@ -2238,9 +2309,12 @@ window.runMermaid = runMermaid;</script>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Manually save session to persistent storage.</span>
 
-<span class="sd">        Returns path to saved session file.</span>
+<span class="sd">        Returns path to saved session file. Without a `data_dir`, that is in the one</span>
+<span class="sd">        the session was made with or loaded from, else in the default folder.</span>
 <span class="sd">        """</span>
-        <span class="n">store</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_store</span> <span class="ow">or</span> <span class="n">SessionStore</span><span class="p">(</span><span class="n">data_dir</span><span class="o">=</span><span class="n">data_dir</span><span class="p">)</span>
+        <span class="n">store</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_store</span>
+        <span class="k">if</span> <span class="n">store</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">data_dir</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># an empty store counts as false</span>
+            <span class="n">store</span> <span class="o">=</span> <span class="n">SessionStore</span><span class="p">(</span><span class="n">data_dir</span><span class="o">=</span><span class="n">data_dir</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_data_dir</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">store</span><span class="o">.</span><span class="n">save_session</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span></div>
 
 

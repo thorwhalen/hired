@@ -1177,7 +1177,8 @@ Includes: session_id, name, created_at (iso), n_turns, mode, model
 
 Manually save session to persistent storage.
 
-Returns path to saved session file.
+Returns path to saved session file. Without a `data_dir`, that is in the one
+the session was made with or loaded from, else in the default folder.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)

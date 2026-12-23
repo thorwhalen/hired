@@ -27,3 +27,9 @@ hired.resume\_agent
       SessionStore
       Turn
    
+   .. rubric:: Exceptions
+
+   .. autosummary::
+   
+      ConfigError
+   

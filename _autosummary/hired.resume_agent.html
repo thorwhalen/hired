@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=e072a57b"></script>
+    <script src="../_static/documentation_options.js?v=440a2162"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.50" />
+  <meta name="docsearch:version" content="0.0.51" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -520,6 +520,22 @@ and autonomous operation modes.</p>
 </tbody>
 </table>
 </div>
+<p class="rubric">Exceptions</p>
+<div class="pst-scrollable-table-container"><table class="autosummary longtable table">
+<tbody>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.resume_agent.ConfigError" title="hired.resume_agent.ConfigError"><code class="xref py py-obj docutils literal notranslate"><span class="pre">ConfigError</span></code></a></p></td>
+<td><p>An <code class="code docutils literal notranslate"><span class="pre">LLMConfig</span></code> that names no server to call, or no key for it.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<dl class="py exception">
+<dt class="sig sig-object py" id="hired.resume_agent.ConfigError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.resume_agent.</span></span><span class="sig-name descname"><span class="pre">ConfigError</span></span><a class="reference internal" href="../_modules/hired/resume_agent.html#ConfigError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.resume_agent.ConfigError" title="Link to this definition">#</a></dt>
+<dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ValueError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ValueError</span></code></a></p>
+<p>An <code class="code docutils literal notranslate"><span class="pre">LLMConfig</span></code> that names no server to call, or no key for it.</p>
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="hired.resume_agent.ConversationMemory">
 <span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.resume_agent.</span></span><span class="sig-name descname"><span class="pre">ConversationMemory</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_recent_turns</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">10</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/resume_agent.html#ConversationMemory"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.resume_agent.ConversationMemory" title="Link to this definition">#</a></dt>
@@ -1072,7 +1088,8 @@ The answer is a <code class="code docutils literal notranslate"><span class="pre
 <dt class="sig sig-object py" id="hired.resume_agent.ResumeSession.save">
 <span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data_dir</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/resume_agent.html#ResumeSession.save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.resume_agent.ResumeSession.save" title="Link to this definition">#</a></dt>
 <dd><p>Manually save session to persistent storage.</p>
-<p>Returns path to saved session file.</p>
+<p>Returns path to saved session file. Without a <code class="code docutils literal notranslate"><span class="pre">data_dir</span></code>, that is in the one
+the session was made with or loaded from, else in the default folder.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/pathlib.html#pathlib.Path" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Path</span></code></a></span></p>
@@ -1322,6 +1339,7 @@ or set the provider’s environment variable.</p>
   </div>
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.ConfigError"><code class="docutils literal notranslate"><span class="pre">ConfigError</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.ConversationMemory"><code class="docutils literal notranslate"><span class="pre">ConversationMemory</span></code></a><ul class="nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.ConversationMemory.add_turn"><code class="docutils literal notranslate"><span class="pre">ConversationMemory.add_turn()</span></code></a></li>
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.resume_agent.ConversationMemory.get_all_turns"><code class="docutils literal notranslate"><span class="pre">ConversationMemory.get_all_turns()</span></code></a></li>

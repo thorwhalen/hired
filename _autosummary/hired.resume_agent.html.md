@@ -33,6 +33,17 @@ Architecture follows supervisor-worker pattern with:
 | [`SessionStore`](#hired.resume_agent.SessionStore)(\*[, data_dir])                       | Manages automatic persistence of resume sessions.                           |
 | [`Turn`](#hired.resume_agent.Turn)(role, content[, timestamp, metadata])         | A single conversation turn.                                                 |
 
+### Exceptions
+
+| [`ConfigError`](#hired.resume_agent.ConfigError)   | An `LLMConfig` that names no server to call, or no key for it.   |
+|----------------------------------------------------------------|------------------------------------------------------------------|
+
+### *exception* hired.resume_agent.ConfigError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+An `LLMConfig` that names no server to call, or no key for it.
+
 ### *class* hired.resume_agent.ConversationMemory(`*`, max_recent_turns=10)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
@@ -458,7 +469,8 @@ Includes: session_id, name, created_at (iso), n_turns, mode, model
 
 Manually save session to persistent storage.
 
-Returns path to saved session file.
+Returns path to saved session file. Without a `data_dir`, that is in the one
+the session was made with or loaded from, else in the default folder.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)

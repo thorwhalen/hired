@@ -204,7 +204,7 @@ LLMConfig(
 
 The key comes from `api_key`, or from the provider’s environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`) when the address is that provider’s own. For any other `base_url`, a gateway included, give the `api_key`; a server that needs none takes the call without it.
 
-Saved sessions hold no credentials: give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`. Of the `extra_params`, the usual model settings are saved, and a warning names the others. Sessions from the older folder, `~/.cache/hired/resume_agent_sessions`, are copied to the current one; the older folder is left as it is, so delete it when you no longer need it.
+Sessions saved from version 0.0.47 on hold no credentials (an older file in a folder of your own, `data_dir`, keeps its key until the session is saved again): give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`. Of the `extra_params`, the usual model settings are saved, and a warning names the others. Sessions from the older folder, `~/.cache/hired/resume_agent_sessions`, are copied to the current one on the first start only; the older folder is left as it is, so delete it when you no longer need it.
 
 ## 2. Manual Mode: Interactive Resume Building
 

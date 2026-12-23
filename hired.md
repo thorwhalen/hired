@@ -1,4 +1,4 @@
-> built 2026-12-23 12:14 UTC from 57e4184 (main) · hired 0.0.50. Details: build_info.json
+> built 2026-12-23 12:18 UTC from e142f32 (main) · hired 0.0.51. Details: build_info.json
 
 # index.html.md
 
@@ -208,7 +208,7 @@ LLMConfig(
 
 The key comes from `api_key`, or from the provider’s environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`) when the address is that provider’s own. For any other `base_url`, a gateway included, give the `api_key`; a server that needs none takes the call without it.
 
-Saved sessions hold no credentials: give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`. Of the `extra_params`, the usual model settings are saved, and a warning names the others. Sessions from the older folder, `~/.cache/hired/resume_agent_sessions`, are copied to the current one; the older folder is left as it is, so delete it when you no longer need it.
+Sessions saved from version 0.0.47 on hold no credentials (an older file in a folder of your own, `data_dir`, keeps its key until the session is saved again): give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`. Of the `extra_params`, the usual model settings are saved, and a warning names the others. Sessions from the older folder, `~/.cache/hired/resume_agent_sessions`, are copied to the current one on the first start only; the older folder is left as it is, so delete it when you no longer need it.
 
 ## 2. Manual Mode: Interactive Resume Building
 
@@ -1471,7 +1471,8 @@ Includes: session_id, name, created_at (iso), n_turns, mode, model
 
 Manually save session to persistent storage.
 
-Returns path to saved session file.
+Returns path to saved session file. Without a `data_dir`, that is in the one
+the session was made with or loaded from, else in the default folder.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
@@ -6588,6 +6589,17 @@ Architecture follows supervisor-worker pattern with:
 | [`SessionStore`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.SessionStore)(\*[, data_dir])                       | Manages automatic persistence of resume sessions.                           |
 | [`Turn`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.Turn)(role, content[, timestamp, metadata])         | A single conversation turn.                                                 |
 
+### Exceptions
+
+| [`ConfigError`](_autosummary/hired.resume_agent.html.md#hired.resume_agent.ConfigError)   | An `LLMConfig` that names no server to call, or no key for it.   |
+|----------------------------------------------------------------|------------------------------------------------------------------|
+
+### *exception* hired.resume_agent.ConfigError
+
+Bases: [`ValueError`](https://docs.python.org/3/builtins/exceptions.html#ValueError)
+
+An `LLMConfig` that names no server to call, or no key for it.
+
 ### *class* hired.resume_agent.ConversationMemory(`*`, max_recent_turns=10)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
@@ -7013,7 +7025,8 @@ Includes: session_id, name, created_at (iso), n_turns, mode, model
 
 Manually save session to persistent storage.
 
-Returns path to saved session file.
+Returns path to saved session file. Without a `data_dir`, that is in the one
+the session was made with or loaded from, else in the default folder.
 
 * **Return type:**
   [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)
@@ -9938,16 +9951,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 12:14 UTC** from commit 57e4184 on branch main, for **hired 0.0.50** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:18 UTC** from commit e142f32 on branch main, for **hired 0.0.51** (from pyproject.toml).
 
-#### NOTE
-Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
+#### WARNING
+The documentation and the package may be misaligned:
+
+- The documented version (0.0.51) is behind the latest release on PyPI (0.0.52): `pip install hired` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 57e4184957aa6880b52dc54318cd52c3c3dcf633 |
+| Commit              | e142f3220f9152cb290f1f5dab553d8e62c9d9e5 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9958,9 +9973,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51329210548                                                                   |
+| Run          | 51329914418                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 57e4184957aa6880b52dc54318cd52c3c3dcf633 (in the history of the built commit) |
+| Event commit | e142f3220f9152cb290f1f5dab553d8e62c9d9e5 (in the history of the built commit) |
 
 ## Tools
 
@@ -9985,13 +10000,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.50, the same as the documented version.
+Latest release: 0.0.52, newer than the documented version (0.0.51).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 57e4184957aa6880b52dc54318cd52c3c3dcf633
+git checkout e142f3220f9152cb290f1f5dab553d8e62c9d9e5
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
