@@ -190,6 +190,15 @@ candidate_info = """
 llm_config = LLMConfig(model="gpt-4-turbo")
 ```
 
+Every call goes to the server the config names. For another provider, give `provider` (`"anthropic"`, `"together"` and `"ollama"` are known) or any OpenAI-compatible `base_url`:
+
+```python
+LLMConfig(model="llama3", provider="ollama")  # http://localhost:11434
+LLMConfig(model="my-model", provider="mine", base_url="https://llm.example/v1", api_key=...)
+```
+
+The key comes from `api_key` or the provider's environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `TOGETHER_API_KEY`). Saved sessions hold no credentials: give the key again when you load one, `ResumeSession.load(session_id, llm_config=llm_config)`.
+
 ### 2. Manual Mode: Interactive Resume Building
 
 In manual mode, you have direct control over the resume creation process. You can chat with the `ResumeSession` to expand on your achievements, distill verbose descriptions into impactful bullet points, or analyze how your experience matches the job. This is useful for users who want to guide the AI step-by-step and retain full control.
