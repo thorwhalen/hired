@@ -269,6 +269,8 @@ def _mk_openai_client(config: LLMConfig) -> Any:
     kwargs = config.client_kwargs()
     try:
         client = OpenAI(**kwargs, **account)
+    except ImportError:
+        raise
     except Exception as e:  # for instance, no key was given
         raise ConfigError(str(e)) from e
     _clear_openai_account(client, config)
