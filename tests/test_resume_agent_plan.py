@@ -165,3 +165,119 @@ def test_a_failed_chat_is_still_text_and_can_be_saved(session, replies, tmp_path
     session.save(data_dir=tmp_path)
     loaded = ResumeSession.load(session.session_id, data_dir=tmp_path)
     assert loaded.history[-1].content == "Error: no connection"
+
+
+def test_an_empty_answer_fails_the_plan(session, replies):
+    replies += ["the needs", None]
+    agent = ResumeExpertAgent()
+    result = agent.execute_plan(session, agent.propose_plan(session))
+    assert result["success"] is False and "no answer" in result["error"]
+
+
+def test_a_session_without_a_state_can_run_a_plan():
+    class Chat:
+        mode = None
+
+        def chat(self, message):
+            return "a resume"
+
+        def switch_mode(self, mode):
+            self.mode = mode
+
+    agent = ResumeExpertAgent()
+    assert agent.execute_plan(Chat(), agent.propose_plan(None))["resume"] == "a resume"
+
+
+# Through LangChain, replaced here by a stand-in whose agent does what a test says.
+
+
+@pytest.fixture
+def act(monkeypatch, replies):
+    """The agent's moves, one per chat: functions of its tools (by name) that answer."""
+    moves = []
+
+    class AgentExecutor:
+        def __init__(self, *, tools, **_):
+            self.tools = types.SimpleNamespace(**{t.__name__: t for t in tools})
+
+        def invoke(self, context):
+            return {"output": moves.pop(0)(self.tools)}
+
+    parts = {
+        "langchain_openai": {"ChatOpenAI": lambda **_: types.SimpleNamespace()},
+        "langchain": {},
+        "langchain.agents": {
+            "AgentExecutor": AgentExecutor,
+            "create_tool_calling_agent": lambda llm, tools, prompt: None,
+        },
+        "langchain_core": {},
+        "langchain_core.prompts": {
+            "ChatPromptTemplate": types.SimpleNamespace(from_messages=list)
+        },
+        "langchain_core.tools": {"tool": lambda function: function},
+    }
+    for name, attributes in parts.items():
+        module = types.ModuleType(name)
+        vars(module).update(attributes)
+        monkeypatch.setitem(sys.modules, name, module)
+    return moves
+
+
+def _writes(tools):
+    tools.generate_resume_section("resume")
+    return "I wrote the resume."
+
+
+def _says(text):
+    return lambda tools: text
+
+
+WRITING = Plan(
+    [
+        PlanStep("draft", "generate_draft", "d"),
+        PlanStep("refine", "refine", "d", dependencies=["draft"]),
+    ],
+    rationale="r",
+)
+
+
+def test_the_last_text_written_is_the_resume(session, replies, act):
+    agent = ResumeExpertAgent()
+    act += [_writes, _says("REFINED")]
+    replies += ["DRAFT 1"]
+    assert agent.execute_plan(session, WRITING)["resume"] == "REFINED"
+    act += [_says("spoken draft"), _writes]
+    replies += ["DRAFT 2"]
+    assert agent.execute_plan(session, WRITING)["resume"] == "DRAFT 2"
+
+
+@pytest.mark.parametrize(
+    "use",
+    [
+        lambda tools: tools.generate_resume_section("resume"),
+        lambda tools: tools.expand_bullet_point("led a team"),
+        lambda tools: tools.distill_text("led a very large team"),
+        lambda tools: tools.search_company_info("Acme"),
+        lambda tools: tools.find_skill_matches("python", "python"),
+    ],
+)
+def test_a_tool_whose_call_failed_fails_the_step(session, replies, act, use):
+    before = session.state.snapshot()
+    act += [lambda tools: f"Here it is: {use(tools)}"]
+    replies += [RuntimeError("no connection")]
+    result = ResumeExpertAgent().execute_plan(session, WRITING)
+    assert result["success"] is False and "no connection" in result["error"]
+    assert session.state.snapshot() == before
+
+
+def test_a_tool_that_works_the_second_time_is_no_failure(session, replies, act):
+    act += [lambda tools: (_writes(tools), _writes(tools))[1]]
+    replies += [RuntimeError("no connection"), "DRAFT"]
+    assert session.chat("write it") == "I wrote the resume."
+    assert session.state["drafts"]["resume"] == "DRAFT"
+
+
+@pytest.mark.parametrize("output", [None, "", "Agent stopped due to max iterations."])
+def test_an_agent_that_gave_up_fails_the_step(session, act, output):
+    act += [_says(output)]
+    assert isinstance(session.chat("write it"), FailedReply)
