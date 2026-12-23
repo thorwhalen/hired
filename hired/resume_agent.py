@@ -21,11 +21,16 @@ from typing import (
 from collections.abc import Iterable, Iterator, MutableMapping, Callable
 from datetime import datetime
 from enum import Enum
+from functools import cached_property
 from pathlib import Path
+from urllib.parse import SplitResult, urlsplit, urlunsplit
 import json
 import hashlib
+import os
 import pickle
 import copy
+import tempfile
+import warnings
 
 
 # Storage root unification (see misc/docs/DESIGN.md §4). Sessions now live under
@@ -34,13 +39,55 @@ import copy
 LEGACY_SESSION_DATA_PATH = Path.home() / ".cache" / "hired" / "resume_agent_sessions"
 
 
+# Left in the session dir once it has been brought to the current form, so that a
+# session deleted since is not brought back. It names the files still to do.
+_MIGRATED_MARKER = ".migrated"
+
+
 def _default_session_dir() -> Path:
     """Canonical session dir, migrating the legacy ~/.cache/hired/ dir once."""
-    from hired.persistence.base import app_data_dir, migrate_legacy
+    from hired.persistence.base import app_data_dir
 
-    target = Path(app_data_dir("resume_agent_sessions"))
-    migrate_legacy(LEGACY_SESSION_DATA_PATH, target)
+    target = Path(app_data_dir("resume_agent_sessions", make=False))
+    _migrate_legacy_sessions(LEGACY_SESSION_DATA_PATH, target)
     return target
+
+
+def _migrate_legacy_sessions(legacy: Path, target: Path) -> None:
+    """Bring ``target``'s sessions, and the ``legacy`` ones it lacks, to the current form.
+
+    ``legacy`` is left as it is. A session that cannot be read or written is left in
+    place with a warning; when the cause is the disk, the next start tries it again.
+    """
+    marker = target / _MIGRATED_MARKER
+    if marker.exists():
+        names = marker.read_text(encoding="utf-8").splitlines()
+    else:
+        names = sorted(
+            {file.name for d in (target, legacy) for file in d.glob("*.pkl")}
+        )
+    if not names:
+        return
+    target.mkdir(parents=True, exist_ok=True)
+    left = []
+    for name in names:
+        file = next((d / name for d in (target, legacy) if (d / name).exists()), None)
+        if file is None:
+            continue
+        try:
+            session_data = pickle.loads(file.read_bytes())
+            session_data["llm_config"] = _storable_llm_config(
+                session_data["llm_config"]
+            )
+            _write_session_data(target, file.stem, session_data)
+        except Exception as e:
+            if isinstance(e, OSError):
+                left.append(name)
+            warnings.warn(f"Session file not migrated, left in place: {file} ({e!r})")
+    try:
+        _write_private(marker, "\n".join(left).encode())
+    except OSError as e:
+        warnings.warn(f"Could not write {marker}: {e!r}")
 
 
 # ============================================================================
@@ -55,10 +102,58 @@ class OperationMode(Enum):
     AUTO = "auto"
 
 
+# Providers with an OpenAI-compatible server: its address, and the environment
+# variable that holds its key. Any other provider works when given its `base_url`.
+PROVIDER_ENDPOINTS: dict[str, tuple[str, str | None]] = {
+    "openai": ("https://api.openai.com/v1", "OPENAI_API_KEY"),
+    "anthropic": ("https://api.anthropic.com/v1/", "ANTHROPIC_API_KEY"),
+    "together": ("https://api.together.xyz/v1", "TOGETHER_API_KEY"),
+    "ollama": ("http://localhost:11434/v1", None),
+}
+# The OpenAI client insists on a key; servers that need none ignore this one.
+_NO_KEY = "no-key"
+# What LangChain also calls the two values of `LLMConfig.client_kwargs`.
+_ENDPOINT_ALIASES = {"openai_api_key", "openai_api_base"}
+
+
+def _key_variable(base_url: str) -> str | None:
+    """The environment variable whose key belongs to an address, if there is one.
+
+    >>> _key_variable("https://eu.api.openai.com/v1")
+    'OPENAI_API_KEY'
+    >>> _key_variable("https://api.openai.com.llm.example/v1")
+    """
+    address = urlsplit(base_url)
+    if address.scheme == "https":
+        for url, variable in PROVIDER_ENDPOINTS.values():
+            host = urlsplit(url).hostname
+            if variable and f".{address.hostname}".endswith(f".{host}"):
+                return variable
+    return None
+
+
+def _split_address(base_url: str) -> SplitResult | None:
+    """The parts of an http(s) address, or None when it is not one."""
+    try:
+        address = urlsplit(base_url)
+        address.port  # raises on a bad one
+    except ValueError:
+        return None
+    return address if address.scheme in ("http", "https") and address.hostname else None
+
+
+def _is_openai_address(base_url: str | None) -> bool:
+    """Whether calls go to OpenAI itself (None: the client's own default)."""
+    return not base_url or _key_variable(base_url) == "OPENAI_API_KEY"
+
+
 @dataclass
 class LLMConfig:
     """
     Configuration for LLM model selection and parameters.
+
+    Every call goes to the server that `provider` and `base_url` name (see
+    `client_kwargs`). `api_key` is never saved with a session, nor shown.
 
     >>> config = LLMConfig(model="gpt-4", temperature=0.7)
     >>> config.model
@@ -70,9 +165,51 @@ class LLMConfig:
     max_tokens: int | None = None
     top_p: float = 1.0
     provider: str = "openai"  # "openai", "anthropic", "together", etc.
-    api_key: str | None = None
+    api_key: str | None = field(default=None, repr=False)
     base_url: str | None = None
-    extra_params: dict[str, Any] = field(default_factory=dict)
+    extra_params: dict[str, Any] = field(default_factory=dict, repr=False)
+
+    def client_kwargs(self) -> dict[str, str | None]:
+        """The `api_key` and `base_url` for an OpenAI-compatible client.
+
+        The address decides the key: without an `api_key`, a provider's environment
+        variable is read for that provider's own address only. Both are None when the
+        config names neither: the client then uses its own defaults (OPENAI_API_KEY
+        and OPENAI_BASE_URL).
+
+        >>> LLMConfig("llama3", provider="ollama").client_kwargs()["base_url"]
+        'http://localhost:11434/v1'
+        """
+        extra = self.extra_params
+        api_key = extra.get("api_key") or extra.get("openai_api_key") or self.api_key
+        base_url = self._given_base_url()
+        provider = self.provider.lower()
+        if not base_url:
+            if provider == "openai":
+                return {"api_key": api_key, "base_url": None}
+            if provider not in PROVIDER_ENDPOINTS:
+                raise ValueError(
+                    f"No known address for provider {self.provider!r}: give its "
+                    f"base_url, or use one of {list(PROVIDER_ENDPOINTS)}"
+                )
+            base_url, _ = PROVIDER_ENDPOINTS[provider]
+        address = _split_address(base_url)
+        if address is None:
+            raise ValueError("The base_url is not an http(s) address: give another one")
+        if provider == "ollama" and not address.path.strip("/"):
+            base_url = base_url.rstrip("/") + "/v1"
+        if not api_key:
+            variable = _key_variable(base_url)
+            api_key = os.environ.get(variable) if variable else _NO_KEY
+            if not api_key:
+                raise ValueError(
+                    f"No key for {address.hostname}: give an api_key, or set {variable}"
+                )
+        return {"api_key": api_key, "base_url": base_url}
+
+    def _given_base_url(self) -> str | None:
+        extra = self.extra_params
+        return extra.get("base_url") or extra.get("openai_api_base") or self.base_url
 
     def to_langchain_kwargs(self) -> dict[str, Any]:
         """Convert to LangChain model kwargs."""
@@ -83,11 +220,10 @@ class LLMConfig:
         }
         if self.max_tokens:
             kwargs["max_tokens"] = self.max_tokens
-        if self.api_key:
-            kwargs["api_key"] = self.api_key
-        if self.base_url:
-            kwargs["base_url"] = self.base_url
-        kwargs.update(self.extra_params)
+        kwargs.update(
+            {k: v for k, v in self.extra_params.items() if k not in _ENDPOINT_ALIASES}
+        )
+        kwargs.update({k: v for k, v in self.client_kwargs().items() if v})
         return kwargs
 
     def to_dspy_lm(self) -> Any:
@@ -96,6 +232,49 @@ class LLMConfig:
         # import dspy
         # return dspy.LM(model=self.model, **self.to_langchain_kwargs())
         pass
+
+
+def _mk_openai_client(config: LLMConfig) -> Any:
+    """The client for ``config``'s server."""
+    from openai import OpenAI  # lazy: optional dependency
+
+    client = OpenAI(**config.client_kwargs())
+    _clear_openai_account(client, config)
+    return client
+
+
+def _mk_langchain_llm(config: LLMConfig) -> Any:
+    """The LangChain model for ``config``'s server."""
+    from langchain_openai import ChatOpenAI  # lazy: optional dependency
+
+    llm = ChatOpenAI(**config.to_langchain_kwargs())
+    for name in ("root_client", "root_async_client"):
+        _clear_openai_account(getattr(llm, name, None), config)
+    return llm
+
+
+def _clear_openai_account(client: Any, config: LLMConfig) -> None:
+    """Keep OPENAI_ORG_ID and OPENAI_PROJECT_ID, which clients read, for OpenAI."""
+    if client and not _is_openai_address(config.client_kwargs()["base_url"]):
+        client.organization = client.project = None
+
+
+# A shorter key is a placeholder: masking it would only garble the text.
+_MIN_KEY_LENGTH = 8
+
+
+def _error_text(error: Exception, config: LLMConfig) -> str:
+    """What a failed call says: without the key, and with a hint when none was given."""
+    kwargs = config.client_kwargs()
+    key = kwargs["api_key"] or os.environ.get("OPENAI_API_KEY") or ""
+    text = str(error)
+    if key == _NO_KEY:
+        host = urlsplit(kwargs["base_url"]).hostname
+        return (
+            f"{text}\n\nNo api_key was given for {host}. If it needs one, give it: a "
+            "key in the environment is used for its own provider's address only."
+        )
+    return text.replace(key, "***") if len(key) >= _MIN_KEY_LENGTH else text
 
 
 class LLMProvider(Protocol):
@@ -286,11 +465,96 @@ class Plan:
 # ============================================================================
 
 
+# The `extra_params` a session file holds. Any other may be, or hold, a credential.
+_STORABLE_PARAMS = {
+    "frequency_penalty",
+    "logit_bias",
+    "logprobs",
+    "max_completion_tokens",
+    "max_retries",
+    "n",
+    "parallel_tool_calls",
+    "presence_penalty",
+    "reasoning_effort",
+    "request_timeout",
+    "response_format",
+    "seed",
+    "service_tier",
+    "stop",
+    "streaming",
+    "timeout",
+    "top_k",
+    "top_logprobs",
+    "verbosity",
+}
+# Stands for a `base_url` that is no address, so that a loaded session says so too.
+_UNUSABLE_ADDRESS = "(not an address)"
+
+
+def _storable_address(base_url: str) -> str:
+    """The address without user, password, query and fragment.
+
+    >>> _storable_address("https://me:pw@llm.example:8443/v1?api_key=x")
+    'https://llm.example:8443/v1'
+    """
+    address = _split_address(base_url)
+    if address is None:
+        return _UNUSABLE_ADDRESS
+    host = address.netloc.rpartition("@")[-1]
+    return urlunsplit((address.scheme, host, address.path, "", ""))
+
+
+def _storable_llm_config(llm_config: dict[str, Any]) -> dict[str, Any]:
+    """The fields of an `LLMConfig` as a session file holds them: no credentials."""
+    config = LLMConfig(**llm_config)
+    base_url = config._given_base_url()
+    known = {k: v for k, v in config.extra_params.items() if k in _STORABLE_PARAMS}
+    endpoint = {"base_url", "api_key", *_ENDPOINT_ALIASES}
+    if others := sorted(set(config.extra_params) - set(known) - endpoint):
+        warnings.warn(
+            f"Not saved with the session, as they may hold a credential: {others}. "
+            "Give them again, in the llm_config, when you load it."
+        )
+    return {
+        **llm_config,
+        "api_key": None,
+        "base_url": _storable_address(base_url) if base_url else None,
+        "extra_params": known,
+    }
+
+
+def _write_private(path: Path, content: bytes) -> None:
+    """Write a file whole or not at all, readable by its owner only."""
+    handle, part = tempfile.mkstemp(dir=path.parent, prefix=".", suffix=".part")
+    try:
+        with os.fdopen(handle, "wb") as f:
+            f.write(content)
+        os.replace(part, path)
+    finally:
+        Path(part).unlink(missing_ok=True)
+
+
+def _write_session_data(
+    data_dir: Path, session_id: str, session_data: dict[str, Any]
+) -> Path:
+    """Write both files of a session; return the path of the one that is loaded."""
+    session_file = data_dir / f"{session_id}.pkl"
+    # Pickle for full object support, JSON for human readability and listing. Both
+    # are made before either is written, and the one that counts comes last.
+    pickled = pickle.dumps(session_data)
+    json_text = json.dumps(session_data, indent=2, default=str)
+    _write_private(data_dir / f"{session_id}.json", json_text.encode())
+    _write_private(session_file, pickled)
+    return session_file
+
+
 class SessionStore(MutableMapping[str, Any]):
     """
     Manages automatic persistence of resume sessions.
 
-    Sessions are saved after each chat turn to enable recovery and history.
+    Sessions are saved after each chat turn to enable recovery and history. No
+    credential is saved: pass `llm_config` to `load_session` to give one again,
+    or set the provider's environment variable.
 
     >>> store = SessionStore()
     >>> store.data_dir.name
@@ -322,9 +586,6 @@ class SessionStore(MutableMapping[str, Any]):
 
         Returns path to saved session file.
         """
-        session_id = session.session_id
-        session_file = self.data_dir / f"{session_id}.pkl"
-
         # Create serializable session data
         session_data = {
             "session_id": session.session_id,
@@ -336,20 +597,11 @@ class SessionStore(MutableMapping[str, Any]):
             "snapshots": [asdict(snap) for snap in session.snapshots],
             "created_at": session.created_at.isoformat(),
             "updated_at": datetime.now().isoformat(),
-            "llm_config": asdict(session.llm_config),
+            "llm_config": _storable_llm_config(asdict(session.llm_config)),
             "name": getattr(session, "name", None),
         }
 
-        # Save with pickle for full object support
-        with open(session_file, "wb") as f:
-            pickle.dump(session_data, f)
-
-        # Also save JSON version for human readability
-        json_file = self.data_dir / f"{session_id}.json"
-        with open(json_file, "w") as f:
-            json.dump(session_data, f, indent=2, default=str)
-
-        return session_file
+        return _write_session_data(self.data_dir, session.session_id, session_data)
 
     def load_session(
         self, session_id: str, *, llm_config: LLMConfig | None = None
@@ -500,10 +752,15 @@ class ConversationMemory:
         self._max_recent_turns = max_recent_turns
         self._summary: str | None = None
 
-    def add_turn(self, role: str, content: str, **metadata: Any) -> None:
-        """Add a conversation turn."""
+    def add_turn(self, role: str, content: str, **metadata: Any) -> Turn:
+        """Add a conversation turn, and return it."""
         turn = Turn(role=role, content=content, metadata=metadata)
         self._turns.append(turn)
+        return turn
+
+    def remove_turn(self, turn: Turn) -> None:
+        """Take one turn, as `add_turn` returned it, out of the history."""
+        self._turns = [t for t in self._turns if t is not turn]
 
     def get_recent_turns(self, n: int | None = None) -> list[Turn]:
         """Get the n most recent turns (defaults to max_recent_turns)."""
@@ -572,6 +829,11 @@ class SessionState:
 # ============================================================================
 # Core Session Manager
 # ============================================================================
+
+
+_INSTALL_HINT = (
+    "To use AI agents, install: pip install langchain langchain-openai openai"
+)
 
 
 class ResumeSession:
@@ -721,13 +983,17 @@ produce high-quality results."""
         Automatically persists session after each turn if auto_persist enabled.
         """
         # Add user message to history
-        self._memory.add_turn("user", user_message)
+        user_turn = self._memory.add_turn("user", user_message)
 
         # Create snapshot before processing
         self._create_snapshot()
 
         # Route to supervisor agent for processing
-        assistant_response = self._process_with_supervisor(user_message)
+        try:
+            assistant_response = self._process_with_supervisor(user_message)
+        except BaseException:
+            self._memory.remove_turn(user_turn)  # so that asking again asks once
+            raise
 
         # Add assistant response to history
         self._memory.add_turn("assistant", assistant_response)
@@ -745,7 +1011,7 @@ produce high-quality results."""
         Supervisor analyzes instruction and routes to appropriate worker agents.
         """
         try:
-            from langchain_openai import ChatOpenAI
+            import langchain_openai  # noqa: F401
             from langchain.agents import AgentExecutor, create_tool_calling_agent
             from langchain_core.prompts import ChatPromptTemplate
             from langchain_core.tools import tool
@@ -753,7 +1019,7 @@ produce high-quality results."""
             return self._fallback_processing(instruction)
 
         # Initialize LLM with session config
-        llm = ChatOpenAI(**self.llm_config.to_langchain_kwargs())
+        llm = _mk_langchain_llm(self.llm_config)
 
         # Define tools for the supervisor
         tools = self._create_supervisor_tools()
@@ -790,10 +1056,11 @@ produce high-quality results."""
         Uses direct LLM call without agent framework.
         """
         try:
-            from openai import OpenAI
+            client = _mk_openai_client(self.llm_config)
+        except ImportError as e:
+            return f"Error: {e}\n\n{_INSTALL_HINT}"
 
-            client = OpenAI(api_key=self.llm_config.api_key)
-
+        try:
             messages = [
                 {"role": "system", "content": self._system_prompt},
                 {"role": "system", "content": f"Job Info:\n{self.job_info}"},
@@ -820,7 +1087,7 @@ produce high-quality results."""
             return response.choices[0].message.content
 
         except Exception as e:
-            return f"Error: {e}\n\nTo use AI agents, install: pip install langchain langchain-openai openai"
+            return f"Error: {_error_text(e, self.llm_config)}"
 
     def _create_supervisor_tools(self) -> list:
         """Create tools for supervisor agent."""
@@ -992,10 +1259,11 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
     def _generate_with_llm(self, prompt: str) -> str:
         """Generate response using configured LLM."""
         try:
-            from openai import OpenAI
+            client = _mk_openai_client(self.llm_config)
+        except ImportError as e:
+            return f"Error generating content: {e}"
 
-            client = OpenAI(api_key=self.llm_config.api_key)
-
+        try:
             response = client.chat.completions.create(
                 model=self.llm_config.model,
                 messages=[{"role": "user", "content": prompt}],
@@ -1005,7 +1273,7 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 
             return response.choices[0].message.content
         except Exception as e:
-            return f"Error generating content: {e}"
+            return f"Error generating content: {_error_text(e, self.llm_config)}"
 
     def _create_snapshot(self) -> None:
         """Create and store session snapshot."""
@@ -1118,25 +1386,27 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 # ============================================================================
 
 
-class ExpansionAgent:
+class _WorkerAgent:
+    """What the worker agents share: a config, and the client made from it on use."""
+
+    def __init__(self, *, llm_config: LLMConfig | None = None) -> None:
+        self.llm_config: LLMConfig = llm_config or LLMConfig(model="gpt-3.5-turbo")
+
+    @cached_property
+    def _llm(self) -> Any | None:
+        """The client, or None when `openai` is not installed."""
+        try:
+            return _mk_openai_client(self.llm_config)
+        except ImportError:
+            return None
+
+
+class ExpansionAgent(_WorkerAgent):
     """
     Expands brief bullet points into detailed achievement descriptions.
 
     Uses DSPy-optimized prompts for consistent, high-quality expansions.
     """
-
-    def __init__(self, *, llm_config: LLMConfig | None = None) -> None:
-        self.llm_config: LLMConfig = llm_config or LLMConfig(model="gpt-3.5-turbo")
-        self._llm = self._init_llm()
-
-    def _init_llm(self):
-        """Initialize LLM provider."""
-        try:
-            from openai import OpenAI
-
-            return OpenAI(api_key=self.llm_config.api_key)
-        except ImportError:
-            return None
 
     def expand(
         self,
@@ -1180,28 +1450,15 @@ Expanded description:"""
             )
             return response.choices[0].message.content.strip()
         except Exception as e:
-            return f"[EXPANSION ERROR: {e}] {brief_text}"
+            return f"[EXPANSION ERROR: {_error_text(e, self.llm_config)}] {brief_text}"
 
 
-class DistillationAgent:
+class DistillationAgent(_WorkerAgent):
     """
     Distills verbose text into concise, impactful statements.
 
     Uses DSPy-optimized prompts with metrics for conciseness and clarity.
     """
-
-    def __init__(self, *, llm_config: LLMConfig | None = None) -> None:
-        self.llm_config: LLMConfig = llm_config or LLMConfig(model="gpt-3.5-turbo")
-        self._llm = self._init_llm()
-
-    def _init_llm(self):
-        """Initialize LLM provider."""
-        try:
-            from openai import OpenAI
-
-            return OpenAI(api_key=self.llm_config.api_key)
-        except ImportError:
-            return None
 
     def distill(
         self,
@@ -1249,28 +1506,15 @@ Distilled version:"""
             )
             return response.choices[0].message.content.strip()
         except Exception as e:
-            return f"[DISTILLATION ERROR: {e}] {verbose_text[:50]}..."
+            return f"[DISTILLATION ERROR: {_error_text(e, self.llm_config)}] {verbose_text[:50]}..."
 
 
-class MatchingAgent:
+class MatchingAgent(_WorkerAgent):
     """
     Performs semantic matching between candidate info and job requirements.
 
     Uses embedding-based similarity and cross-encoder reranking.
     """
-
-    def __init__(self, *, llm_config: LLMConfig | None = None) -> None:
-        self.llm_config: LLMConfig = llm_config or LLMConfig(model="gpt-3.5-turbo")
-        self._llm = self._init_llm()
-
-    def _init_llm(self):
-        """Initialize LLM for matching analysis."""
-        try:
-            from openai import OpenAI
-
-            return OpenAI(api_key=self.llm_config.api_key)
-        except ImportError:
-            return None
 
     def find_matches(
         self, candidate_text: str, job_requirements: str
@@ -1322,32 +1566,19 @@ Format as JSON array:
 
         except Exception as e:
             yield {
-                "candidate_snippet": f"Error: {e}",
+                "candidate_snippet": f"Error: {_error_text(e, self.llm_config)}",
                 "job_requirement": "N/A",
                 "score": 0.0,
                 "model": self.llm_config.model,
             }
 
 
-class SearchAgent:
+class SearchAgent(_WorkerAgent):
     """
     Performs web searches to expand context about companies, technologies, etc.
 
     Integrates with search APIs to gather relevant information.
     """
-
-    def __init__(self, *, llm_config: LLMConfig | None = None) -> None:
-        self.llm_config: LLMConfig = llm_config or LLMConfig(model="gpt-3.5-turbo")
-        self._llm = self._init_llm()
-
-    def _init_llm(self):
-        """Initialize LLM for summarizing search results."""
-        try:
-            from openai import OpenAI
-
-            return OpenAI(api_key=self.llm_config.api_key)
-        except ImportError:
-            return None
 
     def search(self, query: str, *, result_count: int = 5) -> Iterable[dict[str, Any]]:
         """
@@ -1393,7 +1624,7 @@ Focus on information relevant for a job candidate researching this company/topic
         except Exception as e:
             yield {
                 "title": f"Search for: {query}",
-                "snippet": f"Error performing search: {e}",
+                "snippet": f"Error performing search: {_error_text(e, self.llm_config)}",
                 "url": "https://example.com",
                 "model": self.llm_config.model,
             }
