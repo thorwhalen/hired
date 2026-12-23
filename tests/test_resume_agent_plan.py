@@ -167,8 +167,9 @@ def test_a_failed_chat_is_still_text_and_can_be_saved(session, replies, tmp_path
     assert loaded.history[-1].content == "Error: no connection"
 
 
-def test_an_empty_answer_fails_the_plan(session, replies):
-    replies += ["the needs", None]
+@pytest.mark.parametrize("empty", [None, "", " \n"])
+def test_an_empty_answer_fails_the_plan(session, replies, empty):
+    replies += ["the needs", empty]
     agent = ResumeExpertAgent()
     result = agent.execute_plan(session, agent.propose_plan(session))
     assert result["success"] is False and "no answer" in result["error"]
@@ -268,6 +269,50 @@ def test_a_tool_whose_call_failed_fails_the_step(session, replies, act, use):
     result = ResumeExpertAgent().execute_plan(session, WRITING)
     assert result["success"] is False and "no connection" in result["error"]
     assert session.state.snapshot() == before
+
+
+@pytest.mark.parametrize("order", [1, -1])
+def test_a_section_that_failed_is_not_made_good_by_another(
+    session, replies, act, order
+):
+    def two_sections(tools):
+        sections = ["experience", "skills"]
+        return "\n".join(tools.generate_resume_section(name) for name in sections)
+
+    act += [two_sections]
+    replies += [RuntimeError("no connection"), "SKILLS"][::order]
+    assert isinstance(session.chat("write it"), FailedReply)
+
+
+@pytest.mark.parametrize("empty", [None, ""])
+def test_an_empty_section_does_not_replace_the_draft(session, replies, act, empty):
+    act += [_writes, _writes]
+    replies += ["DRAFT", empty]
+    assert ResumeExpertAgent().execute_plan(session, WRITING)["success"] is False
+    assert session.state["drafts"]["resume"] == "DRAFT"
+
+
+@pytest.mark.parametrize(
+    "reply, seen",
+    [
+        ('```json\n[{"title": "T", "snippet": "S", "url": "U"}]\n```', "**T**\nS"),
+        ('[{"title": "T", "snip', '[{"title": "T", "snip'),
+        ("They make robots.", "They make robots."),
+    ],
+)
+def test_an_answer_that_is_not_plain_json_is_no_failure(
+    session, replies, act, reply, seen
+):
+    act += [lambda tools: tools.search_company_info("Acme")]
+    replies += [reply]
+    answer = session.chat("search")
+    assert seen in answer and not isinstance(answer, FailedReply)
+
+
+def test_an_answer_in_blocks_is_left_as_it_is(session, act):
+    blocks = [{"type": "text", "text": "hello"}]
+    act += [lambda tools: blocks]
+    assert session.chat("write it") == blocks
 
 
 def test_a_tool_that_works_the_second_time_is_no_failure(session, replies, act):

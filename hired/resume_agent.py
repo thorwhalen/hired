@@ -907,8 +907,8 @@ class ResumeSession:
         self._memory = ConversationMemory(max_recent_turns=max_recent_turns)
         self._state = SessionState()
         self._snapshots: list[SessionSnapshot] = []
-        # The tools whose last model call failed, and why
-        self._tool_failures: dict[str, str] = {}
+        # What tools could not make, by section and key, and why
+        self._tool_failures: dict[tuple[str, str], str] = {}
 
         # Session metadata
         self.created_at: datetime = datetime.now()
@@ -1070,22 +1070,25 @@ produce high-quality results."""
             "current_state": self._format_state_for_prompt(),
         }
 
-        self._tool_failures.clear()
+        self._tool_failures = {}
         result = agent_executor.invoke(context)
         output = result.get("output") or "No response generated"
         if self._tool_failures:
             reasons = "\n".join(self._tool_failures.values())
             return FailedReply(f"{output}\n\n{reasons}")
-        if not result.get("output") or output.startswith("Agent stopped due to"):
+        gave_up = str(output).startswith("Agent stopped due to")
+        if gave_up or not result.get("output"):
             return FailedReply(output)
         return output
 
     def _keep(self, section: str, key: str, result: Any, *, reply: str) -> str:
         """Keep a tool's result in the state, unless its model call failed."""
+        if not reply:
+            reply = FailedReply(_NO_ANSWER)
         if isinstance(reply, FailedReply):
-            self._tool_failures[section] = str(reply)
+            self._tool_failures[section, key] = str(reply)
         else:
-            self._tool_failures.pop(section, None)
+            self._tool_failures.pop((section, key), None)
             self._state.update({section: {key: result}})
         return reply
 
@@ -1430,6 +1433,30 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
 # ============================================================================
 
 
+_NO_ANSWER = "Error: the model gave no answer"
+
+
+def _json_rows(text: str, keys: Iterable[str]) -> list[dict[str, Any]]:
+    """The objects of a model's JSON array, or none when it is not one with these keys.
+
+    >>> _json_rows('```json\\n[{"a": 1}]\\n```', ["a"])
+    [{'a': 1}]
+    >>> _json_rows('[{"a": 1}, {"a"', ["a"]), _json_rows('[{"b": 1}]', ["a"])
+    ([], [])
+    """
+    text = text.strip()
+    if text.startswith("```"):
+        text = text.partition("\n")[2].rpartition("```")[0]
+    try:
+        rows = json.loads(text)
+    except ValueError:
+        return []
+    fits = isinstance(rows, list) and all(
+        isinstance(row, dict) and row.keys() >= set(keys) for row in rows
+    )
+    return rows if fits else []
+
+
 class _WorkerAgent:
     """What the worker agents share: a config, and the client made from it on use."""
 
@@ -1605,22 +1632,14 @@ Format as JSON array:
                 max_tokens=self.llm_config.max_tokens or 500,
             )
 
-            import json
-
-            matches = json.loads(response.choices[0].message.content)
-            for match in matches:
-                match["model"] = self.llm_config.model
-                yield match
-
+            answer = response.choices[0].message.content or FailedReply(_NO_ANSWER)
         except Exception as e:
-            yield {
-                "candidate_snippet": FailedReply(
-                    f"Error: {_error_text(e, self.llm_config)}"
-                ),
-                "job_requirement": "N/A",
-                "score": 0.0,
-                "model": self.llm_config.model,
-            }
+            answer = FailedReply(f"Error: {_error_text(e, self.llm_config)}")
+
+        keys = ("candidate_snippet", "job_requirement", "score")
+        as_it_is = {"candidate_snippet": answer, "job_requirement": "N/A", "score": 0.0}
+        for match in _json_rows(answer, keys) or [as_it_is]:
+            yield {**match, "model": self.llm_config.model}
 
 
 class SearchAgent(_WorkerAgent):
@@ -1664,22 +1683,19 @@ Focus on information relevant for a job candidate researching this company/topic
                 max_tokens=500,
             )
 
-            import json
-
-            results = json.loads(response.choices[0].message.content)
-            for result in results:
-                result["model"] = self.llm_config.model
-                yield result
-
+            answer = response.choices[0].message.content or FailedReply(_NO_ANSWER)
         except Exception as e:
-            yield {
-                "title": f"Search for: {query}",
-                "snippet": FailedReply(
-                    f"Error performing search: {_error_text(e, self.llm_config)}"
-                ),
-                "url": "https://example.com",
-                "model": self.llm_config.model,
-            }
+            answer = FailedReply(
+                f"Error performing search: {_error_text(e, self.llm_config)}"
+            )
+
+        as_it_is = {
+            "title": f"Search for: {query}",
+            "snippet": answer,
+            "url": "https://example.com",
+        }
+        for result in _json_rows(answer, ("title", "snippet", "url")) or [as_it_is]:
+            yield {**result, "model": self.llm_config.model}
 
 
 # ============================================================================
@@ -2002,8 +2018,8 @@ class ResumeExpertAgent:
                 instruction = self._step_to_instruction(step)
                 draft_before = self._resume_draft(session)
                 response = session.chat(instruction)
-                if isinstance(response, FailedReply) or not response:
-                    reason = response or "the model gave no answer"
+                if isinstance(response, FailedReply) or not str(response or "").strip():
+                    reason = str(response or "").strip() or _NO_ANSWER
                     return {
                         "success": False,
                         "error": f"Step {step.id!r} ({step.action}): {reason}",
@@ -2063,9 +2079,9 @@ class ResumeExpertAgent:
             "search_company": f"Search for information about {step.params.get('company_name', 'the company')} and provide relevant context for a job candidate.",
             "match_skills": "Identify and list the strongest matches between the candidate's experience and the job requirements.",
             "expand_achievements": f"Expand the candidate's top {step.params.get('count', 3)} achievements into detailed bullet points with metrics and impact.",
-            "generate_draft": f"Generate a complete {step.params.get('length', '')} resume in {step.params.get('format', 'markdown')} format.",
+            "generate_draft": f"Generate a complete {step.params.get('length', '')} resume in {step.params.get('format', 'markdown')} format. Answer with the whole resume and nothing else.",
             "critique": "Critique the current resume draft and identify specific areas for improvement.",
-            "refine": "Refine the resume based on the previous critique, implementing the suggested improvements.",
+            "refine": "Refine the resume based on the previous critique, implementing the suggested improvements. Answer with the whole resume, not only what changed, and nothing else.",
         }
 
         return action_templates.get(step.action, f"Perform action: {step.description}")
