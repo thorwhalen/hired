@@ -421,6 +421,18 @@ def test_cover_letter_names_the_employer(dumped_resume, sample_job):
     assert 'None' not in mk_cover_letter(dumped_resume, sample_job)
 
 
+def test_a_resume_model_is_read_like_its_dump(dumped_resume, sample_job):
+    from hired import ResumeSchemaExtended
+
+    model = ResumeSchemaExtended(**dumped_resume)
+    assert mk_cover_letter(model, sample_job) == mk_cover_letter(
+        dumped_resume, sample_job
+    )
+    assert check_resume_ats(model, sample_job) == check_resume_ats(
+        dumped_resume, sample_job
+    )
+
+
 def test_cover_letter_reads_the_new_employer_key_first(sample_job):
     work = [{'name': 'New Name', 'company': 'Old Name', 'position': None}]
     resume = {'basics': {'name': 'Jane'}, 'work': work}

@@ -212,8 +212,8 @@ def with_employer_name(work_item: Any) -> Any:
     return work_item
 
 
-def plain_resume(resume: Mapping[str, Any]) -> dict[str, Any]:
-    """A resume dict for code that reads it key by key: no ``None``, employers in ``name``.
+def plain_resume(resume: Mapping[str, Any] | ResumeSchemaExtended) -> dict[str, Any]:
+    """A resume as a dict to read key by key: no ``None``, employers in ``name``.
 
     ``model_dump()`` gives ``None`` for every unset field, which ``.get(key, default)``
     does not replace.
@@ -221,6 +221,8 @@ def plain_resume(resume: Mapping[str, Any]) -> dict[str, Any]:
     >>> plain_resume({'basics': None, 'work': [{'company': 'Acme', 'summary': None}]})
     {'work': [{'company': 'Acme', 'name': 'Acme'}]}
     """
+    if hasattr(resume, "model_dump"):
+        resume = resume.model_dump()
     resume = _prune_none(dict(resume))
     if resume.get("work"):
         resume["work"] = [with_employer_name(item) for item in resume["work"]]
