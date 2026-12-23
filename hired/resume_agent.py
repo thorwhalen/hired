@@ -10,7 +10,7 @@ Architecture follows supervisor-worker pattern with:
 - Specialized worker agents: expansion, distillation, matching, search
 """
 
-from dataclasses import dataclass, field, asdict
+from dataclasses import asdict, dataclass, field, fields
 from typing import (
     Optional,
     Protocol,
@@ -62,18 +62,22 @@ def _default_session_dir() -> Path:
 def _migrate_legacy_sessions(legacy: Path, target: Path) -> None:
     """Bring ``target``'s sessions, and the ``legacy`` ones it lacks, to the current form.
 
-    ``legacy`` is left as it is. A session that cannot be read or written is left in
+    ``legacy`` is left as it is, and looked at on the first start only. A session that cannot be read or written is left in
     place with a warning; when the cause is the disk, the next start tries it again.
     """
     marker = target / _MIGRATED_MARKER
     if marker.exists():
-        names = marker.read_text(encoding="utf-8").splitlines()
+        try:
+            names = marker.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError) as e:
+            warnings.warn(f"Could not read {marker}, so nothing is migrated: {e!r}")
+            return
+        if not names:
+            return
     else:
         names = sorted(
             {file.name for d in (target, legacy) for file in d.glob("*.pkl")}
         )
-    if not names:
-        return
     target.mkdir(parents=True, exist_ok=True)
     left = []
     for name in names:
@@ -153,6 +157,21 @@ def _is_openai_address(base_url: str | None) -> bool:
     return not base_url or _key_variable(base_url) == "OPENAI_API_KEY"
 
 
+def _given_base_url(base_url: str | None, extra_params: dict[str, Any]) -> str | None:
+    """The address given: `extra_params` wins, spaces and newlines around it do not count.
+
+    >>> _given_base_url("https://a.example", {"openai_api_base": " https://b.example "})
+    'https://b.example'
+    """
+    given = extra_params.get("base_url") or extra_params.get("openai_api_base")
+    given = given or base_url
+    return given.strip() if given else None
+
+
+class ConfigError(ValueError):
+    """An `LLMConfig` that names no server to call, or no key for it."""
+
+
 @dataclass
 class LLMConfig:
     """
@@ -190,32 +209,33 @@ class LLMConfig:
         api_key = extra.get("api_key") or extra.get("openai_api_key") or self.api_key
         base_url = self._given_base_url()
         provider = self.provider.lower()
-        if not base_url:
+        if base_url is None:
             if provider == "openai":
                 return {"api_key": api_key, "base_url": None}
             if provider not in PROVIDER_ENDPOINTS:
-                raise ValueError(
+                raise ConfigError(
                     f"No known address for provider {self.provider!r}: give its "
                     f"base_url, or use one of {list(PROVIDER_ENDPOINTS)}"
                 )
             base_url, _ = PROVIDER_ENDPOINTS[provider]
         address = _split_address(base_url)
         if address is None:
-            raise ValueError("The base_url is not an http(s) address: give another one")
+            raise ConfigError(
+                "The base_url is not an http(s) address: give another one"
+            )
         if provider == "ollama" and not address.path.strip("/"):
             base_url = base_url.rstrip("/") + "/v1"
         if not api_key:
             variable = _key_variable(base_url)
             api_key = os.environ.get(variable) if variable else _NO_KEY
             if not api_key:
-                raise ValueError(
+                raise ConfigError(
                     f"No key for {address.hostname}: give an api_key, or set {variable}"
                 )
         return {"api_key": api_key, "base_url": base_url}
 
     def _given_base_url(self) -> str | None:
-        extra = self.extra_params
-        return extra.get("base_url") or extra.get("openai_api_base") or self.base_url
+        return _given_base_url(self.base_url, self.extra_params)
 
     def to_langchain_kwargs(self) -> dict[str, Any]:
         """Convert to LangChain model kwargs."""
@@ -244,9 +264,20 @@ def _mk_openai_client(config: LLMConfig) -> Any:
     """The client for ``config``'s server."""
     from openai import OpenAI  # lazy: optional dependency
 
-    client = OpenAI(**config.client_kwargs())
+    organization = _given_organization(config)
+    account = {"organization": organization} if organization else {}
+    kwargs = config.client_kwargs()
+    try:
+        client = OpenAI(**kwargs, **account)
+    except Exception as e:  # for instance, no key was given
+        raise ConfigError(str(e)) from e
     _clear_openai_account(client, config)
     return client
+
+
+def _given_organization(config: LLMConfig) -> str | None:
+    extra = config.extra_params
+    return extra.get("organization") or extra.get("openai_organization")
 
 
 def _mk_langchain_llm(config: LLMConfig) -> Any:
@@ -260,9 +291,14 @@ def _mk_langchain_llm(config: LLMConfig) -> Any:
 
 
 def _clear_openai_account(client: Any, config: LLMConfig) -> None:
-    """Keep OPENAI_ORG_ID and OPENAI_PROJECT_ID, which clients read, for OpenAI."""
-    if client and not _is_openai_address(config.client_kwargs()["base_url"]):
-        client.organization = client.project = None
+    """Keep OPENAI_ORG_ID and OPENAI_PROJECT_ID, which clients read, for OpenAI.
+
+    An organization that the config itself gives is for whatever server it names.
+    """
+    organization = _given_organization(config)
+    is_openai = _is_openai_address(config.client_kwargs()["base_url"])
+    if client and (organization or not is_openai):  # a project is one organization's
+        client.organization, client.project = organization, None
 
 
 # A shorter key is a placeholder: masking it would only garble the text.
@@ -275,11 +311,14 @@ def _error_text(error: Exception, config: LLMConfig) -> str:
     key = kwargs["api_key"] or os.environ.get("OPENAI_API_KEY") or ""
     text = str(error)
     if key == _NO_KEY:
-        host = urlsplit(kwargs["base_url"]).hostname
-        return (
-            f"{text}\n\nNo api_key was given for {host}. If it needs one, give it: a "
+        address = urlsplit(kwargs["base_url"])
+        hint = (
+            f"No api_key was given for {address.hostname}. If it needs one, give it: a "
             "key in the environment is used for its own provider's address only."
         )
+        if variable := _key_variable(address._replace(scheme="https").geturl()):
+            hint += f" {variable} is, over https: this address is http."
+        return f"{text}\n\n{hint}"
     return text.replace(key, "***") if len(key) >= _MIN_KEY_LENGTH else text
 
 
@@ -478,6 +517,7 @@ _STORABLE_PARAMS = {
     "logprobs",
     "max_completion_tokens",
     "max_retries",
+    "max_tokens",
     "n",
     "parallel_tool_calls",
     "presence_penalty",
@@ -488,9 +528,11 @@ _STORABLE_PARAMS = {
     "service_tier",
     "stop",
     "streaming",
+    "temperature",
     "timeout",
     "top_k",
     "top_logprobs",
+    "top_p",
     "verbosity",
 }
 # Stands for a `base_url` that is no address, so that a loaded session says so too.
@@ -512,19 +554,25 @@ def _storable_address(base_url: str) -> str:
 
 def _storable_llm_config(llm_config: dict[str, Any]) -> dict[str, Any]:
     """The fields of an `LLMConfig` as a session file holds them: no credentials."""
-    config = LLMConfig(**llm_config)
-    base_url = config._given_base_url()
-    known = {k: v for k, v in config.extra_params.items() if k in _STORABLE_PARAMS}
+    extra = llm_config.get("extra_params") or {}
+    base_url = _given_base_url(llm_config.get("base_url"), extra)
+    known = {k: v for k, v in extra.items() if k in _STORABLE_PARAMS}
+    # A subclass may have more fields than an LLMConfig.
+    own = {
+        f.name: llm_config[f.name] for f in fields(LLMConfig) if f.name in llm_config
+    }
+    LLMConfig(**own)  # raises for a record that could not be loaded
     endpoint = {"base_url", "api_key", *_ENDPOINT_ALIASES}
-    if others := sorted(set(config.extra_params) - set(known) - endpoint):
+    unsaved = (set(extra) - set(known) - endpoint) | (set(llm_config) - set(own))
+    if others := sorted(unsaved):
         warnings.warn(
             f"Not saved with the session, as they may hold a credential: {others}. "
             "Give them again, in the llm_config, when you load it."
         )
     return {
-        **llm_config,
+        **own,
         "api_key": None,
-        "base_url": _storable_address(base_url) if base_url else None,
+        "base_url": None if base_url is None else _storable_address(base_url),
         "extra_params": known,
     }
 
@@ -603,7 +651,12 @@ class SessionStore(MutableMapping[str, Any]):
             "snapshots": [asdict(snap) for snap in session.snapshots],
             "created_at": session.created_at.isoformat(),
             "updated_at": datetime.now().isoformat(),
-            "llm_config": _storable_llm_config(asdict(session.llm_config)),
+            "llm_config": _storable_llm_config(
+                {
+                    f.name: getattr(session.llm_config, f.name)
+                    for f in fields(session.llm_config)
+                }
+            ),
             "name": getattr(session, "name", None),
         }
 
@@ -634,6 +687,7 @@ class SessionStore(MutableMapping[str, Any]):
             llm_config=config,
             mode=OperationMode(session_data["mode"]),
             auto_persist=False,  # Prevent re-persisting during load
+            data_dir=self.data_dir,
             name=session_data.get("name"),
         )
 
@@ -645,6 +699,10 @@ class SessionStore(MutableMapping[str, Any]):
         # Restore history
         session._memory._turns = [
             Turn(**turn_data) for turn_data in session_data["history"]
+        ]
+        session._snapshots = [
+            SessionSnapshot(**snapshot)
+            for snapshot in session_data.get("snapshots") or []
         ]
 
         # Restore optional name
@@ -872,6 +930,8 @@ class ResumeSession:
     'gpt-4'
     """
 
+    _data_dir: Path | None = None  # also for an object pickled before there was one
+
     def __init__(
         self,
         job_info: str,
@@ -917,6 +977,7 @@ class ResumeSession:
         # Persistence
         self.auto_persist: bool = auto_persist
         self._store = SessionStore(data_dir=data_dir) if auto_persist else None
+        self._data_dir = data_dir
 
         # Optional human-friendly name for the session
         self.name: str | None = name
@@ -1071,7 +1132,12 @@ produce high-quality results."""
         }
 
         self._tool_failures = {}
-        result = agent_executor.invoke(context)
+        try:
+            result = agent_executor.invoke(context)
+        except ConfigError:
+            raise
+        except Exception as e:
+            return FailedReply(f"Error: {_error_text(e, self.llm_config)}")
         output = result.get("output") or "No response generated"
         if self._tool_failures:
             reasons = "\n".join(self._tool_failures.values())
@@ -1397,9 +1463,12 @@ Generate a professional, ATS-friendly {section_name} section in markdown format.
         """
         Manually save session to persistent storage.
 
-        Returns path to saved session file.
+        Returns path to saved session file. Without a `data_dir`, that is in the one
+        the session was made with or loaded from, else in the default folder.
         """
-        store = self._store or SessionStore(data_dir=data_dir)
+        store = self._store
+        if store is None or data_dir is not None:  # an empty store counts as false
+            store = SessionStore(data_dir=data_dir or self._data_dir)
         return store.save_session(self)
 
     @classmethod
