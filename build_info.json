@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T12:08:26Z",
+  "built_at": "2026-12-23T12:11:16Z",
   "package": {
     "name": "hired",
-    "version": "0.0.48",
+    "version": "0.0.49",
     "display_name": "hired",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "6c5a8a58e833c51568aacc29ee994b3d9ad7c534",
-    "short_commit": "6c5a8a5",
+    "commit": "0571d4721c8a65250a9bdda5b114056ba2e7aec7",
+    "short_commit": "0571d47",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hired",
-    "commit_url": "https://github.com/thorwhalen/hired/commit/6c5a8a58e833c51568aacc29ee994b3d9ad7c534",
+    "commit_url": "https://github.com/thorwhalen/hired/commit/0571d4721c8a65250a9bdda5b114056ba2e7aec7",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hired",
-    "sha": "6c5a8a58e833c51568aacc29ee994b3d9ad7c534",
+    "sha": "0571d4721c8a65250a9bdda5b114056ba2e7aec7",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51328102628",
-    "run_url": "https://github.com/thorwhalen/hired/actions/runs/51328102628",
+    "run_id": "51328603973",
+    "run_url": "https://github.com/thorwhalen/hired/actions/runs/51328603973",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -56,15 +56,15 @@
   },
   "site": {
     "modules_documented": 56,
-    "objects_documented": 829
+    "objects_documented": 830
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.48",
+    "latest": "0.0.49",
     "relation": "same",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout 6c5a8a58e833c51568aacc29ee994b3d9ad7c534\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout 0571d4721c8a65250a9bdda5b114056ba2e7aec7\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": true,

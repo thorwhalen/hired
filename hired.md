@@ -1,4 +1,4 @@
-> built 2026-12-23 12:08 UTC from 6c5a8a5 (main) · hired 0.0.48. Details: build_info.json
+> built 2026-12-23 12:11 UTC from 0571d47 (main) · hired 0.0.49. Details: build_info.json
 
 # index.html.md
 
@@ -31,7 +31,7 @@ optional features are extras:
 ```python
 from hired import mk_content_for_resume, mk_resume
 
-# candidate / job can be dicts, file paths (json/yaml), or a JobResult
+# candidate / job can be dicts or file paths (json/yaml); the job also a .txt/.md or a JobResult
 content = mk_content_for_resume("candidate.json", "job.txt")
 pdf_bytes = mk_resume(content, {"format": "pdf", "theme": "default"})
 ```
@@ -1571,7 +1571,8 @@ Generate resume content from candidate and job information.
 
 * **Parameters:**
   * **candidate_info_src** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ContentSource`](_autosummary/hired.base.html.md#hired.base.ContentSource), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – Candidate information as ContentSource, file path, or dict
-  * **job_info_src** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ContentSource`](_autosummary/hired.base.html.md#hired.base.ContentSource), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`JobResult`](_autosummary/hired.search.base.html.md#hired.search.base.JobResult)]) – Job information as ContentSource, file path, dict, or JobResult
+  * **job_info_src** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ContentSource`](_autosummary/hired.base.html.md#hired.base.ContentSource), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`JobResult`](_autosummary/hired.search.base.html.md#hired.search.base.JobResult)]) – Job information as ContentSource, file path (JSON, YAML, or the
+    text of the posting as .txt or .md), dict, or JobResult
   * **agent** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]) – Optional AI agent for content generation
   * **validate** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Whether to validate the generated content
   * **strict** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Whether to use strict validation
@@ -5146,7 +5147,7 @@ Implement:
 | [`DefaultAIAgent`](_autosummary/hired.content.html.md#hired.content.DefaultAIAgent)(\*[, model, api_key])         | Default AI agent implementation (mock).                          |
 |-----------------------------------------------------------------------------------------------|------------------------------------------------------------------|
 | [`DictContentSource`](_autosummary/hired.content.html.md#hired.content.DictContentSource)(data)                      | Implements ContentSource for dictionary data.                    |
-| [`FileContentSource`](_autosummary/hired.content.html.md#hired.content.FileContentSource)(path)                      | Implements ContentSource for file-based data.                    |
+| [`FileContentSource`](_autosummary/hired.content.html.md#hired.content.FileContentSource)(path, \*[, text_key])      | Implements ContentSource for file-based data (JSON or YAML).     |
 | [`LLMResumeAgent`](_autosummary/hired.content.html.md#hired.content.LLMResumeAgent)(\*[, model, client, api_key]) | AI agent that tailors a candidate's profile to a job via an LLM. |
 
 ### *class* hired.content.DefaultAIAgent(`*`, model='default', api_key=None)
@@ -5161,11 +5162,14 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Implements ContentSource for dictionary data.
 
-### *class* hired.content.FileContentSource(path)
+### *class* hired.content.FileContentSource(path, `*`, text_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Implements ContentSource for file-based data.
+Implements ContentSource for file-based data (JSON or YAML).
+
+With `text_key`, a `.txt` or `.md` file is accepted too: its text is read
+as `{text_key: text}`.
 
 ### *class* hired.content.LLMResumeAgent(`*`, model='gpt-4o-mini', client=None, api_key=None)
 
@@ -9398,7 +9402,8 @@ Generate resume content from candidate and job information.
 
 * **Parameters:**
   * **candidate_info_src** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ContentSource`](_autosummary/hired.base.html.md#hired.base.ContentSource), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – Candidate information as ContentSource, file path, or dict
-  * **job_info_src** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ContentSource`](_autosummary/hired.base.html.md#hired.base.ContentSource), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`JobResult`](_autosummary/hired.search.base.html.md#hired.search.base.JobResult)]) – Job information as ContentSource, file path, dict, or JobResult
+  * **job_info_src** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ContentSource`](_autosummary/hired.base.html.md#hired.base.ContentSource), [`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)], [`JobResult`](_autosummary/hired.search.base.html.md#hired.search.base.JobResult)]) – Job information as ContentSource, file path (JSON, YAML, or the
+    text of the posting as .txt or .md), dict, or JobResult
   * **agent** ([`Optional`](https://docs.python.org/3/library/typing.html#typing.Optional)[[`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]) – Optional AI agent for content generation
   * **validate** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Whether to validate the generated content
   * **strict** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – Whether to use strict validation
@@ -9657,6 +9662,7 @@ All imports here are external to the hired package.
 | [`load_yaml`](_autosummary/hired.util.html.md#hired.util.load_yaml)(yaml_path)                              | Loads a YAML file using PyYAML.                                                                          |
 | [`normalize_and_validate_resume`](_autosummary/hired.util.html.md#hired.util.normalize_and_validate_resume)(raw, \*[, strict])  | Normalize and validate a resume-like mapping.                                                            |
 | [`plain_resume`](_autosummary/hired.util.html.md#hired.util.plain_resume)(resume)                              | A resume as a dict to read key by key: no `None`, employers in `name`.                                   |
+| [`read_nonblank_text`](_autosummary/hired.util.html.md#hired.util.read_nonblank_text)(path, \*[, what])              | The text of a file; `ValueError` naming it when it cannot be read or is blank.                           |
 | `refresh_resume_schema`()                                                                          |                                                                                                          |
 | [`validate_resume_content_dict`](_autosummary/hired.util.html.md#hired.util.validate_resume_content_dict)(content, \*[, ...])  | Validate resume content using ResumeSchemaExtended (which allows extra fields).                          |
 | `validation_friendly_errors_string`(error_obj)                                                     |                                                                                                          |
@@ -9739,6 +9745,13 @@ does not replace.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### hired.util.read_nonblank_text(path, `*`, what='text')
+
+The text of a file; `ValueError` naming it when it cannot be read or is blank.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### hired.util.validate_resume_content_dict(content, `*`, raise_errors=True)
 
@@ -9880,7 +9893,7 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-23 12:08 UTC** from commit 6c5a8a5 on branch main, for **hired 0.0.48** (from pyproject.toml).
+This documentation was built on **2026-12-23 12:11 UTC** from commit 0571d47 on branch main, for **hired 0.0.49** (from pyproject.toml).
 
 #### NOTE
 Nothing suggests a mismatch: the tree was clean at the commit above, and the documented version is the one on PyPI.
@@ -9889,7 +9902,7 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 6c5a8a58e833c51568aacc29ee994b3d9ad7c534 |
+| Commit              | 0571d4721c8a65250a9bdda5b114056ba2e7aec7 |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9900,9 +9913,9 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51328102628                                                                   |
+| Run          | 51328603973                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 6c5a8a58e833c51568aacc29ee994b3d9ad7c534 (in the history of the built commit) |
+| Event commit | 0571d4721c8a65250a9bdda5b114056ba2e7aec7 (in the history of the built commit) |
 
 ## Tools
 
@@ -9927,13 +9940,13 @@ Nothing suggests a mismatch: the tree was clean at the commit above, and the doc
 
 ## Package on PyPI
 
-Latest release: 0.0.48, the same as the documented version.
+Latest release: 0.0.49, the same as the documented version.
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 6c5a8a58e833c51568aacc29ee994b3d9ad7c534
+git checkout 0571d4721c8a65250a9bdda5b114056ba2e7aec7
 pip install "epythet==0.2.26"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```

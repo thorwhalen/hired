@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=a72e4630"></script>
+    <script src="../../_static/documentation_options.js?v=0356c229"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.48" />
+  <meta name="docsearch:version" content="0.0.49" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -756,7 +756,8 @@ window.runMermaid = runMermaid;</script>
 
 <span class="sd">    Args:</span>
 <span class="sd">        candidate_info_src: Candidate information as ContentSource, file path, or dict</span>
-<span class="sd">        job_info_src: Job information as ContentSource, file path, dict, or JobResult</span>
+<span class="sd">        job_info_src: Job information as ContentSource, file path (JSON, YAML, or the</span>
+<span class="sd">            text of the posting as .txt or .md), dict, or JobResult</span>
 <span class="sd">        agent: Optional AI agent for content generation</span>
 <span class="sd">        validate: Whether to validate the generated content</span>
 <span class="sd">        strict: Whether to use strict validation</span>
@@ -775,22 +776,24 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">        &gt;&gt;&gt; content = mk_content_for_resume(candidate_dict, jobs[0])  # doctest: +SKIP</span>
 <span class="sd">    """</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_to_source</span><span class="p">(</span><span class="n">src</span><span class="p">):</span>
+    <span class="n">job_text_key</span> <span class="o">=</span> <span class="s2">"job_description"</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_to_source</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">text_key</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="c1"># Check if it's a JobResult</span>
         <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="s2">"title"</span><span class="p">)</span> <span class="ow">and</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="s2">"source"</span><span class="p">):</span>
             <span class="c1"># It's a JobResult, convert to text</span>
             <span class="kn">from</span><span class="w"> </span><span class="nn">hired.job_utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">job_to_text</span>
 
             <span class="n">job_text</span> <span class="o">=</span> <span class="n">job_to_text</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>
-            <span class="k">return</span> <span class="n">DictContentSource</span><span class="p">({</span><span class="s2">"job_description"</span><span class="p">:</span> <span class="n">job_text</span><span class="p">})</span>
+            <span class="k">return</span> <span class="n">DictContentSource</span><span class="p">({</span><span class="n">job_text_key</span><span class="p">:</span> <span class="n">job_text</span><span class="p">})</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
             <span class="k">return</span> <span class="n">DictContentSource</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>
         <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
-            <span class="k">return</span> <span class="n">FileContentSource</span><span class="p">(</span><span class="n">src</span><span class="p">)</span>
+            <span class="k">return</span> <span class="n">FileContentSource</span><span class="p">(</span><span class="n">src</span><span class="p">,</span> <span class="n">text_key</span><span class="o">=</span><span class="n">text_key</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">src</span>
 
     <span class="n">candidate</span> <span class="o">=</span> <span class="n">_to_source</span><span class="p">(</span><span class="n">candidate_info_src</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-    <span class="n">job</span> <span class="o">=</span> <span class="n">_to_source</span><span class="p">(</span><span class="n">job_info_src</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
+    <span class="n">job</span> <span class="o">=</span> <span class="n">_to_source</span><span class="p">(</span><span class="n">job_info_src</span><span class="p">,</span> <span class="n">text_key</span><span class="o">=</span><span class="n">job_text_key</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
     <span class="n">agent</span> <span class="o">=</span> <span class="n">agent</span> <span class="ow">or</span> <span class="n">DefaultAIAgent</span><span class="p">()</span>
     <span class="n">content</span> <span class="o">=</span> <span class="n">agent</span><span class="o">.</span><span class="n">generate_content</span><span class="p">(</span><span class="n">candidate</span><span class="p">,</span> <span class="n">job</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">validate</span><span class="p">:</span>

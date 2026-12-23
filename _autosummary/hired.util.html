@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a72e4630"></script>
+    <script src="../_static/documentation_options.js?v=0356c229"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.48" />
+  <meta name="docsearch:version" content="0.0.49" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -477,16 +477,19 @@ All imports here are external to the hired package.</p>
 <tr class="row-odd"><td><p><a class="reference internal" href="#hired.util.plain_resume" title="hired.util.plain_resume"><code class="xref py py-obj docutils literal notranslate"><span class="pre">plain_resume</span></code></a>(resume)</p></td>
 <td><p>A resume as a dict to read key by key: no <code class="docutils literal notranslate"><span class="pre">None</span></code>, employers in <code class="docutils literal notranslate"><span class="pre">name</span></code>.</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">refresh_resume_schema</span></code>()</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.util.read_nonblank_text" title="hired.util.read_nonblank_text"><code class="xref py py-obj docutils literal notranslate"><span class="pre">read_nonblank_text</span></code></a>(path, *[, what])</p></td>
+<td><p>The text of a file; <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> naming it when it cannot be read or is blank.</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">refresh_resume_schema</span></code>()</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.util.validate_resume_content_dict" title="hired.util.validate_resume_content_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_resume_content_dict</span></code></a>(content, *[, ...])</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.util.validate_resume_content_dict" title="hired.util.validate_resume_content_dict"><code class="xref py py-obj docutils literal notranslate"><span class="pre">validate_resume_content_dict</span></code></a>(content, *[, ...])</p></td>
 <td><p>Validate resume content using ResumeSchemaExtended (which allows extra fields).</p></td>
 </tr>
-<tr class="row-even"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">validation_friendly_errors_string</span></code>(error_obj)</p></td>
+<tr class="row-odd"><td><p><code class="xref py py-obj docutils literal notranslate"><span class="pre">validation_friendly_errors_string</span></code>(error_obj)</p></td>
 <td><p></p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.util.with_employer_name" title="hired.util.with_employer_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">with_employer_name</span></code></a>(work_item)</p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="#hired.util.with_employer_name" title="hired.util.with_employer_name"><code class="xref py py-obj docutils literal notranslate"><span class="pre">with_employer_name</span></code></a>(work_item)</p></td>
 <td><p>Fill <code class="docutils literal notranslate"><span class="pre">name</span></code> from the legacy <code class="docutils literal notranslate"><span class="pre">company</span></code> key when <code class="docutils literal notranslate"><span class="pre">name</span></code> is absent.</p></td>
 </tr>
 </tbody>
@@ -597,6 +600,17 @@ does not replace.</p>
 </dd></dl>
 
 <dl class="py function">
+<dt class="sig sig-object py" id="hired.util.read_nonblank_text">
+<span class="sig-prename descclassname"><span class="pre">hired.util.</span></span><span class="sig-name descname"><span class="pre">read_nonblank_text</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">what</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'text'</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/util.html#read_nonblank_text"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.util.read_nonblank_text" title="Link to this definition">#</a></dt>
+<dd><p>The text of a file; <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> naming it when it cannot be read or is blank.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/stdtypes.html#str" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">str</span></code></a></span></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py function">
 <dt class="sig sig-object py" id="hired.util.validate_resume_content_dict">
 <span class="sig-prename descclassname"><span class="pre">hired.util.</span></span><span class="sig-name descname"><span class="pre">validate_resume_content_dict</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">content</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">raise_errors</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/util.html#validate_resume_content_dict"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.util.validate_resume_content_dict" title="Link to this definition">#</a></dt>
 <dd><p>Validate resume content using ResumeSchemaExtended (which allows extra fields).</p>
@@ -685,6 +699,7 @@ the single place the alias is resolved.</p>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.util.load_yaml"><code class="docutils literal notranslate"><span class="pre">load_yaml()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.util.normalize_and_validate_resume"><code class="docutils literal notranslate"><span class="pre">normalize_and_validate_resume()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.util.plain_resume"><code class="docutils literal notranslate"><span class="pre">plain_resume()</span></code></a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.util.read_nonblank_text"><code class="docutils literal notranslate"><span class="pre">read_nonblank_text()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.util.validate_resume_content_dict"><code class="docutils literal notranslate"><span class="pre">validate_resume_content_dict()</span></code></a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#hired.util.with_employer_name"><code class="docutils literal notranslate"><span class="pre">with_employer_name()</span></code></a></li>
 </ul>

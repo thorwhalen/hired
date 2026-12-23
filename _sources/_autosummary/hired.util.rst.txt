@@ -15,6 +15,7 @@ hired.util
       load_yaml
       normalize_and_validate_resume
       plain_resume
+      read_nonblank_text
       refresh_resume_schema
       validate_resume_content_dict
       validation_friendly_errors_string

@@ -27,7 +27,7 @@ optional features are extras:
 ```python
 from hired import mk_content_for_resume, mk_resume
 
-# candidate / job can be dicts, file paths (json/yaml), or a JobResult
+# candidate / job can be dicts or file paths (json/yaml); the job also a .txt/.md or a JobResult
 content = mk_content_for_resume("candidate.json", "job.txt")
 pdf_bytes = mk_resume(content, {"format": "pdf", "theme": "default"})
 ```

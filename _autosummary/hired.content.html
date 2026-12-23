@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../_static/documentation_options.js?v=a72e4630"></script>
+    <script src="../_static/documentation_options.js?v=0356c229"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -58,7 +58,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.48" />
+  <meta name="docsearch:version" content="0.0.49" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -467,8 +467,8 @@
 <tr class="row-even"><td><p><a class="reference internal" href="#hired.content.DictContentSource" title="hired.content.DictContentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">DictContentSource</span></code></a>(data)</p></td>
 <td><p>Implements ContentSource for dictionary data.</p></td>
 </tr>
-<tr class="row-odd"><td><p><a class="reference internal" href="#hired.content.FileContentSource" title="hired.content.FileContentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FileContentSource</span></code></a>(path)</p></td>
-<td><p>Implements ContentSource for file-based data.</p></td>
+<tr class="row-odd"><td><p><a class="reference internal" href="#hired.content.FileContentSource" title="hired.content.FileContentSource"><code class="xref py py-obj docutils literal notranslate"><span class="pre">FileContentSource</span></code></a>(path, *[, text_key])</p></td>
+<td><p>Implements ContentSource for file-based data (JSON or YAML).</p></td>
 </tr>
 <tr class="row-even"><td><p><a class="reference internal" href="#hired.content.LLMResumeAgent" title="hired.content.LLMResumeAgent"><code class="xref py py-obj docutils literal notranslate"><span class="pre">LLMResumeAgent</span></code></a>(*[, model, client, api_key])</p></td>
 <td><p>AI agent that tailors a candidate's profile to a job via an LLM.</p></td>
@@ -496,9 +496,11 @@
 
 <dl class="py class">
 <dt class="sig sig-object py" id="hired.content.FileContentSource">
-<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.content.</span></span><span class="sig-name descname"><span class="pre">FileContentSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/content.html#FileContentSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.content.FileContentSource" title="Link to this definition">#</a></dt>
+<span class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">hired.content.</span></span><span class="sig-name descname"><span class="pre">FileContentSource</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">path</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">text_key</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/hired/content.html#FileContentSource"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#hired.content.FileContentSource" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/functions.html#object" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></a></p>
-<p>Implements ContentSource for file-based data.</p>
+<p>Implements ContentSource for file-based data (JSON or YAML).</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">text_key</span></code>, a <code class="docutils literal notranslate"><span class="pre">.txt</span></code> or <code class="docutils literal notranslate"><span class="pre">.md</span></code> file is accepted too: its text is read
+as <code class="docutils literal notranslate"><span class="pre">{text_key:</span> <span class="pre">text}</span></code>.</p>
 <dl class="field-list simple">
 </dl>
 </dd></dl>

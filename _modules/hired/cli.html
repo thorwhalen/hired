@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../_static/documentation_options.js?v=a72e4630"></script>
+    <script src="../../_static/documentation_options.js?v=0356c229"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.48" />
+  <meta name="docsearch:version" content="0.0.49" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -982,15 +982,11 @@ window.runMermaid = runMermaid;</script>
     <span class="kn">from</span><span class="w"> </span><span class="nn">hired.alignment</span><span class="w"> </span><span class="kn">import</span> <span class="n">analyzer</span> <span class="k">as</span> <span class="n">_analyzer</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">hired.candidate.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">slug</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">hired.persistence</span><span class="w"> </span><span class="kn">import</span> <span class="n">validate_name</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">hired.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">read_nonblank_text</span>
 
     <span class="n">job_id</span> <span class="o">=</span> <span class="n">job_id</span> <span class="ow">or</span> <span class="n">slug</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">jd_text</span><span class="p">)</span><span class="o">.</span><span class="n">stem</span><span class="p">)</span>
     <span class="n">validate_name</span><span class="p">(</span><span class="n">job_id</span><span class="p">,</span> <span class="n">kind</span><span class="o">=</span><span class="s2">"job id (pass --job-id)"</span><span class="p">)</span>  <span class="c1"># before anything is written</span>
-    <span class="k">try</span><span class="p">:</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">jd_text</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-    <span class="k">except</span> <span class="p">(</span><span class="ne">OSError</span><span class="p">,</span> <span class="ne">UnicodeError</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cannot read the JD text file </span><span class="si">{</span><span class="n">jd_text</span><span class="si">!r}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="n">text</span><span class="o">.</span><span class="n">strip</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"The JD text file </span><span class="si">{</span><span class="n">jd_text</span><span class="si">!r}</span><span class="s2"> is empty"</span><span class="p">)</span>
+    <span class="n">text</span> <span class="o">=</span> <span class="n">read_nonblank_text</span><span class="p">(</span><span class="n">jd_text</span><span class="p">,</span> <span class="n">what</span><span class="o">=</span><span class="s2">"JD text"</span><span class="p">)</span>
     <span class="n">kb</span> <span class="o">=</span> <span class="n">_kb</span><span class="p">(</span><span class="n">user</span><span class="p">,</span> <span class="n">must_exist</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># a mistyped --user must not judge zero facts</span>
     <span class="n">llm</span> <span class="o">=</span> <span class="n">_analyzer</span><span class="o">.</span><span class="n">LLMAlignmentAnalyzer</span><span class="p">(</span>
         <span class="o">**</span><span class="p">({</span><span class="s2">"model"</span><span class="p">:</span> <span class="n">model</span><span class="p">}</span> <span class="k">if</span> <span class="n">model</span> <span class="k">else</span> <span class="p">{}),</span> <span class="n">n_samples</span><span class="o">=</span><span class="n">n_samples</span><span class="p">,</span> <span class="n">nli</span><span class="o">=</span><span class="n">nli</span>

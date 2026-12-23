@@ -13,7 +13,7 @@ Implement:
 | [`DefaultAIAgent`](#hired.content.DefaultAIAgent)(\*[, model, api_key])         | Default AI agent implementation (mock).                          |
 |-----------------------------------------------------------------------------------------------|------------------------------------------------------------------|
 | [`DictContentSource`](#hired.content.DictContentSource)(data)                      | Implements ContentSource for dictionary data.                    |
-| [`FileContentSource`](#hired.content.FileContentSource)(path)                      | Implements ContentSource for file-based data.                    |
+| [`FileContentSource`](#hired.content.FileContentSource)(path, \*[, text_key])      | Implements ContentSource for file-based data (JSON or YAML).     |
 | [`LLMResumeAgent`](#hired.content.LLMResumeAgent)(\*[, model, client, api_key]) | AI agent that tailors a candidate's profile to a job via an LLM. |
 
 ### *class* hired.content.DefaultAIAgent(`*`, model='default', api_key=None)
@@ -28,11 +28,14 @@ Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
 Implements ContentSource for dictionary data.
 
-### *class* hired.content.FileContentSource(path)
+### *class* hired.content.FileContentSource(path, `*`, text_key=None)
 
 Bases: [`object`](https://docs.python.org/3/builtins/functions.html#object)
 
-Implements ContentSource for file-based data.
+Implements ContentSource for file-based data (JSON or YAML).
+
+With `text_key`, a `.txt` or `.md` file is accepted too: its text is read
+as `{text_key: text}`.
 
 ### *class* hired.content.LLMResumeAgent(`*`, model='gpt-4o-mini', client=None, api_key=None)
 

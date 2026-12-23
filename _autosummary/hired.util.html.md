@@ -13,6 +13,7 @@ All imports here are external to the hired package.
 | [`load_yaml`](#hired.util.load_yaml)(yaml_path)                              | Loads a YAML file using PyYAML.                                                                          |
 | [`normalize_and_validate_resume`](#hired.util.normalize_and_validate_resume)(raw, \*[, strict])  | Normalize and validate a resume-like mapping.                                                            |
 | [`plain_resume`](#hired.util.plain_resume)(resume)                              | A resume as a dict to read key by key: no `None`, employers in `name`.                                   |
+| [`read_nonblank_text`](#hired.util.read_nonblank_text)(path, \*[, what])              | The text of a file; `ValueError` naming it when it cannot be read or is blank.                           |
 | `refresh_resume_schema`()                                                                          |                                                                                                          |
 | [`validate_resume_content_dict`](#hired.util.validate_resume_content_dict)(content, \*[, ...])  | Validate resume content using ResumeSchemaExtended (which allows extra fields).                          |
 | `validation_friendly_errors_string`(error_obj)                                                     |                                                                                                          |
@@ -95,6 +96,13 @@ does not replace.
 
 * **Return type:**
   [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]
+
+### hired.util.read_nonblank_text(path, `*`, what='text')
+
+The text of a file; `ValueError` naming it when it cannot be read or is blank.
+
+* **Return type:**
+  [`str`](https://docs.python.org/3/builtins/stdtypes.html#str)
 
 ### hired.util.validate_resume_content_dict(content, `*`, raise_errors=True)
 
