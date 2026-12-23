@@ -9,7 +9,9 @@ import os
 import pickle
 import stat
 import sys
+import threading
 import types
+from dataclasses import dataclass, field
 
 import pytest
 
@@ -191,7 +193,15 @@ def test_a_session_loaded_without_its_key_uses_no_other(
     assert clients == [{"api_key": resume_agent._NO_KEY, "base_url": address}]
 
 
-@pytest.mark.parametrize("address", ["http://[::1/v1", "llm.example/v1", "file:///x"])
+@pytest.mark.parametrize("address", ["http://[::1/v1", "llm.example/v1", "file:///x", " \n"])
+def test_a_blank_address_in_extra_params_is_refused(clients, address):
+    config = LLMConfig("m", api_key=FAKE_KEY, base_url="https://llm.example/v1")
+    config.extra_params["base_url"] = address
+    with pytest.raises(ValueError, match="base_url"):
+        config.client_kwargs()
+
+
+@pytest.mark.parametrize("address", ["http://[::1/v1", "llm.example/v1", "file:///x", " "])
 def test_what_is_no_address_is_refused_also_once_saved(clients, address):
     session = _session(LLMConfig("m", base_url=address))
     session.save()
@@ -279,6 +289,29 @@ def test_an_unknown_provider_needs_an_address(clients):
     assert clients == []
 
 
+def test_a_given_organization_is_used_on_the_direct_route(clients):
+    config = LLMConfig("m", provider="ollama", extra_params={"organization": "given"})
+    client = resume_agent._mk_openai_client(config)
+    assert clients[0]["organization"] == client.organization == "given"
+
+
+def test_a_given_organization_has_not_the_project_of_the_environment(clients):
+    openai = sys.modules["openai"]
+    openai.OpenAI.project = "of-the-environment"
+    config = LLMConfig("m", extra_params={"organization": "given"})
+    client = resume_agent._mk_openai_client(config)
+    assert (client.organization, client.project) == ("given", None)
+
+
+def test_a_client_that_cannot_be_made_is_a_config_error(clients, monkeypatch):
+    def refuse(**_):
+        raise RuntimeError("The api_key option must be set")
+
+    monkeypatch.setattr(sys.modules["openai"], "OpenAI", refuse)
+    with pytest.raises(resume_agent.ConfigError, match="api_key"):
+        _session(LLMConfig("m"), auto_persist=False).chat("hello")
+
+
 def test_langchain_gets_the_same_endpoint():
     config = LLMConfig("m", provider="ollama", max_tokens=5, extra_params={"seed": 1})
     kwargs = config.to_langchain_kwargs()
@@ -305,6 +338,131 @@ def test_endpoint_given_in_extra_params_is_honoured(clients, url_name, key_name)
     kwargs = config.to_langchain_kwargs()
     assert expected.items() <= kwargs.items()
     assert not {"openai_api_base", "openai_api_key"} & set(kwargs)
+
+
+# --------------------------------------------------------------------------- #
+# The LangChain route, with LangChain replaced by stand-ins
+# --------------------------------------------------------------------------- #
+
+
+@pytest.fixture
+def langchain(clients, monkeypatch):
+    """What the LangChain route was given; set ``error`` to make its call fail."""
+    seen = types.SimpleNamespace(llm=None, clients=(), context=None, error=None)
+
+    class ChatOpenAI:
+        def __init__(self, **kwargs):
+            seen.llm = kwargs
+            account = kwargs.get("organization", "of-the-environment")
+            self.root_client, self.root_async_client = seen.clients = tuple(
+                types.SimpleNamespace(organization=account, project="environment")
+                for _ in range(2)
+            )
+
+    class AgentExecutor:
+        def __init__(self, **_):
+            pass
+
+        def invoke(self, context):
+            seen.context = context
+            if seen.error:
+                raise seen.error
+            return {"output": "an answer"}
+
+    parts = {
+        "langchain_openai": {"ChatOpenAI": ChatOpenAI},
+        "langchain": {},
+        "langchain.agents": {
+            "AgentExecutor": AgentExecutor,
+            "create_tool_calling_agent": lambda llm, tools, prompt: None,
+        },
+        "langchain_core": {},
+        "langchain_core.prompts": {
+            "ChatPromptTemplate": types.SimpleNamespace(from_messages=list)
+        },
+        "langchain_core.tools": {"tool": lambda function: function},
+    }
+    for name, attributes in parts.items():
+        module = types.ModuleType(name)
+        vars(module).update(attributes)
+        monkeypatch.setitem(sys.modules, name, module)
+    return seen
+
+
+def test_langchain_calls_the_configured_server(langchain, clients):
+    config = LLMConfig("m", api_key=FAKE_KEY, base_url="https://llm.example/v1")
+    assert _session(config, auto_persist=False).chat("hello") == "an answer"
+    assert langchain.llm["base_url"] == "https://llm.example/v1"
+    assert langchain.llm["api_key"] == FAKE_KEY
+    assert langchain.context["input"] == "hello"
+    assert clients == [], "the direct route is not used"
+
+
+def test_a_failed_langchain_call_says_why_without_the_key(langchain):
+    langchain.error = RuntimeError(f"401: bad key {FAKE_KEY}")
+    url = "https://llm.example/v1"
+    given = _session(LLMConfig("m", api_key=FAKE_KEY, base_url=url), auto_persist=False)
+    reply = given.chat("hello")
+    assert isinstance(reply, resume_agent.FailedReply)
+    assert reply == "Error: 401: bad key ***"
+
+    langchain.error = ValueError({"message": f"bad key {FAKE_KEY}"})
+    assert "bad key ***" in given.chat("hello")
+
+    langchain.error = RuntimeError("401")
+    without = _session(LLMConfig("m", base_url=url), auto_persist=False)
+    assert "No api_key was given for llm.example" in without.chat("hello")
+
+
+def test_a_config_mistake_is_raised_through_langchain_too(langchain):
+    langchain.error = resume_agent.ConfigError("No known address for 'my-own'")
+    session = _session(LLMConfig("m"), auto_persist=False)
+    with pytest.raises(ValueError, match="my-own"):
+        session.chat("hello")
+    assert session.history == []
+
+
+@pytest.mark.parametrize("name", ["organization", "openai_organization"])
+def test_an_organization_that_is_given_goes_to_any_server(langchain, name):
+    config = LLMConfig("m", provider="ollama", extra_params={name: "given"})
+    _session(config, auto_persist=False).chat("hello")
+    for client in langchain.clients:
+        assert (client.organization, client.project) == ("given", None)
+
+
+@pytest.mark.parametrize(
+    "config, kept",
+    [
+        ({"base_url": "https://api.openai.com/v1"}, True),
+        ({"provider": "anthropic"}, False),
+        ({"provider": "together"}, False),
+    ],
+)
+def test_the_account_of_the_environment_is_for_openai(langchain, config, kept):
+    config = LLMConfig("m", api_key=FAKE_KEY, **config)
+    _session(config, auto_persist=False).chat("hello")
+    for client in langchain.clients:
+        assert (client.project == "environment") is kept
+        assert (client.organization == "of-the-environment") is kept
+
+
+def test_a_given_key_wins_over_the_environment(keys_in_the_environment):
+    for provider in KEY_VARIABLES:
+        config = LLMConfig("m", provider=provider, api_key=FAKE_KEY)
+        assert config.client_kwargs()["api_key"] == FAKE_KEY
+
+
+def test_spaces_around_an_address_do_not_count(clients):
+    config = LLMConfig("m", api_key=FAKE_KEY, base_url=" https://llm.example/v1\n")
+    assert config.client_kwargs()["base_url"] == "https://llm.example/v1"
+
+
+def test_the_hint_for_a_known_address_over_http(clients, monkeypatch):
+    client = _failing_with("401")
+    monkeypatch.setattr(resume_agent, "_mk_openai_client", lambda _: client)
+    config = LLMConfig("m", base_url="http://api.openai.com/v1")
+    answer = _session(config, auto_persist=False).chat("hello")
+    assert "OPENAI_API_KEY is, over https" in answer
 
 
 # --------------------------------------------------------------------------- #
@@ -349,6 +507,54 @@ def test_saved_files_hold_no_credential(clients, data_root):
     # The live session keeps what it was given.
     assert session.llm_config.api_key == FAKE_KEY
     assert session.llm_config.extra_params["openai_api_key"] == FAKE_KEY
+
+
+def test_model_settings_in_extra_params_are_saved(clients):
+    extra = {"max_tokens": 5, "temperature": 0.1, "top_p": 0.5}
+    session = _session(LLMConfig("m", extra_params=extra))
+    session.save()
+    assert ResumeSession.load(session.session_id).llm_config.extra_params == extra
+
+
+def test_the_saved_address_has_no_query_and_no_fragment(clients):
+    session = _session(LLMConfig("m", base_url="https://llm.example/v1?key=x#y"))
+    session.save()
+    loaded = ResumeSession.load(session.session_id)
+    assert loaded.llm_config.base_url == "https://llm.example/v1"
+
+
+@dataclass
+class ConfigWithMore(LLMConfig):
+    token: str = ""
+    lock: object = field(default_factory=threading.Lock)  # cannot be copied
+
+
+def test_a_config_with_more_fields_is_saved_without_them(clients):
+    session = _session(ConfigWithMore("m", token=FAKE_KEY))
+    with pytest.warns(UserWarning, match="token"):
+        path = session.save()
+    assert FAKE_KEY.encode() not in path.read_bytes()
+    assert ResumeSession.load(session.session_id).llm_config == LLMConfig("m")
+
+
+def test_a_session_saves_to_the_folder_it_was_given(clients, data_root, tmp_path):
+    session = _session(LLMConfig("m"), data_dir=tmp_path / "mine")
+    assert session.save().parent == tmp_path / "mine"
+    assert session.save(data_dir=tmp_path / "other").parent == tmp_path / "other"
+    by_hand = _session(LLMConfig("m"), data_dir=tmp_path / "hand", auto_persist=False)
+    assert by_hand.save().parent == tmp_path / "hand"
+    loaded = ResumeSession.load(by_hand.session_id, data_dir=tmp_path / "hand")
+    assert loaded.save().parent == tmp_path / "hand"
+    assert not data_root.exists()
+
+
+def test_a_loaded_session_keeps_its_snapshots(clients):
+    session = _session(LLMConfig("m"))
+    session.chat("hello")
+    loaded = ResumeSession.load(session.session_id)
+    assert loaded.snapshots == session.snapshots != []
+    loaded.save()
+    assert ResumeSession.load(session.session_id).snapshots == session.snapshots
 
 
 def test_the_key_is_not_shown_in_the_repr():
@@ -562,6 +768,28 @@ def test_bringing_over_keeps_the_newer_file_and_skips_a_broken_one(data_root, tm
     # the sessions that were already there are in the current form too
     for file in target.glob("*.*"):
         assert FAKE_KEY.encode() not in file.read_bytes()
+
+
+def test_a_second_start_rewrites_no_session(clients, data_root, monkeypatch):
+    target = data_root / "resume_agent_sessions"
+    assert list(SessionStore()) == []
+    session = _session(LLMConfig("m"))
+    session.save()
+    monkeypatch.setattr(resume_agent, "_write_session_data", _disk_full)
+    assert list(SessionStore()) == [session.session_id]
+    assert (target / resume_agent._MIGRATED_MARKER).read_text() == ""
+
+
+@pytest.mark.parametrize("unreadable", ["a folder", "not text"])
+def test_an_unreadable_marker_does_not_stop_the_store(data_root, unreadable):
+    marker = data_root / "resume_agent_sessions" / resume_agent._MIGRATED_MARKER
+    marker.parent.mkdir(parents=True)
+    if unreadable == "a folder":
+        marker.mkdir()
+    else:
+        marker.write_bytes(b"\xff\xfe\xff")
+    with pytest.warns(UserWarning, match="Could not read"):
+        assert list(SessionStore()) == []
 
 
 def test_only_what_the_disk_refused_is_tried_again(data_root, tmp_path, monkeypatch):
