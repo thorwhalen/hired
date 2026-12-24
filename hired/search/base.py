@@ -48,6 +48,22 @@ class CompensationInfo:
         amounts = (self.min_amount, self.max_amount)
         return tuple(a * times if a and times else None for a in amounts)
 
+    def _as_range(self) -> Optional[str]:
+        """The two amounts as text, with the currency when it is known; else None.
+
+        >>> CompensationInfo(50000, 55000, "USD")._as_range()
+        '$50,000 - $55,000 USD'
+        >>> CompensationInfo(50000, 55000, "GBP")._as_range()
+        '50,000 - 55,000 GBP'
+        >>> CompensationInfo(50000, 55000)._as_range()
+        '50,000 - 55,000'
+        """
+        if not (self.min_amount and self.max_amount):
+            return None
+        sign = "$" if self.currency == "USD" else ""
+        amounts = f"{sign}{self.min_amount:,.0f} - {sign}{self.max_amount:,.0f}"
+        return f"{amounts} {self.currency}" if self.currency else amounts
+
 
 @dataclass
 class LocationInfo:

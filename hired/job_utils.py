@@ -302,13 +302,9 @@ class JobAnalyzer:
 
         if self.job.compensation:
             comp = self.job.compensation
-            if comp.min_amount and comp.max_amount:
-                currency = comp.currency or "USD"
-                interval = comp.interval or "yearly"
-                lines.append(
-                    f"Compensation: ${comp.min_amount:,.0f} - ${comp.max_amount:,.0f} "
-                    f"{currency} ({interval})"
-                )
+            pay = comp._as_range()
+            if pay:
+                lines.append(f"Compensation: {pay} ({comp.interval or 'yearly'})")
 
         lines.append("")  # Blank line
 
