@@ -63,7 +63,7 @@
 - [hired.tracking](_autosummary/hired.tracking.html.md): Application tracking system for managing job applications.
 - [hired.util](_autosummary/hired.util.html.md): Utilities for external dependencies and general helpers.
 - [For AI agents](ai-agents.html.md): hired ships artifacts for coding agents alongside its code. This page lists
-- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 10:35 UTC from commit 5482b8c on branch main, for hired 0...
+- [About this build](about-this-build.html.md): This documentation was built on 2026-12-24 10:37 UTC from commit 981b623 on branch main, for hired 0...
 
 ## Optional
 

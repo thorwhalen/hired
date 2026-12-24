@@ -1,4 +1,4 @@
-> built 2026-12-24 10:35 UTC from 5482b8c (main) · hired 0.0.54. Details: build_info.json
+> built 2026-12-24 10:37 UTC from 981b623 (main) · hired 0.0.55. Details: build_info.json
 
 # index.html.md
 
@@ -9504,7 +9504,7 @@ HTML template file and optional CSS file.
   * **content** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`ResumeSchemaExtended`](_autosummary/hired.base.html.md#hired.base.ResumeSchemaExtended), [`dict`](https://docs.python.org/3/builtins/stdtypes.html#dict)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Any`](https://docs.python.org/3/library/typing.html#typing.Any)]]) – Resume content as a dict or ResumeSchemaExtended instance.
   * **template_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path)]) – Path to an HTML/Jinja template file to render from.
   * **css_path** ([`Union`](https://docs.python.org/3/library/typing.html#typing.Union)[[`str`](https://docs.python.org/3/builtins/stdtypes.html#str), [`Path`](https://docs.python.org/3/library/pathlib.html#pathlib.Path), [`None`](https://docs.python.org/3/builtins/constants.html#None)]) – Optional path to a CSS file; its contents will be passed to
-    the renderer as `custom_css` so PDF rendering picks up the styles.
+    the renderer as `custom_css`, for both formats.
   * **format** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Output format, ‘pdf’ or ‘html’. Default is ‘pdf’.
   * **strict** ([`bool`](https://docs.python.org/3/builtins/functions.html#bool)) – If True, enable stricter schema validation.
   * **lang** ([`str`](https://docs.python.org/3/builtins/stdtypes.html#str)) – Language tag for `{{ lang }}` and the `{{ labels.x }}` headings.
@@ -9951,18 +9951,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 10:35 UTC** from commit 5482b8c on branch main, for **hired 0.0.54** (from pyproject.toml).
+This documentation was built on **2026-12-24 10:37 UTC** from commit 981b623 on branch main, for **hired 0.0.55** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.54) is behind the latest release on PyPI (0.0.55): `pip install hired` gives newer code than these docs describe.
+- The documented version (0.0.55) is behind the latest release on PyPI (0.0.56): `pip install hired` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 5482b8cee4b7602ebc705e9cf715cc74fff2029d |
+| Commit              | 981b623c8ee146c3290e9962656b473ffed6439e |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9973,9 +9973,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51566618972                                                                   |
+| Run          | 51567020001                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 5482b8cee4b7602ebc705e9cf715cc74fff2029d (in the history of the built commit) |
+| Event commit | 981b623c8ee146c3290e9962656b473ffed6439e (in the history of the built commit) |
 
 ## Tools
 
@@ -10000,13 +10000,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.55, newer than the documented version (0.0.54).
+Latest release: 0.0.56, newer than the documented version (0.0.55).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 5482b8cee4b7602ebc705e9cf715cc74fff2029d
+git checkout 981b623c8ee146c3290e9962656b473ffed6439e
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
