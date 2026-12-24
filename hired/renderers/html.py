@@ -279,7 +279,7 @@ class HTMLRenderer:
 
         if config.format == "pdf":
             return self._html_to_pdf(html, css)
-        return html.encode("utf-8")
+        return _with_css(html, css).encode("utf-8")
 
     # ------------------ HTML rendering ------------------ #
     def _render_to_html(
@@ -387,6 +387,30 @@ class HTMLRenderer:
 
 
 # ---------------------------- helpers ---------------------------- #
+
+
+# The end of the head, past any "</head>" written in a comment or a script
+_HEAD_END = re.compile(
+    r"<!--.*?-->|<script\b.*?</script\s*>|(</head\s*>)", re.IGNORECASE | re.DOTALL
+)
+
+
+def _with_css(html: str, css: str) -> str:
+    """``html`` with ``css`` at the end of its head, over the template's own styles.
+
+    Text without a head (a Markdown template, say) is returned as it is.
+
+    >>> _with_css("<head></head><body></body>", "p {color: red}")
+    '<head><style>p {color: red}</style></head><body></body>'
+    >>> _with_css("# Title", "p {color: red}")
+    '# Title'
+    """
+    ends = (m.start(1) for m in _HEAD_END.finditer(html) if m.group(1))
+    at = next(ends, None)
+    if not css or at is None:
+        return html
+    css = css.replace("</", r"<\/")  # "</style" in a comment or string would end it
+    return f"{html[:at]}<style>{css}</style>{html[at:]}"
 
 
 CORE_SECTIONS = frozenset(

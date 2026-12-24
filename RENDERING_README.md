@@ -139,8 +139,9 @@ md_path.write_bytes(md_bytes)
 
 # 4) Parametrizations you may want to try
 # - Change the `theme` to any available theme (list available via ThemeRegistry).
-# - Pass `custom_css` (string) in RenderingConfig to override or augment theme CSS
-#   for PDF rendering.
+# - Pass `custom_css` (string) in RenderingConfig to use it in place of the theme's
+#   stylesheet, in PDF and in HTML (in a <style> at the end of the <head>, so a
+#   custom template needs a </head> for it).
 # - Use `custom_template` to point at a template file (absolute path) or a
 #   template name found in the theme folder (relative name). A name found in
 #   neither place warns, and the theme is rendered instead.

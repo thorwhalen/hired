@@ -125,3 +125,36 @@ def test_a_named_custom_template_that_fails_raises(tmp_path) -> None:
     config = RenderingConfig(format="html", custom_template="broken.html")
     with pytest.raises(Exception, match="undefined_fn"):
         renderer.render({"basics": {"name": "A"}}, config)
+
+
+@pytest.mark.parametrize("theme", ["default", "minimal", "elegant", "startbootstrap"])
+def test_html_carries_the_chosen_css(theme) -> None:
+    css = 'p > a {font-family: "X Y"} /* </style> */'
+    config = RenderingConfig(format="html", theme=theme, custom_css=css)
+    out = mk_resume({"basics": {"name": "A"}}, config).decode()
+    head = out.split("</head>")[0]
+    assert head.endswith('<style>p > a {font-family: "X Y"} /* <\\/style> */</style>')
+
+
+def test_html_carries_the_stylesheet_of_its_theme() -> None:
+    css = html_module.ThemeRegistry()["startbootstrap"]["css"]
+    out = mk_resume({"basics": {}}, {"format": "html", "theme": "startbootstrap"}).decode()
+    assert css and f"<style>{css}</style></head>" in out
+
+
+def test_css_leaves_text_that_is_not_html_as_it_is(tmp_path) -> None:
+    (tmp_path / "cv.md").write_text("# {{ basics.name }}")
+    config = RenderingConfig(
+        format="html", custom_template=str(tmp_path / "cv.md"), custom_css="p {}"
+    )
+    assert mk_resume({"basics": {"name": "A"}}, config) == b"# A"
+
+
+def test_css_goes_in_the_head_itself(tmp_path) -> None:
+    head = '<HEAD><!-- </head> --><script>let s = "</head>"</script>'
+    (tmp_path / "cv.html").write_text(head + "</HEAD><p>x</p>")
+    config = RenderingConfig(
+        format="html", custom_template=str(tmp_path / "cv.html"), custom_css="p {}"
+    )
+    out = mk_resume({"basics": {"name": "A"}}, config).decode()
+    assert out == head + "<style>p {}</style></HEAD><p>x</p>"
