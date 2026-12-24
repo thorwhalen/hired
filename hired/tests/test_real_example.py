@@ -14,7 +14,7 @@ def test_real_example_resume_renders() -> None:
     rendered = mk_resume(content, {'format': 'html'})
     # Verify a few key substrings (adjust keys if file changes)
     for key_snippet in [
-        b'Thor',  # part of the name
+        b'Robin',  # part of the name
         b'@',  # email presence
         b'<section',  # sections being rendered
     ]:

@@ -1,129 +1,123 @@
 cv:
-  name: Thor Whalen
-  location: Palo Alto, US
-  email: thorwhalen@gmail.com
-  phone: +1-929-422-1134
-  website: https://www.linkedin.com/in/thorwhalen
+  name: Robin Sample
+  location: Springfield, US
+  email: robin.sample@example.com
+  phone: +1-212-555-0123
+  website: https://robin-sample.example.com/about
   social_networks:
   - network: GitHub
-    username: thorwhalen
+    username: robin-sample-example
   sections:
     summary:
-    - AI & Data Leader with 20+ years of experience transforming raw data into automation,
-      insight, and action. Co-founder of OtoSense (acquired by Analog Devices) and
-      former Director of Machine Learning at ADI. Expert Python developer with 150+
-      open-source packages. Hands-on builder with deep expertise in marketplace optimization,
-      predictive maintenance & IoT, and high-volume services.
+    - Data & Software Lead with 12+ years of experience turning messy records into
+      tools people use. Co-founder of Lantern Tide (an invented company) and former
+      Head of Data at Harbour Clock. Python developer who maintains 20+ open-source
+      packages. Works across timetable planning, demand forecasting & sensors, and
+      reporting for small teams.
     education:
-    - institution: Emory University
-      area: Mathematics
-      degree: Ph.D.
-      start_date: 2000-01
-      end_date: present
-      highlights: []
-    - institution: Emory University
-      area: Computer Science
+    - institution: Example State University
+      area: Statistics
       degree: M.S.
       start_date: 2000-01
       end_date: present
       highlights: []
-    - institution: "Universit\xE9 de Nice Sophia Antipolis"
-      area: Math/Physics
-      degree: Licence & DEUG
+    - institution: Example City College
+      area: Geography
+      degree: B.A.
       start_date: 2000-01
       end_date: present
       highlights: []
-    - institution: "Technische Universit\xE4t Berlin"
-      area: Graduate Studies
-      degree: Non-degree
+    - institution: "Universit\xE9 d'Exemple-sur-Mer"
+      area: Cartography
+      degree: Exchange & Diploma
+      start_date: 2000-01
+      end_date: present
+      highlights: []
+    - institution: "Hochschule f\xFCr Beispiele Musterst\xE4dt"
+      area: Summer School
+      degree: Certificate
       start_date: 2000-01
       end_date: present
       highlights: []
     experience:
-    - company: Figiri
+    - company: Paper Kite Maps
       position: Co-founder
       location: ''
-      start_date: '2023-01-01'
+      start_date: '2022-03-01'
       end_date: present
       highlights:
-      - Built data visualization tools for exploring LLM semantic spaces and customer
-        journeys.
-      - Designed agent-driven analytics pipelines for real-time decision support.
-    - company: Addix Group
-      position: AI Integration Consultant
+      - Drew the first 40 town maps from open data and volunteers' notes.
+      - Wrote the tool that checks each map against the street register.
+    - company: Quill & Barrow
+      position: Data Consultant
       location: ''
-      start_date: '2023-01-01'
-      end_date: '2023-12-31'
+      start_date: '2021-02-01'
+      end_date: '2022-02-28'
       highlights:
-      - Delivered AI agent prototypes (resume-matching, no-code apps, contextual assistants).
-      - Guided leadership on LLM adoption to reduce costs and accelerate insight-to-action
-        cycles.
-    - company: Analog Devices
-      position: Director of Machine Learning
+      - Joined three stock lists into one table (returns, orders, shelves).
+      - Trained the warehouse team to read and correct the weekly report.
+    - company: Harbour Clock
+      position: Head of Data
       location: ''
-      start_date: '2018-01-01'
-      end_date: '2023-01-01'
+      start_date: '2018-05-01'
+      end_date: '2021-01-31'
       highlights:
-      - Scaled predictive maintenance workflows from IoT data ingestion to device-level
-        deployment.
-      - Built reusable pipelines tied to ROI and efficiency improvements.
-      - Translated technical results into business impact for senior leadership.
-    - company: OtoSense
-      position: Co-founder & CTO
+      - Cut the forecast error on summer weekends by a third.
+      - Moved nightly spreadsheets to a tested pipeline.
+      - Explained each forecast to the crew planners in one page.
+    - company: Lantern Tide
+      position: Co-founder & Engineer
       location: ''
       start_date: '2016-01-01'
-      end_date: '2018-12-31'
+      end_date: '2018-04-30'
       highlights:
-      - Created IoT recognition systems for logistics and industrial use cases.
-      - "Introduced fa\xE7ade/adapters to unify heterogeneous edge deployments."
-      - Reframed ML metrics into business-aligned KPIs (dollarized trade-offs of FP/FN).
-    - company: TagCommander (Commanders Act)
-      position: Lead Data Scientist
+      - Built the first 60 sensors and the service that read them.
+      - "Wrote a small fa\xE7ade over four kinds of radio modem."
+      - Turned raw readings into alerts that harbour masters trusted (few false alarms).
+    - company: Marigold Press (Invented Media)
+      position: Data Analyst
       location: ''
-      start_date: '2014-01-01'
-      end_date: '2016-12-31'
+      start_date: '2014-06-01'
+      end_date: '2015-12-31'
       highlights:
-      - Built attribution models, real-time KPIs, and automated pipelines.
-      - Delivered decision-support reporting that improved campaign efficiency.
-    - company: Expedia
-      position: Senior Data Scientist
+      - Set up the weekly readership report.
+      - Ran the tests that settled the length of the newsletter.
+    - company: Cobblestone Rail
+      position: Junior Data Analyst
       location: ''
-      start_date: '2011-01-01'
-      end_date: '2014-12-31'
+      start_date: '2012-09-01'
+      end_date: '2014-05-31'
       highlights:
-      - Aligned structured hotel/destination data with unstructured ad copy.
-      - Optimized bids to balance ROI with revenue and nights sold; boosted KPIs and
-        marketer productivity.
-    - company: Independent Consultant (Methodic Solutions)
-      position: Consultant
+      - Matched delay records with weather and works notices.
+      - Proposed two timetable changes; both were adopted.
+    - company: Freelance (Sample Studio)
+      position: Web Developer
       location: ''
-      start_date: '2000-01-01'
-      end_date: '2011-12-31'
+      start_date: '2010-07-01'
+      end_date: '2012-08-31'
       highlights:
-      - Unified messy, siloed data into clean ecosystems.
-      - Built reusable frameworks and taxonomies to accelerate data-to-value workflows.
+      - Delivered nine sites, each with a one-page manual.
+      - Wrote the shared templates that all of them used.
     publications:
-    - title: Scientific Publications
+    - title: Conference Papers
       authors: []
       date: 2000-01
-      url: https://www.linkedin.com/in/thorwhalen/details/publications/
-    - title: Other Publications
+      url: https://robin-sample.example.com/papers/
+    - title: Blog
       authors: []
       date: 2000-01
-      # url: medium
-      journal: "https://medium.com/@thorwhalen1"
+      journal: https://blog.example.com/@robin-sample-example
     projects:
-    - name: Key Open-Source Projects
+    - name: Open-Source Map Tools
       date: 2000-01
       highlights:
-      - Creator of 150+ Python packages, including data infrastructure, AI agent frameworks,
-        and visualization tools.
+      - Maintainer of 20+ small Python packages, including map checkers, table cleaners,
+        and report templates.
     technologies:
     - label: Languages
       details: ''
     - label: Software
       details: ''
-
 design:
   theme: classic
   page:
