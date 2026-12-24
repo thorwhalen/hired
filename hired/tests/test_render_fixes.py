@@ -2,6 +2,7 @@
 
 import re
 import warnings
+from pathlib import Path
 
 import pytest
 
@@ -34,6 +35,11 @@ def test_fallback_pdf_keeps_non_ascii_text(monkeypatch) -> None:
     pdf = _fallback_pdf(monkeypatch, "<p>Zoé — (x) \\ Łódź</p>")
     assert b"/Encoding /WinAnsiEncoding" in pdf
     assert "(Zoé — \\(x\\) \\\\ ?ód?) Tj".encode("cp1252") in pdf
+
+
+def test_fallback_pdf_composes_accents(monkeypatch) -> None:
+    pdf = _fallback_pdf(monkeypatch, "<p>Zoe\u0301</p>")
+    assert "(Zo\u00e9) Tj".encode("cp1252") in pdf
 
 
 def test_fallback_pdf_paginates_long_text(monkeypatch) -> None:
@@ -79,6 +85,21 @@ def test_education_shows_degree_and_only_the_dates_it_has(theme, dates, shown) -
     assert ("—" in section) == ("startDate" in dates and "endDate" in dates)
 
 
+@pytest.mark.parametrize("theme", ["awesomecv-lite", "elegant", "startbootstrap"])
+@pytest.mark.parametrize(
+    "dates, shown",
+    [
+        ({"startDate": "2010-09-01"}, "2010-09-01 — Present"),
+        ({"endDate": "2014-06-30"}, "2014-06-30"),
+        ({"startDate": "2010-09-01", "endDate": "2014-06-30"}, "2010-09-01 — 2014-06-30"),
+    ],
+)
+def test_a_job_shows_only_the_dates_it_has(theme, dates, shown) -> None:
+    entry = {"name": "ACME", "position": "ENGINEER", **dates}
+    out = mk_resume({"work": [entry]}, {"format": "html", "theme": theme}).decode()
+    assert f">{shown}</" in out
+
+
 def test_rendercv_input_takes_dates_and_leaves_the_callers_dict(monkeypatch) -> None:
     monkeypatch.setattr(rendercv_module, "RENDERCV_AVAILABLE", True)
     renderer = rendercv_module.RenderCVRenderer()
@@ -112,8 +133,9 @@ def test_a_custom_renderer_registered_first_keeps_the_defaults(monkeypatch) -> N
         render_module._get_renderer_for_format("docx")
 
 
-def test_a_mistyped_custom_template_warns(tmp_path) -> None:
-    config = RenderingConfig(format="html", custom_template=str(tmp_path / "no.html"))
+@pytest.mark.parametrize("as_given", [str, Path])
+def test_a_mistyped_custom_template_warns(tmp_path, as_given) -> None:
+    config = RenderingConfig(format="html", custom_template=as_given(tmp_path / "no.html"))
     with pytest.warns(UserWarning, match="neither a file nor a template"):
         assert b"<h1>A</h1>" in mk_resume({"basics": {"name": "A"}}, config)
 

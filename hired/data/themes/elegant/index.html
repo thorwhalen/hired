@@ -22,7 +22,7 @@
       <div>
         <strong>{{ w.position }}</strong> — {{ w.name }}<br />
           {% if w.summary %}<p>{{ w.summary }}</p>{% endif %}
-        {% if w.startDate or w.endDate %}<small>{{ w.startDate }} — {{ w.endDate or labels.present }}</small>{% endif %}
+        {% if w.startDate or w.endDate %}<small>{% if w.startDate %}{{ w.startDate }} — {% endif %}{{ w.endDate or labels.present }}</small>{% endif %}
         {% if w.highlights %}
         <ul>{% for h in w.highlights %}<li>{{ h }}</li>{% endfor %}</ul>
         {% endif %}
