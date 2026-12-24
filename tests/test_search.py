@@ -788,7 +788,8 @@ def test_a_tracked_job_says_when_pay_is_not_per_year():
 
 
 @pytest.mark.parametrize(
-    "country, currency", [("uk", "GBP"), ("DE", "EUR"), ("US", "USD"), ("xx", None)]
+    "country, currency",
+    [("uk", "GBP"), ("DE", "EUR"), ("US", "USD"), ("ch", "CHF"), ("xx", None)],
 )
 def test_adzuna_pay_has_the_currency_of_the_country(adzuna_calls, country, currency):
     job = _adzuna_search(country=country)[0]
@@ -811,3 +812,11 @@ def test_pay_is_shown_in_its_own_currency(currency, shown):
     job = JobResult(title="Python", source="test", compensation=pay)
     assert Application.from_job_result(job).salary_range == shown
     assert f"Compensation: {shown} (yearly)\n" in JobAnalyzer(job).to_job_info_text()
+
+
+@pytest.mark.parametrize("low, high", [(50_000, None), (None, 55_000), (0, 55_000)])
+def test_pay_without_both_amounts_is_not_shown(low, high):
+    from hired.tracking import Application
+
+    job = JobResult(title="A", source="s", compensation=CompensationInfo(low, high, "GBP"))
+    assert Application.from_job_result(job).salary_range is None
