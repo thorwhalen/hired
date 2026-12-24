@@ -1,167 +1,167 @@
 {
     "basics": {
-        "name": "Thor Whalen",
-        "label": "AI & Data Leader",
+        "name": "Robin Sample",
+        "label": "Data & Software Lead",
         "image": "",
-        "email": "thorwhalen@gmail.com",
-        "phone": "+1-929-422-1134",
-        "url": "https://www.linkedin.com/in/thorwhalen",
-        "summary": "AI & Data Leader with 20+ years of experience transforming raw data into automation, insight, and action. Co-founder of OtoSense (acquired by Analog Devices) and former Director of Machine Learning at ADI. Expert Python developer with 150+ open-source packages. Hands-on builder with deep expertise in marketplace optimization, predictive maintenance & IoT, and high-volume services.",
+        "email": "robin.sample@example.com",
+        "phone": "+1-212-555-0123",
+        "url": "https://robin-sample.example.com/about",
+        "summary": "Data & Software Lead with 12+ years of experience turning messy records into tools people use. Co-founder of Lantern Tide (an invented company) and former Head of Data at Harbour Clock. Python developer who maintains 20+ open-source packages. Works across timetable planning, demand forecasting & sensors, and reporting for small teams.",
         "location": {
-            "city": "Palo Alto",
+            "city": "Springfield",
             "countryCode": "US",
-            "region": "California"
+            "region": "Illinois"
         },
         "profiles": [
             {
                 "network": "LinkedIn",
-                "username": "thorwhalen",
-                "url": "https://www.linkedin.com/in/thorwhalen"
+                "username": "robin-sample-example",
+                "url": "https://linkedin.example.com/in/robin-sample-example"
             },
             {
                 "network": "GitHub",
-                "username": "thorwhalen",
-                "url": "https://github.com/thorwhalen"
+                "username": "robin-sample-example",
+                "url": "https://github.example.com/robin-sample-example"
             },
             {
                 "network": "PyPI",
-                "username": "thorwhalen1",
-                "url": "https://pypi.org/user/thorwhalen1/"
+                "username": "robin-sample-example",
+                "url": "https://pypi.example.com/user/robin-sample-example/"
             }
         ]
     },
     "work": [
         {
-            "name": "Figiri",
+            "name": "Paper Kite Maps",
             "position": "Co-founder",
-            "startDate": "2023-01",
-            "summary": "Building visualization and analytics tools for graph and embedding data.",
+            "startDate": "2022-03",
+            "summary": "Making walking maps for towns that have none.",
             "highlights": [
-                "Built data visualization tools for exploring LLM semantic spaces and customer journeys.",
-                "Designed agent-driven analytics pipelines for real-time decision support."
+                "Drew the first 40 town maps from open data and volunteers' notes.",
+                "Wrote the tool that checks each map against the street register."
             ]
         },
         {
-            "name": "Addix Group",
-            "position": "AI Integration Consultant",
-            "startDate": "2023-01",
-            "endDate": "2023-12",
-            "summary": "Consulted on AI agent integration into core business workflows.",
+            "name": "Quill & Barrow",
+            "position": "Data Consultant",
+            "startDate": "2021-02",
+            "endDate": "2022-02",
+            "summary": "Helped a book distributor see its stock in one place.",
             "highlights": [
-                "Delivered AI agent prototypes (resume-matching, no-code apps, contextual assistants).",
-                "Guided leadership on LLM adoption to reduce costs and accelerate insight-to-action cycles."
+                "Joined three stock lists into one table (returns, orders, shelves).",
+                "Trained the warehouse team to read and correct the weekly report."
             ]
         },
         {
-            "name": "Analog Devices",
-            "position": "Director of Machine Learning",
-            "startDate": "2018-01",
-            "endDate": "2023-01",
-            "summary": "Led ML/data science team post-acquisition of OtoSense.",
+            "name": "Harbour Clock",
+            "position": "Head of Data",
+            "startDate": "2018-05",
+            "endDate": "2021-01",
+            "summary": "Led a team of five that forecast ferry demand.",
             "highlights": [
-                "Scaled predictive maintenance workflows from IoT data ingestion to device-level deployment.",
-                "Built reusable pipelines tied to ROI and efficiency improvements.",
-                "Translated technical results into business impact for senior leadership."
+                "Cut the forecast error on summer weekends by a third.",
+                "Moved nightly spreadsheets to a tested pipeline.",
+                "Explained each forecast to the crew planners in one page."
             ]
         },
         {
-            "name": "OtoSense",
-            "position": "Co-founder & CTO",
-            "startDate": "2016-01",
-            "endDate": "2018-12",
-            "summary": "Founded AI startup for IoT sound/vibration recognition, acquired by Analog Devices.",
+            "name": "Lantern Tide",
+            "position": "Co-founder & Engineer",
+            "startDate": "2016-02",
+            "endDate": "2018-04",
+            "summary": "Started a company that measured tides with low-cost sensors, later joined to Harbour Clock.",
             "highlights": [
-                "Created IoT recognition systems for logistics and industrial use cases.",
-                "Introduced façade/adapters to unify heterogeneous edge deployments.",
-                "Reframed ML metrics into business-aligned KPIs (dollarized trade-offs of FP/FN)."
+                "Built the first 60 sensors and the service that read them.",
+                "Wrote a small façade over four kinds of radio modem.",
+                "Turned raw readings into alerts that harbour masters trusted (few false alarms)."
             ],
-            "url": "https://www.crunchbase.com/organization/otosense"
+            "url": "https://lantern-tide.example.com/about"
         },
         {
-            "name": "TagCommander (Commanders Act)",
-            "position": "Lead Data Scientist",
-            "startDate": "2014-01",
-            "endDate": "2016-12",
-            "summary": "Developed data science and attribution models for high-volume marketing.",
+            "name": "Example Valley Press (Invented Media)",
+            "position": "Data Analyst",
+            "startDate": "2014-06",
+            "endDate": "2015-12",
+            "summary": "Measured which newsletters readers opened and why.",
             "highlights": [
-                "Built attribution models, real-time KPIs, and automated pipelines.",
-                "Delivered decision-support reporting that improved campaign efficiency."
+                "Set up the weekly readership report.",
+                "Ran the tests that settled the length of the newsletter."
             ]
         },
         {
-            "name": "Expedia",
-            "position": "Senior Data Scientist",
-            "startDate": "2011-01",
-            "endDate": "2014-12",
-            "summary": "Applied AI to large-scale SEM optimization for millions of hotel nights.",
+            "name": "Example Valley Rail",
+            "position": "Junior Data Analyst",
+            "startDate": "2012-09",
+            "endDate": "2014-05",
+            "summary": "Studied late trains on a regional line.",
             "highlights": [
-                "Aligned structured hotel/destination data with unstructured ad copy.",
-                "Optimized bids to balance ROI with revenue and nights sold; boosted KPIs and marketer productivity."
+                "Matched delay records with weather and works notices.",
+                "Proposed two timetable changes; both were adopted."
             ]
         },
         {
-            "name": "Independent Consultant (Methodic Solutions)",
-            "position": "Consultant",
-            "startDate": "2000-01",
-            "endDate": "2011-12",
-            "summary": "Delivered AI/ML consulting across industries (media, e-commerce, healthcare, logistics).",
+            "name": "Freelance (Sample Studio)",
+            "position": "Web Developer",
+            "startDate": "2010-07",
+            "endDate": "2012-08",
+            "summary": "Built small websites for shops, a choir and a museum.",
             "highlights": [
-                "Unified messy, siloed data into clean ecosystems.",
-                "Built reusable frameworks and taxonomies to accelerate data-to-value workflows."
+                "Delivered nine sites, each with a one-page manual.",
+                "Wrote the shared templates that all of them used."
             ]
         }
     ],
     "education": [
         {
-            "institution": "Emory University",
-            "area": "Mathematics",
-            "studyType": "Ph.D.",
-            "url": "https://www.emory.edu/"
-        },
-        {
-            "institution": "Emory University",
-            "area": "Computer Science",
+            "institution": "Example State University",
+            "area": "Statistics",
             "studyType": "M.S.",
-            "url": "https://www.emory.edu/"
+            "url": "https://state-university.example.com/"
         },
         {
-            "institution": "Université de Nice Sophia Antipolis",
-            "area": "Math/Physics",
-            "studyType": "Licence & DEUG",
-            "url": "https://univ-cotedazur.fr/"
+            "institution": "Example City College",
+            "area": "Geography",
+            "studyType": "B.A.",
+            "url": "https://city-college.example.com/"
         },
         {
-            "institution": "Technische Universität Berlin",
-            "area": "Graduate Studies",
-            "studyType": "Non-degree",
-            "url": "https://www.tu.berlin/"
+            "institution": "Université d'Exemple-sur-Mer",
+            "area": "Cartography",
+            "studyType": "Exchange & Diploma",
+            "url": "https://exemple-sur-mer.example.com/"
+        },
+        {
+            "institution": "Hochschule für Beispiele Musterstädt",
+            "area": "Summer School",
+            "studyType": "Certificate",
+            "url": "https://musterstaedt.example.com/"
         }
     ],
     "publications": [
         {
-            "name": "Scientific Publications",
+            "name": "Conference Papers",
             "publisher": "Various",
-            "url": "https://www.linkedin.com/in/thorwhalen/details/publications/",
-            "summary": "15 peer-reviewed papers in graph theory, applied statistics, and data science."
+            "url": "https://robin-sample.example.com/papers/",
+            "summary": "3 short papers on tide sensors, forecasting, and map checking."
         },
         {
-            "name": "Other Publications",
+            "name": "Blog",
             "publisher": "Self-published",
-            "summary": "Occasional posts sharing insights on AI, data, and systems design.",
-            "url": "https://medium.com/@thorwhalen1"
+            "summary": "Notes on maps, data cleaning, and small tools.",
+            "url": "https://blog.example.com/@robin-sample-example"
         }
     ],
     "skills": [
         {
-            "name": "AI & Data Science",
+            "name": "Data & Forecasting",
             "level": "Expert",
             "keywords": [
-                "Machine Learning",
-                "LLMs",
-                "Agentic AI",
-                "Predictive Maintenance",
-                "NLP",
-                "Operational Analytics"
+                "Forecasting",
+                "Statistics",
+                "Data Cleaning",
+                "Sensors",
+                "Cartography",
+                "Reporting"
             ]
         },
         {
@@ -169,40 +169,40 @@
             "level": "Expert",
             "keywords": [
                 "Python",
-                "Software Architecture",
-                "Data Infrastructure",
-                "Visualization"
+                "SQL",
+                "Testing",
+                "Web Development"
             ]
         }
     ],
     "languages": [
         {
             "language": "English",
-            "fluency": "Bilingual"
+            "fluency": "Native speaker"
         },
         {
-            "language": "French",
-            "fluency": "Bilingual"
+            "language": "Spanish",
+            "fluency": "Fluent"
         },
         {
-            "language": "Italian",
-            "fluency": "Functional"
+            "language": "Dutch",
+            "fluency": "Conversational"
         },
         {
-            "language": "German",
-            "fluency": "Functional"
+            "language": "Welsh",
+            "fluency": "Beginner"
         }
     ],
     "projects": [
         {
-            "name": "Key Open-Source Projects",
-            "description": "Creator of 150+ Python packages, including data infrastructure, AI agent frameworks, and visualization tools.",
+            "name": "Open-Source Map Tools",
+            "description": "Maintainer of 20+ small Python packages, including map checkers, table cleaners, and report templates.",
             "highlights": [
-                "Data Infrastructure: dol, sqldol, mongodol, chromadol",
-                "AI Agents: meshed, oa, aix",
-                "Visualization: cosmograph"
+                "Maps: mapcheck-example, streetlist-example",
+                "Tables: tidyrows-example, joinlists-example",
+                "Reports: onepage-example"
             ],
-            "url": "https://pypi.org/user/thorwhalen1/"
+            "url": "https://pypi.example.com/user/robin-sample-example/"
         }
     ],
     "awards": [],
@@ -210,14 +210,14 @@
     "volunteer": [],
     "interests": [
         {
-            "name": "AI Research & Open Source",
+            "name": "Walking & Open Maps",
             "keywords": [
-                "Multi-agent systems",
-                "Predictive Maintenance",
-                "Agentic AI",
-                "LLMs"
+                "Hill walking",
+                "Street names",
+                "Old maps",
+                "Choir singing"
             ],
-            "label": "Community Contributor"
+            "label": "Club Volunteer"
         }
     ],
     "references": []
