@@ -92,7 +92,7 @@ Legend:
 		 RenderCV to be available.
 
 7) test_real_example.py
-	 - What: Renders a real-life sample resume and checks for name/email/HTML
+	 - What: Renders a full-length sample resume and checks for name/email/HTML
 		 markers. Marked skipped in current test file (skipped decorator), but
 		 present and useful when enabled.
 	 - Modules: `hired.tools`, `hired.util` (proj_files path helper),

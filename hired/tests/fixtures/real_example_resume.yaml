@@ -51,7 +51,7 @@ work:
   - Explained each forecast to the crew planners in one page.
 - name: Lantern Tide
   position: Co-founder & Engineer
-  startDate: '2016-01-01'
+  startDate: '2016-02-01'
   endDate: '2018-04-30'
   summary: Started a company that measured tides with low-cost sensors, later joined
     to Harbour Clock.
@@ -60,7 +60,7 @@ work:
   - "Wrote a small fa\xE7ade over four kinds of radio modem."
   - Turned raw readings into alerts that harbour masters trusted (few false alarms).
   url: https://lantern-tide.example.com/about
-- name: Marigold Press (Invented Media)
+- name: Example Valley Press (Invented Media)
   position: Data Analyst
   startDate: '2014-06-01'
   endDate: '2015-12-31'
@@ -68,7 +68,7 @@ work:
   highlights:
   - Set up the weekly readership report.
   - Ran the tests that settled the length of the newsletter.
-- name: Cobblestone Rail
+- name: Example Valley Rail
   position: Junior Data Analyst
   startDate: '2012-09-01'
   endDate: '2014-05-31'

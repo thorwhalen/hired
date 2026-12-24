@@ -68,13 +68,13 @@ cv:
     - company: Lantern Tide
       position: Co-founder & Engineer
       location: ''
-      start_date: '2016-01-01'
+      start_date: '2016-02-01'
       end_date: '2018-04-30'
       highlights:
       - Built the first 60 sensors and the service that read them.
       - "Wrote a small fa\xE7ade over four kinds of radio modem."
       - Turned raw readings into alerts that harbour masters trusted (few false alarms).
-    - company: Marigold Press (Invented Media)
+    - company: Example Valley Press (Invented Media)
       position: Data Analyst
       location: ''
       start_date: '2014-06-01'
@@ -82,7 +82,7 @@ cv:
       highlights:
       - Set up the weekly readership report.
       - Ran the tests that settled the length of the newsletter.
-    - company: Cobblestone Rail
+    - company: Example Valley Rail
       position: Junior Data Analyst
       location: ''
       start_date: '2012-09-01'

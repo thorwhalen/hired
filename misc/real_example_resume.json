@@ -34,7 +34,7 @@
         {
             "name": "Paper Kite Maps",
             "position": "Co-founder",
-            "startDate": "2022-03-01",
+            "startDate": "2022-03",
             "summary": "Making walking maps for towns that have none.",
             "highlights": [
                 "Drew the first 40 town maps from open data and volunteers' notes.",
@@ -44,8 +44,8 @@
         {
             "name": "Quill & Barrow",
             "position": "Data Consultant",
-            "startDate": "2021-02-01",
-            "endDate": "2022-02-28",
+            "startDate": "2021-02",
+            "endDate": "2022-02",
             "summary": "Helped a book distributor see its stock in one place.",
             "highlights": [
                 "Joined three stock lists into one table (returns, orders, shelves).",
@@ -55,8 +55,8 @@
         {
             "name": "Harbour Clock",
             "position": "Head of Data",
-            "startDate": "2018-05-01",
-            "endDate": "2021-01-31",
+            "startDate": "2018-05",
+            "endDate": "2021-01",
             "summary": "Led a team of five that forecast ferry demand.",
             "highlights": [
                 "Cut the forecast error on summer weekends by a third.",
@@ -67,8 +67,8 @@
         {
             "name": "Lantern Tide",
             "position": "Co-founder & Engineer",
-            "startDate": "2016-01-01",
-            "endDate": "2018-04-30",
+            "startDate": "2016-02",
+            "endDate": "2018-04",
             "summary": "Started a company that measured tides with low-cost sensors, later joined to Harbour Clock.",
             "highlights": [
                 "Built the first 60 sensors and the service that read them.",
@@ -78,10 +78,10 @@
             "url": "https://lantern-tide.example.com/about"
         },
         {
-            "name": "Marigold Press (Invented Media)",
+            "name": "Example Valley Press (Invented Media)",
             "position": "Data Analyst",
-            "startDate": "2014-06-01",
-            "endDate": "2015-12-31",
+            "startDate": "2014-06",
+            "endDate": "2015-12",
             "summary": "Measured which newsletters readers opened and why.",
             "highlights": [
                 "Set up the weekly readership report.",
@@ -89,10 +89,10 @@
             ]
         },
         {
-            "name": "Cobblestone Rail",
+            "name": "Example Valley Rail",
             "position": "Junior Data Analyst",
-            "startDate": "2012-09-01",
-            "endDate": "2014-05-31",
+            "startDate": "2012-09",
+            "endDate": "2014-05",
             "summary": "Studied late trains on a regional line.",
             "highlights": [
                 "Matched delay records with weather and works notices.",
@@ -102,8 +102,8 @@
         {
             "name": "Freelance (Sample Studio)",
             "position": "Web Developer",
-            "startDate": "2010-07-01",
-            "endDate": "2012-08-31",
+            "startDate": "2010-07",
+            "endDate": "2012-08",
             "summary": "Built small websites for shops, a choir and a museum.",
             "highlights": [
                 "Delivered nine sites, each with a one-page manual.",

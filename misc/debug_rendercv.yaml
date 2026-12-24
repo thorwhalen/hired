@@ -63,8 +63,8 @@ cv:
       - Turned raw readings into alerts that harbour masters trusted (few false alarms).
       location: ''
       position: Co-founder & Engineer
-      start_date: '2016-01-01'
-    - company: Marigold Press (Invented Media)
+      start_date: '2016-02-01'
+    - company: Example Valley Press (Invented Media)
       end_date: '2015-12-31'
       highlights:
       - Set up the weekly readership report.
@@ -72,7 +72,7 @@ cv:
       location: ''
       position: Data Analyst
       start_date: '2014-06-01'
-    - company: Cobblestone Rail
+    - company: Example Valley Rail
       end_date: '2014-05-31'
       highlights:
       - Matched delay records with weather and works notices.
