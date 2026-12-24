@@ -11,6 +11,7 @@ import pytest
 
 import hired.renderers.rendercv as rendercv_module
 from hired.base import RenderingConfig
+from hired.util import normalize_and_validate_resume
 
 WORK = {"name": "Acme", "position": "Engineer"}
 ONGOING = {"start_date": "2020-01-02", "end_date": "present"}
@@ -138,6 +139,7 @@ def test_the_fields_an_entry_lacks_are_left_out(api, section, entry, shown):
             {"startDate": "2015", "endDate": "2018"},
             {"start_date": "2015", "end_date": "2018"},
         ),
+        ("projects", {"name": "Bridge"}, {"startDate": "2020"}, {"date": "2020"}),
         ("projects", {"name": "Bridge"}, {"endDate": "2021"}, {"date": "2021"}),
         ("work", WORK, {"startDate": date(2020, 1, 2), "endDate": " "}, ONGOING),
     ],
@@ -224,6 +226,19 @@ def test_what_rendercv_refuses_is_in_the_error(api):
     api.errors = [{"loc": ("cv", "phone"), "msg": "not a phone number", "input": "12"}]
     with pytest.raises(RuntimeError, match="cv.phone: not a phone number"):
         _render({"basics": {"name": "Ada", "phone": "12"}})
+
+
+def test_a_validated_resume_is_read_like_a_dict(api):
+    resume = {
+        "basics": {"name": "Ada", "phone": " "},
+        "skills": [{"name": "Languages"}, {"name": "Software", "keywords": ["Git"]}],
+    }
+    model = normalize_and_validate_resume(resume, strict=False)
+    cv, warnings = _render(model)
+    assert cv == _render(resume)[0]
+    assert "phone" not in cv
+    assert cv["sections"] == {"technologies": [{"label": "Software", "details": "Git"}]}
+    assert any("location left out" in w for w in warnings)
 
 
 def test_a_file_that_is_not_a_pdf_is_refused(api):

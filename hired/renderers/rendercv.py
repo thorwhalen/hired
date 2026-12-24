@@ -201,7 +201,7 @@ class RenderCVRenderer(Renderer):
                 if not pdf.startswith(b"%PDF"):  # rendercv 2.2 writes Typst source here
                     raise RuntimeError(
                         "The installed rendercv did not write a PDF: "
-                        "try another version, such as rendercv==2.3"
+                        "try another version, such as rendercv[full]==2.3"
                     )
                 return pdf
             details = "; ".join(
