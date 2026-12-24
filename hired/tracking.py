@@ -120,12 +120,10 @@ class Application:
         """
         salary_range = None
         if job.compensation:
-            if job.compensation.min_amount and job.compensation.max_amount:
-                currency = job.compensation.currency or "USD"
-                salary_range = f"${job.compensation.min_amount:,.0f} - ${job.compensation.max_amount:,.0f} {currency}"
-                interval = job.compensation.interval
-                if interval and interval != "yearly":
-                    salary_range += f" ({interval})"
+            salary_range = job.compensation._as_range()
+            interval = job.compensation.interval
+            if salary_range and interval and interval != "yearly":
+                salary_range += f" ({interval})"
 
         location = job.location.raw if job.location else None
 

@@ -715,7 +715,7 @@ def test_adzuna_keeps_what_it_read_before_an_error(adzuna_calls):
 
 def test_adzuna_pay_is_in_the_currency_of_the_country_asked(adzuna_calls):
     uk = _adzuna_search(country="us", source_params={"country": "gb"})[0]
-    assert uk.compensation.currency is None, "it was labelled USD"
+    assert uk.compensation.currency == "GBP"
     assert _adzuna_search(country="us")[0].compensation.currency == "USD"
 
 
@@ -785,3 +785,29 @@ def test_a_tracked_job_says_when_pay_is_not_per_year():
     pay = CompensationInfo(70, 95, "USD", "hourly")
     job = JobResult(title="Python", source="test", compensation=pay)
     assert Application.from_job_result(job).salary_range == "$70 - $95 USD (hourly)"
+
+
+@pytest.mark.parametrize(
+    "country, currency", [("uk", "GBP"), ("DE", "EUR"), ("US", "USD"), ("xx", None)]
+)
+def test_adzuna_pay_has_the_currency_of_the_country(adzuna_calls, country, currency):
+    job = _adzuna_search(country=country)[0]
+    assert job.compensation.currency == currency
+
+
+@pytest.mark.parametrize(
+    "currency, shown",
+    [
+        ("USD", "$50,000 - $55,000 USD"),
+        ("GBP", "50,000 - 55,000 GBP"),
+        (None, "50,000 - 55,000"),
+    ],
+)
+def test_pay_is_shown_in_its_own_currency(currency, shown):
+    from hired.job_utils import JobAnalyzer
+    from hired.tracking import Application
+
+    pay = CompensationInfo(50_000, 55_000, currency, "yearly")
+    job = JobResult(title="Python", source="test", compensation=pay)
+    assert Application.from_job_result(job).salary_range == shown
+    assert f"Compensation: {shown} (yearly)\n" in JobAnalyzer(job).to_job_info_text()
