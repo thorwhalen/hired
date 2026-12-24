@@ -1,36 +1,36 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-23T12:18:02Z",
+  "built_at": "2026-12-24T01:09:56Z",
   "package": {
     "name": "hired",
-    "version": "0.0.51",
+    "version": "0.0.52",
     "display_name": "hired",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "e142f3220f9152cb290f1f5dab553d8e62c9d9e5",
-    "short_commit": "e142f32",
+    "commit": "213c1964ca4739430a5fa3d17762f41af4ba9b86",
+    "short_commit": "213c196",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hired",
-    "commit_url": "https://github.com/thorwhalen/hired/commit/e142f3220f9152cb290f1f5dab553d8e62c9d9e5",
+    "commit_url": "https://github.com/thorwhalen/hired/commit/213c1964ca4739430a5fa3d17762f41af4ba9b86",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hired",
-    "sha": "e142f3220f9152cb290f1f5dab553d8e62c9d9e5",
+    "sha": "213c1964ca4739430a5fa3d17762f41af4ba9b86",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51329914418",
-    "run_url": "https://github.com/thorwhalen/hired/actions/runs/51329914418",
+    "run_id": "51479566092",
+    "run_url": "https://github.com/thorwhalen/hired/actions/runs/51479566092",
     "server_url": "https://github.com"
   },
   "tools": {
-    "epythet": "0.2.26",
+    "epythet": "0.2.32",
     "sphinx": "9.1.1",
     "docutils": "0.22.4",
     "python": "3.12.16"
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.52",
+    "latest": "0.0.53",
     "relation": "behind",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout e142f3220f9152cb290f1f5dab553d8e62c9d9e5\npip install \"epythet==0.2.26\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout 213c1964ca4739430a5fa3d17762f41af4ba9b86\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.51) is behind the latest release on PyPI (0.0.52): `pip install hired` gives newer code than these docs describe."
+      "The documented version (0.0.52) is behind the latest release on PyPI (0.0.53): `pip install hired` gives newer code than these docs describe."
     ]
   }
 }

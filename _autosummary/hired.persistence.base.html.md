@@ -8,8 +8,8 @@ The canonical root is resolved by [`app_data_dir()`](#hired.persistence.base.app
 2. `$XDG_DATA_HOME/hired` (the XDG Base Directory spec),
 3. `~/.local/share/hired` (the XDG default).
 
-**Storage v2 — two-level layout.** Per-candidate data is split into \*what is true
-about the candidate\* (cross-JD, reusable) and *work on a specific company’s role(s)*:
+**Storage v2 — two-level layout.** Per-candidate data is split into *what is true
+about the candidate* (cross-JD, reusable) and *work on a specific company’s role(s)*:
 
 ```default
 users/<user>/

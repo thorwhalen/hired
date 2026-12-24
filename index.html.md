@@ -56,7 +56,7 @@ for job in results:
     print(f"{job.title} at {job.company} — {job.job_url}")
 ```
 
-For detailed documentation, see [JOB_SEARCH_README.md](JOB_SEARCH_README.md)
+For detailed documentation, see [JOB_SEARCH_README.md]()
 
 ## Candidate knowledge + JD alignment from the shell
 
@@ -101,7 +101,7 @@ The score blends co-occurrence relatedness with label-embedding similarity when 
 - **Unified Interface**: Consistent API across all job sources
 - **Plugin Architecture**: Easily extend with custom job sources
 - **Free & Paid Options**: Mix of free scrapers and API-based sources
-- See [JOB_SEARCH_README.md](JOB_SEARCH_README.md) for detailed documentation
+- See [JOB_SEARCH_README.md]() for detailed documentation
 
 ### 2. Content Generation
 

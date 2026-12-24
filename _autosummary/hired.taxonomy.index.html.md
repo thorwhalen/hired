@@ -2,8 +2,8 @@
 
 Query a built skills taxonomy: resolve skill text, score adjacency (Axis A).
 
-[`SkillIndex`](#hired.taxonomy.index.SkillIndex) answers \*how close is the candidate’s skill X to the job’s
-requirement Y?\* by blending two signals:
+[`SkillIndex`](#hired.taxonomy.index.SkillIndex) answers *how close is the candidate’s skill X to the job’s
+requirement Y?* by blending two signals:
 
 ```default
 proximity = alpha * cosine(label vectors) + (1 - alpha) * graph relatedness
