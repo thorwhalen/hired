@@ -1,32 +1,32 @@
 {
   "schema_version": 1,
-  "built_at": "2026-12-24T10:37:56Z",
+  "built_at": "2026-12-24T10:40:12Z",
   "package": {
     "name": "hired",
-    "version": "0.0.55",
+    "version": "0.0.56",
     "display_name": "hired",
     "source": "pyproject.toml"
   },
   "git": {
     "available": true,
-    "commit": "981b623c8ee146c3290e9962656b473ffed6439e",
-    "short_commit": "981b623",
+    "commit": "c5e5ef37b5910db1d0a6d1a0fd4544ea8004b454",
+    "short_commit": "c5e5ef3",
     "branch": "main",
     "tags": [],
     "dirty": false,
     "remote_url": "https://github.com/thorwhalen/hired",
-    "commit_url": "https://github.com/thorwhalen/hired/commit/981b623c8ee146c3290e9962656b473ffed6439e",
+    "commit_url": "https://github.com/thorwhalen/hired/commit/c5e5ef37b5910db1d0a6d1a0fd4544ea8004b454",
     "error": null
   },
   "ci": {
     "provider": "github",
     "repository": "thorwhalen/hired",
-    "sha": "981b623c8ee146c3290e9962656b473ffed6439e",
+    "sha": "c5e5ef37b5910db1d0a6d1a0fd4544ea8004b454",
     "sha_in_history": true,
     "ref": "refs/heads/main",
     "ref_name": "main",
-    "run_id": "51567020001",
-    "run_url": "https://github.com/thorwhalen/hired/actions/runs/51567020001",
+    "run_id": "51567421723",
+    "run_url": "https://github.com/thorwhalen/hired/actions/runs/51567421723",
     "server_url": "https://github.com"
   },
   "tools": {
@@ -60,16 +60,16 @@
   },
   "pypi": {
     "checked": true,
-    "latest": "0.0.56",
-    "relation": "behind",
+    "latest": "0.0.54",
+    "relation": "ahead",
     "error": null
   },
-  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout 981b623c8ee146c3290e9962656b473ffed6439e\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
+  "reproduce": "git clone https://github.com/thorwhalen/hired && cd hired\ngit checkout c5e5ef37b5910db1d0a6d1a0fd4544ea8004b454\npip install \"epythet==0.2.32\"\nepythet quickstart . --ignore tests/ scrap/ examples/",
   "warnings": [],
   "alignment": {
     "aligned": false,
     "notes": [
-      "The documented version (0.0.55) is behind the latest release on PyPI (0.0.56): `pip install hired` gives newer code than these docs describe."
+      "The documented version (0.0.56) is ahead of the latest release on PyPI (0.0.54): these docs describe unreleased code."
     ]
   }
 }
