@@ -2,8 +2,9 @@
 
 from typing import Any
 from collections.abc import Iterable, Iterator, Mapping
-import re, os, sys, textwrap, warnings, importlib
+import re, os, sys, textwrap, unicodedata, warnings, importlib
 from functools import lru_cache
+from pathlib import Path
 import html as html_mod
 from html.parser import HTMLParser
 from collections.abc import Mapping as ABCMapping
@@ -313,7 +314,7 @@ class HTMLRenderer:
                 # Not a file — assume it's a template name in the themes path.
                 # Only the lookup may fall back: a template that fails, fails loudly.
                 try:
-                    template = self._env.get_template(ctpl)
+                    template = self._env.get_template(Path(ctpl).as_posix())
                 except TemplateNotFound:
                     warnings.warn(
                         f"custom_template {ctpl!r} is neither a file nor a template in "
@@ -608,6 +609,7 @@ def _build_minimal_pdf(
     Not layout-aware: each line of ``text`` is wrapped at ``line_width`` characters.
     The font is Helvetica in WinAnsi (cp1252); other characters print as ``?``.
     """
+    text = unicodedata.normalize("NFC", text)  # cp1252 has "é", not "e" + an accent
     lines = [
         piece for line in text.split("\n") for piece in textwrap.wrap(line, line_width)
     ] or [""]

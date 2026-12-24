@@ -22,7 +22,7 @@
         <div class="work-entry">
           <h3>{{ w.position }} — {{ w.name }}</h3>
           {% if w.summary %}<p>{{ w.summary }}</p>{% endif %}
-          {% if w.startDate or w.endDate %}<p>{{ w.startDate }} — {{ w.endDate or labels.present }}</p>{% endif %}
+          {% if w.startDate or w.endDate %}<p>{% if w.startDate %}{{ w.startDate }} — {% endif %}{{ w.endDate or labels.present }}</p>{% endif %}
           {% if w.highlights %}
           <ul>
             {% for h in w.highlights %}
