@@ -33,11 +33,11 @@ This renderer:
 2. Uses RenderCV to generate PDF with LaTeX/Typst backend
 3. Returns the rendered PDF bytes
 
-Features robust data handling:
-
-- Fills in missing required fields with sensible defaults
-- Issues warnings about missing or incomplete data
-- Gracefully handles schema validation issues
+It puts nothing in place of a missing field: the field is left out, with a warning.
+These cannot be left out, and `render` raises a `ValueError` naming the missing
+ones: the name of the person; the employer and position of a job; the institution and
+area of a study; the name of a publication or project; the title and awarder of an
+award.
 
 #### render(content, config)
 

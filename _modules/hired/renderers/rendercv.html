@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../_static/documentation_options.js?v=d78a2f11"></script>
+    <script src="../../../_static/documentation_options.js?v=1c03bfdc"></script>
     <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.53" />
+  <meta name="docsearch:version" content="0.0.54" />
   
     
     <script src="../../../_static/searchtools.js"></script>
@@ -714,16 +714,18 @@ window.runMermaid = runMermaid;</script>
   <h1>Source code for hired.renderers.rendercv</h1><div class="highlight"><pre>
 <span></span><span class="sd">"""RenderCV renderer implementation using the RenderCV backend."""</span>
 
-<span class="kn">import</span><span class="w"> </span><span class="nn">copy</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">importlib.util</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">tempfile</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">warnings</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">functools</span><span class="w"> </span><span class="kn">import</span> <span class="n">lru_cache</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hired.base</span><span class="w"> </span><span class="kn">import</span> <span class="n">Renderer</span><span class="p">,</span> <span class="n">RenderingConfig</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">hired.labels</span><span class="w"> </span><span class="kn">import</span> <span class="n">DFLT_LANG</span><span class="p">,</span> <span class="n">primary_subtag</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hired.renderers.html</span><span class="w"> </span><span class="kn">import</span> <span class="n">_is_empty_section</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">hired.util</span><span class="w"> </span><span class="kn">import</span> <span class="n">normalize_and_validate_resume</span><span class="p">,</span> <span class="n">with_employer_name</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_core</span><span class="w"> </span><span class="kn">import</span> <span class="n">to_jsonable_python</span>
 
 <span class="c1"># Availability is probed without importing: ``import hired`` must not load the</span>
 <span class="c1"># ``rendercv`` extra (see tests/test_import_safety.py).</span>
@@ -735,19 +737,19 @@ window.runMermaid = runMermaid;</script>
 
 <span class="nd">@lru_cache</span><span class="p">(</span><span class="n">maxsize</span><span class="o">=</span><span class="mi">1</span><span class="p">)</span>
 <span class="k">def</span><span class="w"> </span><span class="nf">_load_rendercv</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Import the ``rendercv`` extra on first use; returns ``(convert, rendercv_api)``.</span>
+<span class="w">    </span><span class="sd">"""Import the ``rendercv`` extra on first use; returns ``(converter_class, rendercv_api)``.</span>
 
 <span class="sd">    Raises ``ImportError`` with install instructions if the extra is unusable.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">jsonresume_to_rendercv.converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">convert</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">jsonresume_to_rendercv.converter</span><span class="w"> </span><span class="kn">import</span> <span class="n">JSONResumeConverter</span>
         <span class="kn">from</span><span class="w"> </span><span class="nn">rendercv</span><span class="w"> </span><span class="kn">import</span> <span class="n">api</span> <span class="k">as</span> <span class="n">rendercv_api</span>
     <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
             <span class="s2">"RenderCV renderer requires 'rendercv' and 'jsonresume-to-rendercv' packages. "</span>
             <span class="s2">"Install with: pip install hired[rendercv]"</span>
         <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
-    <span class="k">return</span> <span class="n">convert</span><span class="p">,</span> <span class="n">rendercv_api</span>
+    <span class="k">return</span> <span class="n">JSONResumeConverter</span><span class="p">,</span> <span class="n">rendercv_api</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_warn_if_localisation_ignored</span><span class="p">(</span><span class="n">config</span><span class="p">:</span> <span class="n">RenderingConfig</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -761,6 +763,85 @@ window.runMermaid = runMermaid;</script>
         <span class="p">)</span>
 
 
+<span class="c1"># The fields each part of a resume should have; ``strict_validation`` insists on them.</span>
+<span class="n">_EXPECTED</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"basics"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"email"</span><span class="p">,</span> <span class="s2">"phone"</span><span class="p">,</span> <span class="s2">"summary"</span><span class="p">,</span> <span class="s2">"url"</span><span class="p">),</span>
+    <span class="s2">"work"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"position"</span><span class="p">,</span> <span class="s2">"startDate"</span><span class="p">),</span>
+    <span class="s2">"education"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"institution"</span><span class="p">,</span> <span class="s2">"area"</span><span class="p">,</span> <span class="s2">"studyType"</span><span class="p">,</span> <span class="s2">"startDate"</span><span class="p">,</span> <span class="s2">"endDate"</span><span class="p">),</span>
+    <span class="s2">"publications"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"publisher"</span><span class="p">,</span> <span class="s2">"releaseDate"</span><span class="p">,</span> <span class="s2">"url"</span><span class="p">),</span>
+    <span class="s2">"projects"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">,</span> <span class="s2">"startDate"</span><span class="p">,</span> <span class="s2">"endDate"</span><span class="p">),</span>
+    <span class="s2">"skills"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,),</span>
+    <span class="s2">"awards"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">,</span> <span class="s2">"awarder"</span><span class="p">),</span>
+<span class="p">}</span>
+<span class="c1"># Of these, the ones that cannot be left out: a resume needs a name, and RenderCV's own</span>
+<span class="c1"># models require the others.</span>
+<span class="n">_DEMANDED</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"basics"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,),</span>
+    <span class="s2">"work"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,</span> <span class="s2">"position"</span><span class="p">),</span>
+    <span class="s2">"education"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"institution"</span><span class="p">,</span> <span class="s2">"area"</span><span class="p">),</span>
+    <span class="s2">"publications"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,),</span>
+    <span class="s2">"projects"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"name"</span><span class="p">,),</span>
+    <span class="s2">"awards"</span><span class="p">:</span> <span class="p">(</span><span class="s2">"title"</span><span class="p">,</span> <span class="s2">"awarder"</span><span class="p">),</span>
+<span class="p">}</span>
+
+<span class="c1"># The networks RenderCV has, by their name in lower case without spaces or marks.</span>
+<span class="n">_NETWORKS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"\W"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">name</span><span class="o">.</span><span class="n">lower</span><span class="p">()):</span> <span class="n">name</span>
+    <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span>
+        <span class="s2">"LinkedIn"</span><span class="p">,</span>
+        <span class="s2">"GitHub"</span><span class="p">,</span>
+        <span class="s2">"GitLab"</span><span class="p">,</span>
+        <span class="s2">"Instagram"</span><span class="p">,</span>
+        <span class="s2">"ORCID"</span><span class="p">,</span>
+        <span class="s2">"Mastodon"</span><span class="p">,</span>
+        <span class="s2">"StackOverflow"</span><span class="p">,</span>
+        <span class="s2">"ResearchGate"</span><span class="p">,</span>
+        <span class="s2">"YouTube"</span><span class="p">,</span>
+        <span class="s2">"Google Scholar"</span><span class="p">,</span>
+        <span class="s2">"Telegram"</span><span class="p">,</span>
+        <span class="s2">"X"</span><span class="p">,</span>
+    <span class="p">)</span>
+<span class="p">}</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"twitter"</span><span class="p">:</span> <span class="s2">"X"</span><span class="p">}</span>
+<span class="c1"># Sections of the JSON Resume schema passed on as they are</span>
+<span class="n">_OTHER_SECTIONS</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"volunteer"</span><span class="p">,</span> <span class="s2">"certificates"</span><span class="p">,</span> <span class="s2">"languages"</span><span class="p">,</span> <span class="s2">"interests"</span><span class="p">,</span> <span class="s2">"references"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_without_blanks</span><span class="p">(</span><span class="n">value</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""``value`` without the blank texts and the None it holds, at any depth.</span>
+
+<span class="sd">    &gt;&gt;&gt; _without_blanks({"a": " ", "b": ["x", "", None], "c": [{"d": ""}], "e": 0})</span>
+<span class="sd">    {'b': ['x'], 'c': [{}], 'e': 0}</span>
+<span class="sd">    """</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">is_blank</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">v</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="p">(</span><span class="nb">isinstance</span><span class="p">(</span><span class="n">v</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">v</span><span class="o">.</span><span class="n">strip</span><span class="p">())</span>
+
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">dict</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="n">_without_blanks</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">is_blank</span><span class="p">(</span><span class="n">v</span><span class="p">)}</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">value</span><span class="p">,</span> <span class="nb">list</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">[</span><span class="n">_without_blanks</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">value</span> <span class="k">if</span> <span class="ow">not</span> <span class="n">is_blank</span><span class="p">(</span><span class="n">v</span><span class="p">)]</span>
+    <span class="k">return</span> <span class="n">value</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_entry_dates</span><span class="p">(</span><span class="n">entry</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="o">*</span><span class="p">,</span> <span class="n">may_be_ongoing</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""The dates of ``entry`` as RenderCV writes them, only those it has.</span>
+
+<span class="sd">    RenderCV reads a start alone as "to the present", so a single date goes in ``date``</span>
+<span class="sd">    unless the entry may be ongoing.</span>
+
+<span class="sd">    &gt;&gt;&gt; _entry_dates({"startDate": "2020"}, may_be_ongoing=True)</span>
+<span class="sd">    {'start_date': '2020', 'end_date': 'present'}</span>
+<span class="sd">    &gt;&gt;&gt; _entry_dates({"startDate": "2020"}, may_be_ongoing=False)</span>
+<span class="sd">    {'date': '2020'}</span>
+<span class="sd">    &gt;&gt;&gt; _entry_dates({"endDate": "2021"}, may_be_ongoing=True)</span>
+<span class="sd">    {'date': '2021'}</span>
+<span class="sd">    """</span>
+    <span class="n">start</span><span class="p">,</span> <span class="n">end</span> <span class="o">=</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"startDate"</span><span class="p">),</span> <span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"endDate"</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">start</span> <span class="ow">and</span> <span class="p">(</span><span class="n">end</span> <span class="ow">or</span> <span class="n">may_be_ongoing</span><span class="p">):</span>
+        <span class="k">return</span> <span class="p">{</span><span class="s2">"start_date"</span><span class="p">:</span> <span class="n">start</span><span class="p">,</span> <span class="s2">"end_date"</span><span class="p">:</span> <span class="n">end</span> <span class="ow">or</span> <span class="s2">"present"</span><span class="p">}</span>
+    <span class="k">return</span> <span class="p">{</span><span class="s2">"date"</span><span class="p">:</span> <span class="n">start</span> <span class="ow">or</span> <span class="n">end</span><span class="p">}</span> <span class="k">if</span> <span class="n">start</span> <span class="ow">or</span> <span class="n">end</span> <span class="k">else</span> <span class="p">{}</span>
+
+
 <div class="viewcode-block" id="RenderCVRenderer">
 <a class="viewcode-back" href="../../../_autosummary/hired.renderers.rendercv.html#hired.renderers.RenderCVRenderer">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">RenderCVRenderer</span><span class="p">(</span><span class="n">Renderer</span><span class="p">):</span>
@@ -771,18 +852,20 @@ window.runMermaid = runMermaid;</script>
 <span class="sd">    2. Uses RenderCV to generate PDF with LaTeX/Typst backend</span>
 <span class="sd">    3. Returns the rendered PDF bytes</span>
 
-<span class="sd">    Features robust data handling:</span>
-<span class="sd">    - Fills in missing required fields with sensible defaults</span>
-<span class="sd">    - Issues warnings about missing or incomplete data</span>
-<span class="sd">    - Gracefully handles schema validation issues</span>
+<span class="sd">    It puts nothing in place of a missing field: the field is left out, with a warning.</span>
+<span class="sd">    These cannot be left out, and ``render`` raises a ``ValueError`` naming the missing</span>
+<span class="sd">    ones: the name of the person; the employer and position of a job; the institution and</span>
+<span class="sd">    area of a study; the name of a publication or project; the title and awarder of an</span>
+<span class="sd">    award.</span>
 <span class="sd">    """</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">strict_validation</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Initialize RenderCV renderer.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            strict_validation: If True, fail on missing data. If False (default),</span>
-<span class="sd">                            fill missing data with defaults and warn.</span>
+<span class="sd">            strict_validation: If True, raise a ``ValueError`` when any expected field is</span>
+<span class="sd">                missing. If False (default), leave missing fields out and warn, and</span>
+<span class="sd">                raise only for those that cannot be left out.</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="ow">not</span> <span class="n">RENDERCV_AVAILABLE</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ImportError</span><span class="p">(</span>
@@ -800,10 +883,10 @@ window.runMermaid = runMermaid;</script>
 <span class="w">        </span><span class="sd">"""Render resume content using RenderCV backend."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Reset warnings for each render</span>
         <span class="n">_warn_if_localisation_ignored</span><span class="p">(</span><span class="n">config</span><span class="p">)</span>
-        <span class="n">convert</span><span class="p">,</span> <span class="n">rendercv_api</span> <span class="o">=</span> <span class="n">_load_rendercv</span><span class="p">()</span>
+        <span class="n">converter_class</span><span class="p">,</span> <span class="n">rendercv_api</span> <span class="o">=</span> <span class="n">_load_rendercv</span><span class="p">()</span>
 
-        <span class="c1"># Convert ResumeSchemaExtended to JSON Resume dict with robust handling</span>
         <span class="n">json_resume</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_content_to_json_resume_robust</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>
+        <span class="n">yaml_content</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_to_rendercv_yaml</span><span class="p">(</span><span class="n">json_resume</span><span class="p">,</span> <span class="n">converter_class</span><span class="p">)</span>
 
         <span class="c1"># Print warnings if any</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="p">:</span>
@@ -812,46 +895,11 @@ window.runMermaid = runMermaid;</script>
                 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"   • </span><span class="si">{</span><span class="n">warning</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="nb">print</span><span class="p">()</span>
 
-        <span class="c1"># Convert JSON Resume to RenderCV format</span>
         <span class="k">with</span> <span class="n">tempfile</span><span class="o">.</span><span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">temp_dir</span><span class="p">:</span>
-            <span class="n">temp_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">)</span>
-
-            <span class="c1"># Create temporary JSON file for input</span>
-            <span class="n">json_resume_path</span> <span class="o">=</span> <span class="n">temp_path</span> <span class="o">/</span> <span class="s2">"resume.json"</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">json_resume_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-                <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">json_resume</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-
-            <span class="c1"># Create temporary YAML file for RenderCV</span>
-            <span class="n">rendercv_yaml_path</span> <span class="o">=</span> <span class="n">temp_path</span> <span class="o">/</span> <span class="s2">"resume.yaml"</span>
-
+            <span class="n">pdf_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">temp_dir</span><span class="p">)</span> <span class="o">/</span> <span class="s2">"resume.pdf"</span>
             <span class="k">try</span><span class="p">:</span>
-                <span class="c1"># Convert using jsonresume-to-rendercv</span>
-                <span class="n">convert</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">json_resume_path</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">rendercv_yaml_path</span><span class="p">))</span>
-            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"JSON Resume to RenderCV conversion failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span>
-                    <span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="c1"># Try to fix common issues and retry</span>
-                    <span class="n">json_resume</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fix_common_conversion_issues</span><span class="p">(</span><span class="n">json_resume</span><span class="p">)</span>
-                    <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">json_resume_path</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                        <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-
-                        <span class="n">json</span><span class="o">.</span><span class="n">dump</span><span class="p">(</span><span class="n">json_resume</span><span class="p">,</span> <span class="n">f</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">)</span>
-                    <span class="n">convert</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">json_resume_path</span><span class="p">),</span> <span class="nb">str</span><span class="p">(</span><span class="n">rendercv_yaml_path</span><span class="p">))</span>
-
-            <span class="c1"># Generate PDF using RenderCV</span>
-            <span class="n">pdf_path</span> <span class="o">=</span> <span class="n">temp_path</span> <span class="o">/</span> <span class="s2">"resume.pdf"</span>
-
-            <span class="c1"># Use RenderCV API to create PDF</span>
-            <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">rendercv_yaml_path</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
-                <span class="n">yaml_content</span> <span class="o">=</span> <span class="n">f</span><span class="o">.</span><span class="n">read</span><span class="p">()</span>
-
-            <span class="k">try</span><span class="p">:</span>
-                <span class="n">rendercv_api</span><span class="o">.</span><span class="n">create_a_pdf_from_a_yaml_string</span><span class="p">(</span>
+                <span class="c1"># It returns the validation errors it finds, and raises for the rest</span>
+                <span class="n">errors</span> <span class="o">=</span> <span class="n">rendercv_api</span><span class="o">.</span><span class="n">create_a_pdf_from_a_yaml_string</span><span class="p">(</span>
                     <span class="n">yaml_file_as_string</span><span class="o">=</span><span class="n">yaml_content</span><span class="p">,</span> <span class="n">output_file_path</span><span class="o">=</span><span class="n">pdf_path</span>
                 <span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
@@ -867,312 +915,133 @@ window.runMermaid = runMermaid;</script>
 
             <span class="c1"># Read and return PDF bytes</span>
             <span class="k">if</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
-                <span class="k">return</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
-            <span class="k">else</span><span class="p">:</span>
-                <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                    <span class="s2">"RenderCV failed to generate PDF - no output file created"</span>
-                <span class="p">)</span></div>
+                <span class="n">pdf</span> <span class="o">=</span> <span class="n">pdf_path</span><span class="o">.</span><span class="n">read_bytes</span><span class="p">()</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">pdf</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="sa">b</span><span class="s2">"%PDF"</span><span class="p">):</span>  <span class="c1"># rendercv 2.2 writes Typst source here</span>
+                    <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                        <span class="s2">"The installed rendercv did not write a PDF: "</span>
+                        <span class="s2">"try another version, such as rendercv[full]==2.3"</span>
+                    <span class="p">)</span>
+                <span class="k">return</span> <span class="n">pdf</span>
+            <span class="n">details</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'.'</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="nb">str</span><span class="p">,</span><span class="w"> </span><span class="n">error</span><span class="p">[</span><span class="s1">'loc'</span><span class="p">]))</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">error</span><span class="p">[</span><span class="s1">'msg'</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
+                <span class="k">for</span> <span class="n">error</span> <span class="ow">in</span> <span class="n">errors</span> <span class="ow">or</span> <span class="p">[]</span>
+            <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
+                <span class="s2">"RenderCV failed to generate PDF: "</span>
+                <span class="o">+</span> <span class="p">(</span><span class="n">details</span> <span class="ow">or</span> <span class="s2">"no output file created"</span><span class="p">)</span>
+            <span class="p">)</span></div>
 
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_to_rendercv_yaml</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">json_resume</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">converter_class</span><span class="p">:</span> <span class="nb">type</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The RenderCV input for ``json_resume``, without the fields it lacks."""</span>
+        <span class="n">basics</span> <span class="o">=</span> <span class="n">json_resume</span><span class="p">[</span><span class="s2">"basics"</span><span class="p">]</span>
+        <span class="c1"># The converter wants whole locations and few networks: both are written below</span>
+        <span class="n">converter</span> <span class="o">=</span> <span class="n">converter_class</span><span class="p">(</span>
+            <span class="p">{</span><span class="o">**</span><span class="n">json_resume</span><span class="p">,</span> <span class="s2">"basics"</span><span class="p">:</span> <span class="p">{</span><span class="o">**</span><span class="n">basics</span><span class="p">,</span> <span class="s2">"location"</span><span class="p">:</span> <span class="kc">None</span><span class="p">,</span> <span class="s2">"profiles"</span><span class="p">:</span> <span class="p">[]}}</span>
+        <span class="p">)</span>
+        <span class="n">cv</span> <span class="o">=</span> <span class="n">_without_blanks</span><span class="p">(</span><span class="n">converter</span><span class="o">.</span><span class="n">render_cv</span><span class="p">[</span><span class="s2">"cv"</span><span class="p">])</span>
+        <span class="n">cv</span><span class="p">[</span><span class="s2">"social_networks"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_social_networks</span><span class="p">(</span><span class="n">basics</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"profiles"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[])</span>
+
+        <span class="n">location</span> <span class="o">=</span> <span class="n">basics</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"location"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="n">cv</span><span class="p">[</span><span class="s2">"location"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span>
+            <span class="n">location</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"city"</span><span class="p">,</span> <span class="s2">"countryCode"</span><span class="p">)</span> <span class="k">if</span> <span class="n">location</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">key</span><span class="p">)</span>
+        <span class="p">)</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="n">cv</span><span class="p">[</span><span class="s2">"location"</span><span class="p">]:</span>
+            <span class="k">del</span> <span class="n">cv</span><span class="p">[</span><span class="s2">"location"</span><span class="p">]</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"basics: no city or country, location left out"</span><span class="p">)</span>
+
+        <span class="n">sections</span> <span class="o">=</span> <span class="n">cv</span><span class="p">[</span><span class="s2">"sections"</span><span class="p">]</span>
+        <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">source</span><span class="p">,</span> <span class="n">may_be_ongoing</span> <span class="ow">in</span> <span class="p">(</span>
+            <span class="p">(</span><span class="s2">"experience"</span><span class="p">,</span> <span class="s2">"work"</span><span class="p">,</span> <span class="kc">True</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"education"</span><span class="p">,</span> <span class="s2">"education"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+            <span class="p">(</span><span class="s2">"projects"</span><span class="p">,</span> <span class="s2">"projects"</span><span class="p">,</span> <span class="kc">False</span><span class="p">),</span>
+        <span class="p">):</span>
+            <span class="k">for</span> <span class="n">written</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">sections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="p">[]),</span> <span class="n">json_resume</span><span class="p">[</span><span class="n">source</span><span class="p">]):</span>
+                <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"start_date"</span><span class="p">,</span> <span class="s2">"end_date"</span><span class="p">,</span> <span class="s2">"date"</span><span class="p">):</span>
+                    <span class="n">written</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="n">key</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+                <span class="n">written</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">_entry_dates</span><span class="p">(</span><span class="n">entry</span><span class="p">,</span> <span class="n">may_be_ongoing</span><span class="o">=</span><span class="n">may_be_ongoing</span><span class="p">))</span>
+        <span class="n">sections</span><span class="p">[</span><span class="s2">"technologies"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="n">line</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">sections</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"technologies"</span><span class="p">,</span> <span class="p">[])</span> <span class="k">if</span> <span class="n">line</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"details"</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">cv</span><span class="p">[</span><span class="s2">"sections"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">lines</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">lines</span> <span class="ow">in</span> <span class="n">sections</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">lines</span><span class="p">}</span>
+
+        <span class="n">converter</span><span class="o">.</span><span class="n">render_cv</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cv"</span><span class="p">:</span> <span class="n">cv</span><span class="p">}</span>
+        <span class="k">return</span> <span class="n">converter</span><span class="o">.</span><span class="n">convert</span><span class="p">()</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">_social_networks</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">profiles</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
+<span class="w">        </span><span class="sd">"""The profiles as RenderCV writes them, those it cannot show left out."""</span>
+        <span class="n">shown</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">profile</span> <span class="ow">in</span> <span class="n">profiles</span><span class="p">:</span>
+            <span class="n">network</span><span class="p">,</span> <span class="n">username</span> <span class="o">=</span> <span class="n">profile</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"network"</span><span class="p">,</span> <span class="s2">""</span><span class="p">),</span> <span class="n">profile</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"username"</span><span class="p">)</span>
+            <span class="n">name</span> <span class="o">=</span> <span class="n">_NETWORKS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">re</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="sa">r</span><span class="s2">"[\W_]"</span><span class="p">,</span> <span class="s2">""</span><span class="p">,</span> <span class="n">network</span><span class="o">.</span><span class="n">lower</span><span class="p">()))</span>
+            <span class="k">if</span> <span class="n">name</span> <span class="ow">and</span> <span class="n">username</span><span class="p">:</span>
+                <span class="n">shown</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"network"</span><span class="p">:</span> <span class="n">name</span><span class="p">,</span> <span class="s2">"username"</span><span class="p">:</span> <span class="n">username</span><span class="p">})</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">why</span> <span class="o">=</span> <span class="s2">"no username"</span> <span class="k">if</span> <span class="n">name</span> <span class="k">else</span> <span class="s2">"not a network RenderCV shows"</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Profile </span><span class="si">{</span><span class="n">network</span><span class="si">!r}</span><span class="s2"> left out: </span><span class="si">{</span><span class="n">why</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">shown</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_content_to_json_resume_robust</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">content</span><span class="p">:</span> <span class="n">Any</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>  <span class="c1"># content is ResumeSchemaExtended</span>
-<span class="w">        </span><span class="sd">"""Convert ResumeSchemaExtended to JSON Resume dictionary format with robust error handling."""</span>
+<span class="w">        </span><span class="sd">"""``content`` as a JSON Resume dict, with "" for each expected field it lacks.</span>
 
-        <span class="c1"># Convert Pydantic model to dict</span>
-        <span class="n">content_dict</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="n">content</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span> <span class="n">exclude_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>  <span class="c1"># dates -&gt; strings</span>
-            <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="s2">"model_dump"</span><span class="p">)</span>
-            <span class="k">else</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">content</span><span class="p">)</span>  <span class="c1"># defaults are filled in below</span>
+<span class="sd">        Raises ``ValueError`` for the missing fields that cannot be left out, and for</span>
+<span class="sd">        values of the wrong type.</span>
+<span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="nb">hasattr</span><span class="p">(</span><span class="n">content</span><span class="p">,</span> <span class="s2">"model_dump"</span><span class="p">):</span>
+            <span class="n">plain</span> <span class="o">=</span> <span class="n">_without_blanks</span><span class="p">(</span><span class="n">to_jsonable_python</span><span class="p">(</span><span class="n">content</span><span class="p">))</span>  <span class="c1"># dates -&gt; strings</span>
+            <span class="n">content</span> <span class="o">=</span> <span class="n">normalize_and_validate_resume</span><span class="p">(</span><span class="n">plain</span><span class="p">,</span> <span class="n">strict</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+        <span class="n">content_dict</span> <span class="o">=</span> <span class="n">_without_blanks</span><span class="p">(</span>
+            <span class="n">content</span><span class="o">.</span><span class="n">model_dump</span><span class="p">(</span><span class="n">mode</span><span class="o">=</span><span class="s2">"json"</span><span class="p">,</span> <span class="n">exclude_none</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
         <span class="p">)</span>
+        <span class="n">demanded</span> <span class="o">=</span> <span class="n">_EXPECTED</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span> <span class="k">else</span> <span class="n">_DEMANDED</span>
+        <span class="n">refused</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
 
-        <span class="c1"># Extract basics section</span>
-        <span class="n">basics</span> <span class="o">=</span> <span class="n">content_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basics"</span><span class="p">,</span> <span class="p">{})</span>
-        <span class="n">basics</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_basics_complete</span><span class="p">(</span><span class="n">basics</span><span class="p">)</span>
+        <span class="k">def</span><span class="w"> </span><span class="nf">checked</span><span class="p">(</span><span class="n">section</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">entry</span><span class="p">:</span> <span class="nb">dict</span><span class="p">,</span> <span class="n">label</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
+            <span class="n">missing</span> <span class="o">=</span> <span class="p">[</span><span class="n">f</span> <span class="k">for</span> <span class="n">f</span> <span class="ow">in</span> <span class="n">_EXPECTED</span><span class="p">[</span><span class="n">section</span><span class="p">]</span> <span class="k">if</span> <span class="n">_is_empty_section</span><span class="p">(</span><span class="n">entry</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">f</span><span class="p">))]</span>
+            <span class="k">for</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">missing</span><span class="p">:</span>
+                <span class="k">if</span> <span class="n">field</span> <span class="ow">in</span> <span class="n">demanded</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="p">()):</span>
+                    <span class="n">refused</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">else</span><span class="p">:</span>
+                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">: no </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">, left out"</span><span class="p">)</span>
+            <span class="k">return</span> <span class="p">{</span><span class="o">**</span><span class="n">entry</span><span class="p">,</span> <span class="o">**</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">missing</span><span class="p">,</span> <span class="s2">""</span><span class="p">)}</span>
 
-        <span class="c1"># Build JSON Resume structure</span>
         <span class="n">json_resume</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"basics"</span><span class="p">:</span> <span class="n">basics</span><span class="p">,</span>
-            <span class="s2">"work"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_work_complete</span><span class="p">(</span><span class="n">content_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"work"</span><span class="p">,</span> <span class="p">[])),</span>
-            <span class="s2">"education"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_education_complete</span><span class="p">(</span>
-                <span class="n">content_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"education"</span><span class="p">,</span> <span class="p">[])</span>
-            <span class="p">),</span>
+            <span class="s2">"basics"</span><span class="p">:</span> <span class="n">checked</span><span class="p">(</span><span class="s2">"basics"</span><span class="p">,</span> <span class="n">content_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"basics"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{},</span> <span class="s2">"basics"</span><span class="p">)</span>
         <span class="p">}</span>
-
-        <span class="c1"># Add optional sections if present</span>
-        <span class="n">optional_sections</span> <span class="o">=</span> <span class="p">[</span>
-            <span class="s2">"volunteer"</span><span class="p">,</span>
-            <span class="s2">"awards"</span><span class="p">,</span>
-            <span class="s2">"certificates"</span><span class="p">,</span>
-            <span class="s2">"publications"</span><span class="p">,</span>
-            <span class="s2">"skills"</span><span class="p">,</span>
-            <span class="s2">"languages"</span><span class="p">,</span>
-            <span class="s2">"interests"</span><span class="p">,</span>
-            <span class="s2">"references"</span><span class="p">,</span>
-            <span class="s2">"projects"</span><span class="p">,</span>
+        <span class="c1"># Sections RenderCV shows, then the other ones of the JSON Resume schema</span>
+        <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="p">[</span><span class="o">*</span><span class="n">_EXPECTED</span><span class="p">,</span> <span class="o">*</span><span class="n">_OTHER_SECTIONS</span><span class="p">]:</span>
+            <span class="k">if</span> <span class="n">section</span> <span class="o">==</span> <span class="s2">"basics"</span><span class="p">:</span>
+                <span class="k">continue</span>
+            <span class="n">entries</span> <span class="o">=</span> <span class="n">content_dict</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">section</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+            <span class="k">if</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">_EXPECTED</span><span class="p">:</span>
+                <span class="n">entries</span> <span class="o">=</span> <span class="p">[</span>
+                    <span class="n">checked</span><span class="p">(</span><span class="n">section</span><span class="p">,</span> <span class="n">with_employer_name</span><span class="p">(</span><span class="n">entry</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2"> entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">entry</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">entries</span><span class="p">,</span> <span class="mi">1</span><span class="p">)</span>
+                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">_is_empty_section</span><span class="p">(</span><span class="n">entry</span><span class="p">)</span>
+                <span class="p">]</span>
+            <span class="n">json_resume</span><span class="p">[</span><span class="n">section</span><span class="p">]</span> <span class="o">=</span> <span class="n">entries</span>
+        <span class="n">json_resume</span><span class="p">[</span><span class="s2">"skills"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">{</span><span class="o">**</span><span class="n">skill</span><span class="p">,</span> <span class="s2">"keywords"</span><span class="p">:</span> <span class="n">skill</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"keywords"</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]}</span>
+            <span class="k">for</span> <span class="n">skill</span> <span class="ow">in</span> <span class="n">json_resume</span><span class="p">[</span><span class="s2">"skills"</span><span class="p">]</span>
         <span class="p">]</span>
 
-        <span class="k">for</span> <span class="n">section_name</span> <span class="ow">in</span> <span class="n">optional_sections</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">section_name</span> <span class="ow">in</span> <span class="n">content_dict</span><span class="p">:</span>
-                <span class="n">section_data</span> <span class="o">=</span> <span class="n">content_dict</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span>
-                <span class="k">if</span> <span class="n">section_name</span> <span class="o">==</span> <span class="s2">"publications"</span><span class="p">:</span>
-                    <span class="n">json_resume</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_publications_complete</span><span class="p">(</span>
-                        <span class="n">section_data</span> <span class="ow">or</span> <span class="p">[]</span>
-                    <span class="p">)</span>
-                <span class="k">elif</span> <span class="n">section_name</span> <span class="o">==</span> <span class="s2">"projects"</span><span class="p">:</span>
-                    <span class="n">json_resume</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_projects_complete</span><span class="p">(</span>
-                        <span class="n">section_data</span> <span class="ow">or</span> <span class="p">[]</span>
-                    <span class="p">)</span>
-                <span class="k">elif</span> <span class="n">section_name</span> <span class="o">==</span> <span class="s2">"skills"</span><span class="p">:</span>
-                    <span class="n">json_resume</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_skills_complete</span><span class="p">(</span>
-                        <span class="n">section_data</span> <span class="ow">or</span> <span class="p">[]</span>
-                    <span class="p">)</span>
-                <span class="k">elif</span> <span class="n">section_name</span> <span class="o">==</span> <span class="s2">"awards"</span><span class="p">:</span>
-                    <span class="n">json_resume</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_ensure_awards_complete</span><span class="p">(</span>
-                        <span class="n">section_data</span> <span class="ow">or</span> <span class="p">[]</span>
-                    <span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">json_resume</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">section_data</span> <span class="ow">or</span> <span class="p">[]</span>
-
         <span class="c1"># Handle any extra sections (not in standard JSON Resume schema)</span>
-        <span class="k">for</span> <span class="n">section_name</span><span class="p">,</span> <span class="n">section_data</span> <span class="ow">in</span> <span class="n">content_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">section_name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
-                <span class="s2">"basics"</span><span class="p">,</span>
-                <span class="s2">"work"</span><span class="p">,</span>
-                <span class="s2">"education"</span><span class="p">,</span>
-            <span class="p">]</span> <span class="o">+</span> <span class="n">optional_sections</span> <span class="o">+</span> <span class="p">[</span><span class="s2">"field_schema"</span><span class="p">,</span> <span class="s2">"meta"</span><span class="p">]:</span>
-                <span class="n">json_resume</span><span class="p">[</span><span class="n">section_name</span><span class="p">]</span> <span class="o">=</span> <span class="n">section_data</span>
+        <span class="k">for</span> <span class="n">section</span><span class="p">,</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">content_dict</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+            <span class="k">if</span> <span class="n">section</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">{</span><span class="o">*</span><span class="n">json_resume</span><span class="p">,</span> <span class="s2">"field_schema"</span><span class="p">,</span> <span class="s2">"meta"</span><span class="p">}:</span>
+                <span class="n">json_resume</span><span class="p">[</span><span class="n">section</span><span class="p">]</span> <span class="o">=</span> <span class="n">data</span>
                 <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Unknown section '</span><span class="si">{</span><span class="n">section_name</span><span class="si">}</span><span class="s2">' may not render correctly"</span>
+                    <span class="sa">f</span><span class="s2">"Unknown section '</span><span class="si">{</span><span class="n">section</span><span class="si">}</span><span class="s2">' may not render correctly"</span>
                 <span class="p">)</span>
 
-        <span class="c1"># Ensure all required top-level sections exist (even if empty)</span>
-        <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">optional_sections</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">section</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">json_resume</span><span class="p">:</span>
-                <span class="n">json_resume</span><span class="p">[</span><span class="n">section</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
-
+        <span class="k">if</span> <span class="n">refused</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="s2">"The resume lacks fields the RenderCV renderer needs: "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">'; '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">refused</span><span class="p">)</span><span class="si">}</span><span class="s2">. Fill them in, or use another format "</span>
+                <span class="s2">"('pdf' or 'html'), which leaves missing fields out."</span>
+            <span class="p">)</span>
         <span class="k">return</span> <span class="n">json_resume</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_basics_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">basics</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Ensure basics section has all required fields."""</span>
-
-        <span class="c1"># Required fields with defaults</span>
-        <span class="n">required_fields</span> <span class="o">=</span> <span class="p">{</span>
-            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Professional Name"</span><span class="p">,</span>
-            <span class="s2">"email"</span><span class="p">:</span> <span class="s2">"professional@email.com"</span><span class="p">,</span>
-            <span class="s2">"phone"</span><span class="p">:</span> <span class="s2">"+1-555-000-0000"</span><span class="p">,</span>
-            <span class="s2">"summary"</span><span class="p">:</span> <span class="s2">"Professional summary to be filled in."</span><span class="p">,</span>
-            <span class="s2">"url"</span><span class="p">:</span> <span class="s2">"https://example.com"</span><span class="p">,</span>
-        <span class="p">}</span>
-
-        <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">default_value</span> <span class="ow">in</span> <span class="n">required_fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-            <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">basics</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">basics</span><span class="p">[</span><span class="n">field</span><span class="p">]:</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Missing required field in basics: </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">basics</span><span class="p">[</span><span class="n">field</span><span class="p">]</span> <span class="o">=</span> <span class="n">default_value</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Missing '</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">' in basics section, using default: '</span><span class="si">{</span><span class="n">default_value</span><span class="si">}</span><span class="s2">'"</span>
-                    <span class="p">)</span>
-
-        <span class="c1"># Ensure location exists</span>
-        <span class="k">if</span> <span class="s2">"location"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">basics</span><span class="p">:</span>
-            <span class="n">basics</span><span class="p">[</span><span class="s2">"location"</span><span class="p">]</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"city"</span><span class="p">:</span> <span class="s2">"City"</span><span class="p">,</span>
-                <span class="s2">"countryCode"</span><span class="p">:</span> <span class="s2">"US"</span><span class="p">,</span>
-                <span class="s2">"region"</span><span class="p">:</span> <span class="s2">"State"</span><span class="p">,</span>
-            <span class="p">}</span>
-            <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"Missing location in basics, using default location"</span><span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">basics</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_work_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">work_entries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Ensure work entries have required fields."""</span>
-
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">work</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">work_entries</span><span class="p">):</span>
-            <span class="c1"># Required fields for work entries</span>
-            <span class="k">if</span> <span class="s2">"name"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">work</span> <span class="ow">and</span> <span class="s2">"company"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">work</span><span class="p">:</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Work entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing company/name field"</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">work</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="o">=</span> <span class="n">work</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"company"</span><span class="p">,</span> <span class="s2">"Company Name"</span><span class="p">)</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Work entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing company name, using default"</span>
-                    <span class="p">)</span>
-
-            <span class="k">if</span> <span class="s2">"position"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">work</span><span class="p">:</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Work entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing position field"</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">work</span><span class="p">[</span><span class="s2">"position"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Position Title"</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Work entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing position, using default"</span>
-                    <span class="p">)</span>
-
-            <span class="k">if</span> <span class="s2">"startDate"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">work</span><span class="p">:</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Work entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing startDate field"</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">work</span><span class="p">[</span><span class="s2">"startDate"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"2020-01-01"</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Work entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing startDate, using default"</span>
-                    <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">work_entries</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_education_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">education_entries</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Ensure education entries have required fields."""</span>
-
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">edu</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">education_entries</span><span class="p">):</span>
-            <span class="c1"># Required fields for education entries</span>
-            <span class="n">required_fields</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"institution"</span><span class="p">:</span> <span class="s2">"Educational Institution"</span><span class="p">,</span>
-                <span class="s2">"area"</span><span class="p">:</span> <span class="s2">"Field of Study"</span><span class="p">,</span>
-                <span class="s2">"studyType"</span><span class="p">:</span> <span class="s2">"Degree Type"</span><span class="p">,</span>
-                <span class="s2">"startDate"</span><span class="p">:</span> <span class="s2">"2020-01-01"</span><span class="p">,</span>
-                <span class="s2">"endDate"</span><span class="p">:</span> <span class="s2">"2024-12-31"</span><span class="p">,</span>
-            <span class="p">}</span>
-
-            <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">default_value</span> <span class="ow">in</span> <span class="n">required_fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">edu</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Education entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> field"</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">edu</span><span class="p">[</span><span class="n">field</span><span class="p">]</span> <span class="o">=</span> <span class="n">default_value</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">"Education entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing '</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">', using default: '</span><span class="si">{</span><span class="n">default_value</span><span class="si">}</span><span class="s2">'"</span>
-                        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">education_entries</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_fix_common_conversion_issues</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">json_resume</span><span class="p">:</span> <span class="nb">dict</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Fix common issues that cause conversion failures."""</span>
-
-        <span class="c1"># Make a copy to avoid modifying original</span>
-        <span class="n">fixed_resume</span> <span class="o">=</span> <span class="n">copy</span><span class="o">.</span><span class="n">deepcopy</span><span class="p">(</span><span class="n">json_resume</span><span class="p">)</span>
-
-        <span class="c1"># Fix empty arrays that cause issues</span>
-        <span class="k">for</span> <span class="n">section</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"work"</span><span class="p">,</span> <span class="s2">"education"</span><span class="p">,</span> <span class="s2">"skills"</span><span class="p">,</span> <span class="s2">"projects"</span><span class="p">]:</span>
-            <span class="k">if</span> <span class="n">section</span> <span class="ow">in</span> <span class="n">fixed_resume</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">fixed_resume</span><span class="p">[</span><span class="n">section</span><span class="p">]:</span>
-                <span class="c1"># Add a minimal entry to prevent conversion errors</span>
-                <span class="k">if</span> <span class="n">section</span> <span class="o">==</span> <span class="s2">"work"</span><span class="p">:</span>
-                    <span class="n">fixed_resume</span><span class="p">[</span><span class="n">section</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-                        <span class="p">{</span>
-                            <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Example Company"</span><span class="p">,</span>
-                            <span class="s2">"position"</span><span class="p">:</span> <span class="s2">"Position Title"</span><span class="p">,</span>
-                            <span class="s2">"startDate"</span><span class="p">:</span> <span class="s2">"2020-01-01"</span><span class="p">,</span>
-                            <span class="s2">"endDate"</span><span class="p">:</span> <span class="s2">"2023-12-31"</span><span class="p">,</span>
-                            <span class="s2">"summary"</span><span class="p">:</span> <span class="s2">"Professional experience to be filled in."</span><span class="p">,</span>
-                        <span class="p">}</span>
-                    <span class="p">]</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="s2">"Added example work entry to prevent conversion errors"</span>
-                    <span class="p">)</span>
-                <span class="k">elif</span> <span class="n">section</span> <span class="o">==</span> <span class="s2">"education"</span><span class="p">:</span>
-                    <span class="n">fixed_resume</span><span class="p">[</span><span class="n">section</span><span class="p">]</span> <span class="o">=</span> <span class="p">[</span>
-                        <span class="p">{</span>
-                            <span class="s2">"institution"</span><span class="p">:</span> <span class="s2">"Educational Institution"</span><span class="p">,</span>
-                            <span class="s2">"area"</span><span class="p">:</span> <span class="s2">"Field of Study"</span><span class="p">,</span>
-                            <span class="s2">"studyType"</span><span class="p">:</span> <span class="s2">"Degree"</span><span class="p">,</span>
-                            <span class="s2">"startDate"</span><span class="p">:</span> <span class="s2">"2020-01-01"</span><span class="p">,</span>
-                            <span class="s2">"endDate"</span><span class="p">:</span> <span class="s2">"2024-12-31"</span><span class="p">,</span>
-                        <span class="p">}</span>
-                    <span class="p">]</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="s2">"Added example education entry to prevent conversion errors"</span>
-                    <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">fixed_resume</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_publications_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">publications</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Ensure publications entries have required fields."""</span>
-
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">pub</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">publications</span><span class="p">):</span>
-            <span class="c1"># Required fields for publications</span>
-            <span class="n">required_fields</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Publication Title"</span><span class="p">,</span>
-                <span class="s2">"publisher"</span><span class="p">:</span> <span class="s2">"Publisher Name"</span><span class="p">,</span>
-                <span class="s2">"releaseDate"</span><span class="p">:</span> <span class="s2">"2023-01-01"</span><span class="p">,</span>  <span class="c1"># This is what was missing!</span>
-                <span class="s2">"url"</span><span class="p">:</span> <span class="s2">"https://example.com"</span><span class="p">,</span>
-            <span class="p">}</span>
-
-            <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">default_value</span> <span class="ow">in</span> <span class="n">required_fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">pub</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Publication entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> field"</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">pub</span><span class="p">[</span><span class="n">field</span><span class="p">]</span> <span class="o">=</span> <span class="n">default_value</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">"Publication entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing '</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">', using default: '</span><span class="si">{</span><span class="n">default_value</span><span class="si">}</span><span class="s2">'"</span>
-                        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">publications</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_projects_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">projects</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Ensure projects entries have required fields."""</span>
-
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">proj</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">projects</span><span class="p">):</span>
-            <span class="c1"># Required fields for projects</span>
-            <span class="n">required_fields</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"Project Name"</span><span class="p">,</span>
-                <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"Project description to be filled in."</span><span class="p">,</span>
-                <span class="s2">"startDate"</span><span class="p">:</span> <span class="s2">"2023-01-01"</span><span class="p">,</span>
-                <span class="s2">"endDate"</span><span class="p">:</span> <span class="s2">"2023-12-31"</span><span class="p">,</span>
-            <span class="p">}</span>
-
-            <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">default_value</span> <span class="ow">in</span> <span class="n">required_fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">proj</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Project entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> field"</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">proj</span><span class="p">[</span><span class="n">field</span><span class="p">]</span> <span class="o">=</span> <span class="n">default_value</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">"Project entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing '</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">', using default: '</span><span class="si">{</span><span class="n">default_value</span><span class="si">}</span><span class="s2">'"</span>
-                        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">projects</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_skills_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">skills</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Ensure skills entries have required fields."""</span>
-
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">skill</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">skills</span><span class="p">):</span>
-            <span class="c1"># Required fields for skills</span>
-            <span class="k">if</span> <span class="s2">"name"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">skill</span><span class="p">:</span>
-                <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Skill entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing name field"</span><span class="p">)</span>
-                <span class="k">else</span><span class="p">:</span>
-                    <span class="n">skill</span><span class="p">[</span><span class="s2">"name"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"Skill Category"</span>
-                    <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                        <span class="sa">f</span><span class="s2">"Skill entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing 'name', using default: 'Skill Category'"</span>
-                    <span class="p">)</span>
-
-            <span class="k">if</span> <span class="s2">"keywords"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">skill</span><span class="p">:</span>
-                <span class="n">skill</span><span class="p">[</span><span class="s2">"keywords"</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>  <span class="c1"># Empty list is acceptable for keywords</span>
-
-        <span class="k">return</span> <span class="n">skills</span>
-
-    <span class="k">def</span><span class="w"> </span><span class="nf">_ensure_awards_complete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">awards</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">dict</span><span class="p">]:</span>
-<span class="w">        </span><span class="sd">"""Ensure awards entries have required fields."""</span>
-
-        <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">award</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">awards</span><span class="p">):</span>
-            <span class="c1"># Required fields for awards</span>
-            <span class="n">required_fields</span> <span class="o">=</span> <span class="p">{</span>
-                <span class="s2">"title"</span><span class="p">:</span> <span class="s2">"Award Title"</span><span class="p">,</span>
-                <span class="s2">"date"</span><span class="p">:</span> <span class="s2">"2023-01-01"</span><span class="p">,</span>
-                <span class="s2">"awarder"</span><span class="p">:</span> <span class="s2">"Awarding Organization"</span><span class="p">,</span>
-            <span class="p">}</span>
-
-            <span class="k">for</span> <span class="n">field</span><span class="p">,</span> <span class="n">default_value</span> <span class="ow">in</span> <span class="n">required_fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-                <span class="k">if</span> <span class="n">field</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">award</span><span class="p">:</span>
-                    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">strict_validation</span><span class="p">:</span>
-                        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Award entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing </span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2"> field"</span><span class="p">)</span>
-                    <span class="k">else</span><span class="p">:</span>
-                        <span class="n">award</span><span class="p">[</span><span class="n">field</span><span class="p">]</span> <span class="o">=</span> <span class="n">default_value</span>
-                        <span class="bp">self</span><span class="o">.</span><span class="n">warnings</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
-                            <span class="sa">f</span><span class="s2">"Award entry </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2"> missing '</span><span class="si">{</span><span class="n">field</span><span class="si">}</span><span class="s2">', using default: '</span><span class="si">{</span><span class="n">default_value</span><span class="si">}</span><span class="s2">'"</span>
-                        <span class="p">)</span>
-
-        <span class="k">return</span> <span class="n">awards</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_content_to_json_resume</span><span class="p">(</span>
         <span class="bp">self</span><span class="p">,</span> <span class="n">content</span><span class="p">:</span> <span class="n">Any</span>

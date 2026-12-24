@@ -1,4 +1,4 @@
-> built 2026-12-24 10:24 UTC from 940f831 (main) · hired 0.0.53. Details: build_info.json
+> built 2026-12-24 10:35 UTC from 5482b8c (main) · hired 0.0.54. Details: build_info.json
 
 # index.html.md
 
@@ -6445,11 +6445,11 @@ This renderer:
 2. Uses RenderCV to generate PDF with LaTeX/Typst backend
 3. Returns the rendered PDF bytes
 
-Features robust data handling:
-
-- Fills in missing required fields with sensible defaults
-- Issues warnings about missing or incomplete data
-- Gracefully handles schema validation issues
+It puts nothing in place of a missing field: the field is left out, with a warning.
+These cannot be left out, and `render` raises a `ValueError` naming the missing
+ones: the name of the person; the employer and position of a job; the institution and
+area of a study; the name of a publication or project; the title and awarder of an
+award.
 
 #### render(content, config)
 
@@ -6538,11 +6538,11 @@ This renderer:
 2. Uses RenderCV to generate PDF with LaTeX/Typst backend
 3. Returns the rendered PDF bytes
 
-Features robust data handling:
-
-- Fills in missing required fields with sensible defaults
-- Issues warnings about missing or incomplete data
-- Gracefully handles schema validation issues
+It puts nothing in place of a missing field: the field is left out, with a warning.
+These cannot be left out, and `render` raises a `ValueError` naming the missing
+ones: the name of the person; the employer and position of a job; the institution and
+area of a study; the name of a publication or project; the title and awarder of an
+award.
 
 #### render(content, config)
 
@@ -9951,18 +9951,18 @@ This site publishes the same documentation in forms that fit an agent’s contex
 
 # About this build
 
-This documentation was built on **2026-12-24 10:24 UTC** from commit 940f831 on branch main, for **hired 0.0.53** (from pyproject.toml).
+This documentation was built on **2026-12-24 10:35 UTC** from commit 5482b8c on branch main, for **hired 0.0.54** (from pyproject.toml).
 
 #### WARNING
 The documentation and the package may be misaligned:
 
-- The documented version (0.0.53) is behind the latest release on PyPI (0.0.54): `pip install hired` gives newer code than these docs describe.
+- The documented version (0.0.54) is behind the latest release on PyPI (0.0.55): `pip install hired` gives newer code than these docs describe.
 
 ## Source
 
 |                     |                                          |
 |---------------------|------------------------------------------|
-| Commit              | 940f831a1f20e0210c8294be2759df12aadacf5f |
+| Commit              | 5482b8cee4b7602ebc705e9cf715cc74fff2029d |
 | Branch              | main                                     |
 | Tags at this commit | none                                     |
 | Working tree        | clean                                    |
@@ -9973,9 +9973,9 @@ The documentation and the package may be misaligned:
 |              |                                                                               |
 |--------------|-------------------------------------------------------------------------------|
 | Repository   | thorwhalen/hired                                                              |
-| Run          | 51564812442                                                                   |
+| Run          | 51566618972                                                                   |
 | Ref          | refs/heads/main                                                               |
-| Event commit | 940f831a1f20e0210c8294be2759df12aadacf5f (in the history of the built commit) |
+| Event commit | 5482b8cee4b7602ebc705e9cf715cc74fff2029d (in the history of the built commit) |
 
 ## Tools
 
@@ -10000,13 +10000,13 @@ The documentation and the package may be misaligned:
 
 ## Package on PyPI
 
-Latest release: 0.0.54, newer than the documented version (0.0.53).
+Latest release: 0.0.55, newer than the documented version (0.0.54).
 
 ## Reproduce
 
 ```bash
 git clone https://github.com/thorwhalen/hired && cd hired
-git checkout 940f831a1f20e0210c8294be2759df12aadacf5f
+git checkout 5482b8cee4b7602ebc705e9cf715cc74fff2029d
 pip install "epythet==0.2.32"
 epythet quickstart . --ignore tests/ scrap/ examples/
 ```
