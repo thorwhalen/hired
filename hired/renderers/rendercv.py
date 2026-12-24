@@ -1,15 +1,17 @@
 """RenderCV renderer implementation using the RenderCV backend."""
 
-import copy
 import importlib.util
+import re
 import tempfile
-import os
 import warnings
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 from hired.base import Renderer, RenderingConfig
 from hired.labels import DFLT_LANG, primary_subtag
+from hired.renderers.html import _is_empty_section
+from hired.util import normalize_and_validate_resume, with_employer_name
+from pydantic_core import to_jsonable_python
 
 # Availability is probed without importing: ``import hired`` must not load the
 # ``rendercv`` extra (see tests/test_import_safety.py).
@@ -21,19 +23,19 @@ RENDERCV_AVAILABLE = all(
 
 @lru_cache(maxsize=1)
 def _load_rendercv() -> tuple:
-    """Import the ``rendercv`` extra on first use; returns ``(convert, rendercv_api)``.
+    """Import the ``rendercv`` extra on first use; returns ``(converter_class, rendercv_api)``.
 
     Raises ``ImportError`` with install instructions if the extra is unusable.
     """
     try:
-        from jsonresume_to_rendercv.converter import convert
+        from jsonresume_to_rendercv.converter import JSONResumeConverter
         from rendercv import api as rendercv_api
     except ImportError as e:
         raise ImportError(
             "RenderCV renderer requires 'rendercv' and 'jsonresume-to-rendercv' packages. "
             "Install with: pip install hired[rendercv]"
         ) from e
-    return convert, rendercv_api
+    return JSONResumeConverter, rendercv_api
 
 
 def _warn_if_localisation_ignored(config: RenderingConfig) -> None:
@@ -47,6 +49,85 @@ def _warn_if_localisation_ignored(config: RenderingConfig) -> None:
         )
 
 
+# The fields each part of a resume should have; ``strict_validation`` insists on them.
+_EXPECTED = {
+    "basics": ("name", "email", "phone", "summary", "url"),
+    "work": ("name", "position", "startDate"),
+    "education": ("institution", "area", "studyType", "startDate", "endDate"),
+    "publications": ("name", "publisher", "releaseDate", "url"),
+    "projects": ("name", "description", "startDate", "endDate"),
+    "skills": ("name",),
+    "awards": ("title", "date", "awarder"),
+}
+# Of these, the ones that cannot be left out: a resume needs a name, and RenderCV's own
+# models require the others.
+_DEMANDED = {
+    "basics": ("name",),
+    "work": ("name", "position"),
+    "education": ("institution", "area"),
+    "publications": ("name",),
+    "projects": ("name",),
+    "awards": ("title", "awarder"),
+}
+
+# The networks RenderCV has, by their name in lower case without spaces or marks.
+_NETWORKS = {
+    re.sub(r"\W", "", name.lower()): name
+    for name in (
+        "LinkedIn",
+        "GitHub",
+        "GitLab",
+        "Instagram",
+        "ORCID",
+        "Mastodon",
+        "StackOverflow",
+        "ResearchGate",
+        "YouTube",
+        "Google Scholar",
+        "Telegram",
+        "X",
+    )
+} | {"twitter": "X"}
+# Sections of the JSON Resume schema passed on as they are
+_OTHER_SECTIONS = ("volunteer", "certificates", "languages", "interests", "references")
+
+
+def _without_blanks(value: Any) -> Any:
+    """``value`` without the blank texts and the None it holds, at any depth.
+
+    >>> _without_blanks({"a": " ", "b": ["x", "", None], "c": [{"d": ""}], "e": 0})
+    {'b': ['x'], 'c': [{}], 'e': 0}
+    """
+
+    def is_blank(v: Any) -> bool:
+        return v is None or (isinstance(v, str) and not v.strip())
+
+    if isinstance(value, dict):
+        return {k: _without_blanks(v) for k, v in value.items() if not is_blank(v)}
+    if isinstance(value, list):
+        return [_without_blanks(v) for v in value if not is_blank(v)]
+    return value
+
+
+def _entry_dates(entry: dict, *, may_be_ongoing: bool) -> dict:
+    """The dates of ``entry`` as RenderCV writes them, only those it has.
+
+    RenderCV reads a start alone as "to the present", so a single date goes in ``date``
+    unless the entry may be ongoing.
+
+    >>> _entry_dates({"startDate": "2020"}, may_be_ongoing=True)
+    {'start_date': '2020', 'end_date': 'present'}
+    >>> _entry_dates({"startDate": "2020"}, may_be_ongoing=False)
+    {'date': '2020'}
+    >>> _entry_dates({"endDate": "2021"}, may_be_ongoing=True)
+    {'date': '2021'}
+    """
+    start, end = entry.get("startDate"), entry.get("endDate")
+    if start and (end or may_be_ongoing):
+        return {"start_date": start, "end_date": end or "present"}
+    return {"date": start or end} if start or end else {}
+
+
 class RenderCVRenderer(Renderer):
     """Renderer that uses RenderCV for high-quality PDF generation.
 
@@ -55,18 +136,20 @@ class RenderCVRenderer(Renderer):
     2. Uses RenderCV to generate PDF with LaTeX/Typst backend
     3. Returns the rendered PDF bytes
 
-    Features robust data handling:
-    - Fills in missing required fields with sensible defaults
-    - Issues warnings about missing or incomplete data
-    - Gracefully handles schema validation issues
+    It puts nothing in place of a missing field: the field is left out, with a warning.
+    These cannot be left out, and ``render`` raises a ``ValueError`` naming the missing
+    ones: the name of the person; the employer and position of a job; the institution and
+    area of a study; the name of a publication or project; the title and awarder of an
+    award.
     """
 
     def __init__(self, strict_validation: bool = False) -> None:
         """Initialize RenderCV renderer.
 
         Args:
-            strict_validation: If True, fail on missing data. If False (default),
-                            fill missing data with defaults and warn.
+            strict_validation: If True, raise a ``ValueError`` when any expected field is
+                missing. If False (default), leave missing fields out and warn, and
+                raise only for those that cannot be left out.
         """
         if not RENDERCV_AVAILABLE:
             raise ImportError(
@@ -82,10 +165,10 @@ class RenderCVRenderer(Renderer):
         """Render resume content using RenderCV backend."""
         self.warnings = []  # Reset warnings for each render
         _warn_if_localisation_ignored(config)
-        convert, rendercv_api = _load_rendercv()
+        converter_class, rendercv_api = _load_rendercv()
 
-        # Convert ResumeSchemaExtended to JSON Resume dict with robust handling
         json_resume = self._content_to_json_resume_robust(content)
+        yaml_content = self._to_rendercv_yaml(json_resume, converter_class)
 
         # Print warnings if any
         if self.warnings:
@@ -94,46 +177,11 @@ class RenderCVRenderer(Renderer):
                 print(f"   • {warning}")
             print()
 
-        # Convert JSON Resume to RenderCV format
         with tempfile.TemporaryDirectory() as temp_dir:
-            temp_path = Path(temp_dir)
-
-            # Create temporary JSON file for input
-            json_resume_path = temp_path / "resume.json"
-            with open(json_resume_path, "w") as f:
-                import json
-
-                json.dump(json_resume, f, indent=2)
-
-            # Create temporary YAML file for RenderCV
-            rendercv_yaml_path = temp_path / "resume.yaml"
-
+            pdf_path = Path(temp_dir) / "resume.pdf"
             try:
-                # Convert using jsonresume-to-rendercv
-                convert(str(json_resume_path), str(rendercv_yaml_path))
-            except Exception as e:
-                if self.strict_validation:
-                    raise RuntimeError(
-                        f"JSON Resume to RenderCV conversion failed: {e}"
-                    )
-                else:
-                    # Try to fix common issues and retry
-                    json_resume = self._fix_common_conversion_issues(json_resume)
-                    with open(json_resume_path, "w") as f:
-                        import json
-
-                        json.dump(json_resume, f, indent=2)
-                    convert(str(json_resume_path), str(rendercv_yaml_path))
-
-            # Generate PDF using RenderCV
-            pdf_path = temp_path / "resume.pdf"
-
-            # Use RenderCV API to create PDF
-            with open(rendercv_yaml_path) as f:
-                yaml_content = f.read()
-
-            try:
-                rendercv_api.create_a_pdf_from_a_yaml_string(
+                # It returns the validation errors it finds, and raises for the rest
+                errors = rendercv_api.create_a_pdf_from_a_yaml_string(
                     yaml_file_as_string=yaml_content, output_file_path=pdf_path
                 )
             except Exception as e:
@@ -149,311 +197,132 @@ class RenderCVRenderer(Renderer):
 
             # Read and return PDF bytes
             if pdf_path.exists():
-                return pdf_path.read_bytes()
+                pdf = pdf_path.read_bytes()
+                if not pdf.startswith(b"%PDF"):  # rendercv 2.2 writes Typst source here
+                    raise RuntimeError(
+                        "The installed rendercv did not write a PDF: "
+                        "try another version, such as rendercv[full]==2.3"
+                    )
+                return pdf
+            details = "; ".join(
+                f"{'.'.join(map(str, error['loc']))}: {error['msg']}"
+                for error in errors or []
+            )
+            raise RuntimeError(
+                "RenderCV failed to generate PDF: "
+                + (details or "no output file created")
+            )
+
+    def _to_rendercv_yaml(self, json_resume: dict, converter_class: type) -> str:
+        """The RenderCV input for ``json_resume``, without the fields it lacks."""
+        basics = json_resume["basics"]
+        # The converter wants whole locations and few networks: both are written below
+        converter = converter_class(
+            {**json_resume, "basics": {**basics, "location": None, "profiles": []}}
+        )
+        cv = _without_blanks(converter.render_cv["cv"])
+        cv["social_networks"] = self._social_networks(basics.get("profiles") or [])
+
+        location = basics.get("location") or {}
+        cv["location"] = ", ".join(
+            location[key] for key in ("city", "countryCode") if location.get(key)
+        )
+        if not cv["location"]:
+            del cv["location"]
+            self.warnings.append("basics: no city or country, location left out")
+
+        sections = cv["sections"]
+        for section, source, may_be_ongoing in (
+            ("experience", "work", True),
+            ("education", "education", False),
+            ("projects", "projects", False),
+        ):
+            for written, entry in zip(sections.get(section, []), json_resume[source]):
+                for key in ("start_date", "end_date", "date"):
+                    written.pop(key, None)
+                written.update(_entry_dates(entry, may_be_ongoing=may_be_ongoing))
+        sections["technologies"] = [
+            line for line in sections.get("technologies", []) if line.get("details")
+        ]
+        cv["sections"] = {name: lines for name, lines in sections.items() if lines}
+
+        converter.render_cv = {"cv": cv}
+        return converter.convert()
+
+    def _social_networks(self, profiles: list[dict]) -> list[dict]:
+        """The profiles as RenderCV writes them, those it cannot show left out."""
+        shown = []
+        for profile in profiles:
+            network, username = profile.get("network", ""), profile.get("username")
+            name = _NETWORKS.get(re.sub(r"[\W_]", "", network.lower()))
+            if name and username:
+                shown.append({"network": name, "username": username})
             else:
-                raise RuntimeError(
-                    "RenderCV failed to generate PDF - no output file created"
-                )
+                why = "no username" if name else "not a network RenderCV shows"
+                self.warnings.append(f"Profile {network!r} left out: {why}")
+        return shown
 
     def _content_to_json_resume_robust(
         self, content: Any
     ) -> dict:  # content is ResumeSchemaExtended
-        """Convert ResumeSchemaExtended to JSON Resume dictionary format with robust error handling."""
+        """``content`` as a JSON Resume dict, with "" for each expected field it lacks.
 
-        # Convert Pydantic model to dict
-        content_dict = (
-            content.model_dump(mode="json", exclude_none=True)  # dates -> strings
-            if hasattr(content, "model_dump")
-            else copy.deepcopy(content)  # defaults are filled in below
+        Raises ``ValueError`` for the missing fields that cannot be left out, and for
+        values of the wrong type.
+        """
+        if not hasattr(content, "model_dump"):
+            plain = _without_blanks(to_jsonable_python(content))  # dates -> strings
+            content = normalize_and_validate_resume(plain, strict=False)
+        content_dict = _without_blanks(
+            content.model_dump(mode="json", exclude_none=True)
         )
+        demanded = _EXPECTED if self.strict_validation else _DEMANDED
+        refused: list[str] = []
 
-        # Extract basics section
-        basics = content_dict.get("basics", {})
-        basics = self._ensure_basics_complete(basics)
+        def checked(section: str, entry: dict, label: str) -> dict:
+            missing = [f for f in _EXPECTED[section] if _is_empty_section(entry.get(f))]
+            for field in missing:
+                if field in demanded.get(section, ()):
+                    refused.append(f"{label}: {field}")
+                else:
+                    self.warnings.append(f"{label}: no {field}, left out")
+            return {**entry, **dict.fromkeys(missing, "")}
 
-        # Build JSON Resume structure
         json_resume = {
-            "basics": basics,
-            "work": self._ensure_work_complete(content_dict.get("work", [])),
-            "education": self._ensure_education_complete(
-                content_dict.get("education", [])
-            ),
+            "basics": checked("basics", content_dict.get("basics") or {}, "basics")
         }
-
-        # Add optional sections if present
-        optional_sections = [
-            "volunteer",
-            "awards",
-            "certificates",
-            "publications",
-            "skills",
-            "languages",
-            "interests",
-            "references",
-            "projects",
+        # Sections RenderCV shows, then the other ones of the JSON Resume schema
+        for section in [*_EXPECTED, *_OTHER_SECTIONS]:
+            if section == "basics":
+                continue
+            entries = content_dict.get(section) or []
+            if section in _EXPECTED:
+                entries = [
+                    checked(section, with_employer_name(entry), f"{section} entry {i}")
+                    for i, entry in enumerate(entries, 1)
+                    if self.strict_validation or not _is_empty_section(entry)
+                ]
+            json_resume[section] = entries
+        json_resume["skills"] = [
+            {**skill, "keywords": skill.get("keywords") or []}
+            for skill in json_resume["skills"]
         ]
 
-        for section_name in optional_sections:
-            if section_name in content_dict:
-                section_data = content_dict[section_name]
-                if section_name == "publications":
-                    json_resume[section_name] = self._ensure_publications_complete(
-                        section_data or []
-                    )
-                elif section_name == "projects":
-                    json_resume[section_name] = self._ensure_projects_complete(
-                        section_data or []
-                    )
-                elif section_name == "skills":
-                    json_resume[section_name] = self._ensure_skills_complete(
-                        section_data or []
-                    )
-                elif section_name == "awards":
-                    json_resume[section_name] = self._ensure_awards_complete(
-                        section_data or []
-                    )
-                else:
-                    json_resume[section_name] = section_data or []
-
         # Handle any extra sections (not in standard JSON Resume schema)
-        for section_name, section_data in content_dict.items():
-            if section_name not in [
-                "basics",
-                "work",
-                "education",
-            ] + optional_sections + ["field_schema", "meta"]:
-                json_resume[section_name] = section_data
+        for section, data in content_dict.items():
+            if section not in {*json_resume, "field_schema", "meta"}:
+                json_resume[section] = data
                 self.warnings.append(
-                    f"Unknown section '{section_name}' may not render correctly"
+                    f"Unknown section '{section}' may not render correctly"
                 )
 
-        # Ensure all required top-level sections exist (even if empty)
-        for section in optional_sections:
-            if section not in json_resume:
-                json_resume[section] = []
-
+        if refused:
+            raise ValueError(
+                "The resume lacks fields the RenderCV renderer needs: "
+                f"{'; '.join(refused)}. Fill them in, or use another format "
+                "('pdf' or 'html'), which leaves missing fields out."
+            )
         return json_resume
-
-    def _ensure_basics_complete(self, basics: dict) -> dict:
-        """Ensure basics section has all required fields."""
-
-        # Required fields with defaults
-        required_fields = {
-            "name": "Professional Name",
-            "email": "professional@email.com",
-            "phone": "+1-555-000-0000",
-            "summary": "Professional summary to be filled in.",
-            "url": "https://example.com",
-        }
-
-        for field, default_value in required_fields.items():
-            if field not in basics or not basics[field]:
-                if self.strict_validation:
-                    raise ValueError(f"Missing required field in basics: {field}")
-                else:
-                    basics[field] = default_value
-                    self.warnings.append(
-                        f"Missing '{field}' in basics section, using default: '{default_value}'"
-                    )
-
-        # Ensure location exists
-        if "location" not in basics:
-            basics["location"] = {
-                "city": "City",
-                "countryCode": "US",
-                "region": "State",
-            }
-            self.warnings.append("Missing location in basics, using default location")
-
-        return basics
-
-    def _ensure_work_complete(self, work_entries: list[dict]) -> list[dict]:
-        """Ensure work entries have required fields."""
-
-        for i, work in enumerate(work_entries):
-            # Required fields for work entries
-            if "name" not in work and "company" not in work:
-                if self.strict_validation:
-                    raise ValueError(f"Work entry {i} missing company/name field")
-                else:
-                    work["name"] = work.get("company", "Company Name")
-                    self.warnings.append(
-                        f"Work entry {i} missing company name, using default"
-                    )
-
-            if "position" not in work:
-                if self.strict_validation:
-                    raise ValueError(f"Work entry {i} missing position field")
-                else:
-                    work["position"] = "Position Title"
-                    self.warnings.append(
-                        f"Work entry {i} missing position, using default"
-                    )
-
-            if "startDate" not in work:
-                if self.strict_validation:
-                    raise ValueError(f"Work entry {i} missing startDate field")
-                else:
-                    work["startDate"] = "2020-01-01"
-                    self.warnings.append(
-                        f"Work entry {i} missing startDate, using default"
-                    )
-
-        return work_entries
-
-    def _ensure_education_complete(self, education_entries: list[dict]) -> list[dict]:
-        """Ensure education entries have required fields."""
-
-        for i, edu in enumerate(education_entries):
-            # Required fields for education entries
-            required_fields = {
-                "institution": "Educational Institution",
-                "area": "Field of Study",
-                "studyType": "Degree Type",
-                "startDate": "2020-01-01",
-                "endDate": "2024-12-31",
-            }
-
-            for field, default_value in required_fields.items():
-                if field not in edu:
-                    if self.strict_validation:
-                        raise ValueError(f"Education entry {i} missing {field} field")
-                    else:
-                        edu[field] = default_value
-                        self.warnings.append(
-                            f"Education entry {i} missing '{field}', using default: '{default_value}'"
-                        )
-
-        return education_entries
-
-    def _fix_common_conversion_issues(self, json_resume: dict) -> dict:
-        """Fix common issues that cause conversion failures."""
-
-        # Make a copy to avoid modifying original
-        fixed_resume = copy.deepcopy(json_resume)
-
-        # Fix empty arrays that cause issues
-        for section in ["work", "education", "skills", "projects"]:
-            if section in fixed_resume and not fixed_resume[section]:
-                # Add a minimal entry to prevent conversion errors
-                if section == "work":
-                    fixed_resume[section] = [
-                        {
-                            "name": "Example Company",
-                            "position": "Position Title",
-                            "startDate": "2020-01-01",
-                            "endDate": "2023-12-31",
-                            "summary": "Professional experience to be filled in.",
-                        }
-                    ]
-                    self.warnings.append(
-                        "Added example work entry to prevent conversion errors"
-                    )
-                elif section == "education":
-                    fixed_resume[section] = [
-                        {
-                            "institution": "Educational Institution",
-                            "area": "Field of Study",
-                            "studyType": "Degree",
-                            "startDate": "2020-01-01",
-                            "endDate": "2024-12-31",
-                        }
-                    ]
-                    self.warnings.append(
-                        "Added example education entry to prevent conversion errors"
-                    )
-
-        return fixed_resume
-
-    def _ensure_publications_complete(self, publications: list[dict]) -> list[dict]:
-        """Ensure publications entries have required fields."""
-
-        for i, pub in enumerate(publications):
-            # Required fields for publications
-            required_fields = {
-                "name": "Publication Title",
-                "publisher": "Publisher Name",
-                "releaseDate": "2023-01-01",  # This is what was missing!
-                "url": "https://example.com",
-            }
-
-            for field, default_value in required_fields.items():
-                if field not in pub:
-                    if self.strict_validation:
-                        raise ValueError(f"Publication entry {i} missing {field} field")
-                    else:
-                        pub[field] = default_value
-                        self.warnings.append(
-                            f"Publication entry {i} missing '{field}', using default: '{default_value}'"
-                        )
-
-        return publications
-
-    def _ensure_projects_complete(self, projects: list[dict]) -> list[dict]:
-        """Ensure projects entries have required fields."""
-
-        for i, proj in enumerate(projects):
-            # Required fields for projects
-            required_fields = {
-                "name": "Project Name",
-                "description": "Project description to be filled in.",
-                "startDate": "2023-01-01",
-                "endDate": "2023-12-31",
-            }
-
-            for field, default_value in required_fields.items():
-                if field not in proj:
-                    if self.strict_validation:
-                        raise ValueError(f"Project entry {i} missing {field} field")
-                    else:
-                        proj[field] = default_value
-                        self.warnings.append(
-                            f"Project entry {i} missing '{field}', using default: '{default_value}'"
-                        )
-
-        return projects
-
-    def _ensure_skills_complete(self, skills: list[dict]) -> list[dict]:
-        """Ensure skills entries have required fields."""
-
-        for i, skill in enumerate(skills):
-            # Required fields for skills
-            if "name" not in skill:
-                if self.strict_validation:
-                    raise ValueError(f"Skill entry {i} missing name field")
-                else:
-                    skill["name"] = "Skill Category"
-                    self.warnings.append(
-                        f"Skill entry {i} missing 'name', using default: 'Skill Category'"
-                    )
-
-            if "keywords" not in skill:
-                skill["keywords"] = []  # Empty list is acceptable for keywords
-
-        return skills
-
-    def _ensure_awards_complete(self, awards: list[dict]) -> list[dict]:
-        """Ensure awards entries have required fields."""
-
-        for i, award in enumerate(awards):
-            # Required fields for awards
-            required_fields = {
-                "title": "Award Title",
-                "date": "2023-01-01",
-                "awarder": "Awarding Organization",
-            }
-
-            for field, default_value in required_fields.items():
-                if field not in award:
-                    if self.strict_validation:
-                        raise ValueError(f"Award entry {i} missing {field} field")
-                    else:
-                        award[field] = default_value
-                        self.warnings.append(
-                            f"Award entry {i} missing '{field}', using default: '{default_value}'"
-                        )
-
-        return awards
 
     def _content_to_json_resume(
         self, content: Any
