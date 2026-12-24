@@ -178,7 +178,7 @@ def render_resume_with_template_and_css(
         content: Resume content as a dict or ResumeSchemaExtended instance.
         template_path: Path to an HTML/Jinja template file to render from.
         css_path: Optional path to a CSS file; its contents will be passed to
-            the renderer as `custom_css` so PDF rendering picks up the styles.
+            the renderer as `custom_css`, for both formats.
         format: Output format, 'pdf' or 'html'. Default is 'pdf'.
         strict: If True, enable stricter schema validation.
         lang: Language tag for ``{{ lang }}`` and the ``{{ labels.x }}`` headings.
