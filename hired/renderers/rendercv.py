@@ -10,7 +10,8 @@ from typing import Any
 from hired.base import Renderer, RenderingConfig
 from hired.labels import DFLT_LANG, primary_subtag
 from hired.renderers.html import _is_empty_section
-from hired.util import with_employer_name
+from hired.util import normalize_and_validate_resume, with_employer_name
+from pydantic_core import to_jsonable_python
 
 # Availability is probed without importing: ``import hired`` must not load the
 # ``rendercv`` extra (see tests/test_import_safety.py).
@@ -58,7 +59,8 @@ _EXPECTED = {
     "skills": ("name",),
     "awards": ("title", "date", "awarder"),
 }
-# Of these, the ones RenderCV cannot do without. Any other is left out when missing.
+# Of these, the ones that cannot be left out: a resume needs a name, and RenderCV's own
+# models require the others.
 _DEMANDED = {
     "basics": ("name",),
     "work": ("name", "position"),
@@ -68,26 +70,43 @@ _DEMANDED = {
     "awards": ("title", "awarder"),
 }
 
+# The networks RenderCV has, by their name in lower case without spaces or marks.
+_NETWORKS = {
+    re.sub(r"\W", "", name.lower()): name
+    for name in (
+        "LinkedIn",
+        "GitHub",
+        "GitLab",
+        "Instagram",
+        "ORCID",
+        "Mastodon",
+        "StackOverflow",
+        "ResearchGate",
+        "YouTube",
+        "Google Scholar",
+        "Telegram",
+        "X",
+    )
+} | {"twitter": "X"}
 # Sections of the JSON Resume schema passed on as they are
 _OTHER_SECTIONS = ("volunteer", "certificates", "languages", "interests", "references")
 
 
 def _without_blanks(value: Any) -> Any:
-    """``value`` without its blank texts, nor what they leave empty; None if all goes.
+    """``value`` without the blank texts and the None it holds, at any depth.
 
-    >>> _without_blanks({"a": "", "b": ["x", " "], "c": [""], "d": [], "e": 0})
-    {'b': ['x'], 'd': [], 'e': 0}
+    >>> _without_blanks({"a": " ", "b": ["x", "", None], "c": [{"d": ""}], "e": 0})
+    {'b': ['x'], 'c': [{}], 'e': 0}
     """
-    if isinstance(value, str):
-        return value if value.strip() else None
+
+    def is_blank(v: Any) -> bool:
+        return v is None or (isinstance(v, str) and not v.strip())
+
     if isinstance(value, dict):
-        items = ((k, _without_blanks(v)) for k, v in value.items())
-        kept = {k: v for k, v in items if v is not None}
-    elif isinstance(value, list):
-        kept = [v for v in map(_without_blanks, value) if v is not None]
-    else:
-        return value
-    return kept if kept or not value else None
+        return {k: _without_blanks(v) for k, v in value.items() if not is_blank(v)}
+    if isinstance(value, list):
+        return [_without_blanks(v) for v in value if not is_blank(v)]
+    return value
 
 
 def _entry_dates(entry: dict, *, may_be_ongoing: bool) -> dict:
@@ -117,11 +136,11 @@ class RenderCVRenderer(Renderer):
     2. Uses RenderCV to generate PDF with LaTeX/Typst backend
     3. Returns the rendered PDF bytes
 
-    It prints only what the resume says. A missing field is left out, with a warning.
-    Where RenderCV cannot do without it (the name of the person; the employer and
-    position of a job; the institution and area of a study; the name of a publication or
-    project; the title and awarder of an award), ``render`` raises a ``ValueError``
-    naming every such field.
+    It puts nothing in place of a missing field: the field is left out, with a warning.
+    These cannot be left out, and ``render`` raises a ``ValueError`` naming the missing
+    ones: the name of the person; the employer and position of a job; the institution and
+    area of a study; the name of a publication or project; the title and awarder of an
+    award.
     """
 
     def __init__(self, strict_validation: bool = False) -> None:
@@ -130,7 +149,7 @@ class RenderCVRenderer(Renderer):
         Args:
             strict_validation: If True, raise a ``ValueError`` when any expected field is
                 missing. If False (default), leave missing fields out and warn, and
-                raise only for those RenderCV cannot do without.
+                raise only for those that cannot be left out.
         """
         if not RENDERCV_AVAILABLE:
             raise ImportError(
@@ -178,7 +197,13 @@ class RenderCVRenderer(Renderer):
 
             # Read and return PDF bytes
             if pdf_path.exists():
-                return pdf_path.read_bytes()
+                pdf = pdf_path.read_bytes()
+                if not pdf.startswith(b"%PDF"):  # rendercv 2.2 writes Typst source here
+                    raise RuntimeError(
+                        "The installed rendercv did not write a PDF: "
+                        "try another version, such as rendercv==2.3"
+                    )
+                return pdf
             details = "; ".join(
                 f"{'.'.join(map(str, error['loc']))}: {error['msg']}"
                 for error in errors or []
@@ -191,70 +216,65 @@ class RenderCVRenderer(Renderer):
     def _to_rendercv_yaml(self, json_resume: dict, converter_class: type) -> str:
         """The RenderCV input for ``json_resume``, without the fields it lacks."""
         basics = json_resume["basics"]
+        # The converter wants whole locations and few networks: both are written below
         converter = converter_class(
-            {
-                **json_resume,
-                "basics": {
-                    **basics,
-                    "location": None,  # written below: the converter wants all of it
-                    "profiles": self._known_profiles(
-                        basics.get("profiles") or [], converter_class.networks
-                    ),
-                },
-            }
+            {**json_resume, "basics": {**basics, "location": None, "profiles": []}}
         )
-        cv = converter.render_cv["cv"]
+        cv = _without_blanks(converter.render_cv["cv"])
+        cv["social_networks"] = self._social_networks(basics.get("profiles") or [])
+
         location = basics.get("location") or {}
         cv["location"] = ", ".join(
-            filter(None, map(location.get, ("city", "countryCode")))
+            location[key] for key in ("city", "countryCode") if location.get(key)
         )
+        if not cv["location"]:
+            del cv["location"]
+            self.warnings.append("basics: no city or country, location left out")
 
         sections = cv["sections"]
         for section, source, may_be_ongoing in (
             ("experience", "work", True),
             ("education", "education", False),
+            ("projects", "projects", False),
         ):
             for written, entry in zip(sections.get(section, []), json_resume[source]):
-                for key in ("start_date", "end_date"):
-                    del written[key]
+                for key in ("start_date", "end_date", "date"):
+                    written.pop(key, None)
                 written.update(_entry_dates(entry, may_be_ongoing=may_be_ongoing))
         sections["technologies"] = [
-            line for line in sections.get("technologies", []) if line["details"]
+            line for line in sections.get("technologies", []) if line.get("details")
         ]
         cv["sections"] = {name: lines for name, lines in sections.items() if lines}
 
-        converter.render_cv = _without_blanks(converter.render_cv)
+        converter.render_cv = {"cv": cv}
         return converter.convert()
 
-    def _known_profiles(self, profiles: list[dict], networks: dict) -> list[dict]:
-        """The profiles RenderCV can show, with the network as the converter names it."""
-
-        def plain(name: str) -> str:
-            return re.sub(r"[\W_]", "", name.lower())
-
-        keys = {plain(key): key for key in networks}
-        known = []
+    def _social_networks(self, profiles: list[dict]) -> list[dict]:
+        """The profiles as RenderCV writes them, those it cannot show left out."""
+        shown = []
         for profile in profiles:
-            network, username = profile.get("network"), profile.get("username")
-            key = keys.get(plain(network or ""))
-            if key and username:
-                known.append({"network": key, "username": username})
+            network, username = profile.get("network", ""), profile.get("username")
+            name = _NETWORKS.get(re.sub(r"[\W_]", "", network.lower()))
+            if name and username:
+                shown.append({"network": name, "username": username})
             else:
-                why = "no username" if key else "not a network RenderCV shows"
-                self.warnings.append(f"Profile {network or ''!r} left out: {why}")
-        return known
+                why = "no username" if name else "not a network RenderCV shows"
+                self.warnings.append(f"Profile {network!r} left out: {why}")
+        return shown
 
     def _content_to_json_resume_robust(
         self, content: Any
     ) -> dict:  # content is ResumeSchemaExtended
         """``content`` as a JSON Resume dict, with "" for each expected field it lacks.
 
-        Raises ``ValueError`` for the missing fields that cannot be left out.
+        Raises ``ValueError`` for the missing fields that cannot be left out, and for
+        values of the wrong type.
         """
-        content_dict = (
-            content.model_dump(mode="json", exclude_none=True)  # dates -> strings
-            if hasattr(content, "model_dump")
-            else content
+        if not hasattr(content, "model_dump"):
+            plain = _without_blanks(to_jsonable_python(content))  # dates -> strings
+            content = normalize_and_validate_resume(plain, strict=False)
+        content_dict = _without_blanks(
+            content.model_dump(mode="json", exclude_none=True)
         )
         demanded = _EXPECTED if self.strict_validation else _DEMANDED
         refused: list[str] = []
@@ -280,7 +300,7 @@ class RenderCVRenderer(Renderer):
                 entries = [
                     checked(section, with_employer_name(entry), f"{section} entry {i}")
                     for i, entry in enumerate(entries, 1)
-                    if not _is_empty_section(entry)
+                    if self.strict_validation or not _is_empty_section(entry)
                 ]
             json_resume[section] = entries
         json_resume["skills"] = [
