@@ -41,7 +41,7 @@
   <link rel="preload" as="script" href="../../../../_static/scripts/bootstrap.js?digest=635c5482e65e7b04ff08" />
 <link rel="preload" as="script" href="../../../../_static/scripts/pydata-sphinx-theme.js?digest=635c5482e65e7b04ff08" />
 
-    <script src="../../../../_static/documentation_options.js?v=73f2ab08"></script>
+    <script src="../../../../_static/documentation_options.js?v=d78a2f11"></script>
     <script src="../../../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../../_static/clipboard.min.js?v=a7894cd8"></script>
@@ -411,7 +411,7 @@ window.runMermaid = runMermaid;</script>
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="color-scheme" content="light dark"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.0.52" />
+  <meta name="docsearch:version" content="0.0.53" />
   
     
     <script src="../../../../_static/searchtools.js"></script>
@@ -739,6 +739,28 @@ window.runMermaid = runMermaid;</script>
 <span class="n">KM_PER_MILE</span> <span class="o">=</span> <span class="mf">1.609344</span>
 <span class="n">MAX_PAGE_SIZE</span> <span class="o">=</span> <span class="mi">50</span>  <span class="c1"># Adzuna gives no more results in one answer</span>
 <span class="n">COUNTRY_ALIASES</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"uk"</span><span class="p">:</span> <span class="s2">"gb"</span><span class="p">}</span>  <span class="c1"># Adzuna knows a country by its ISO 3166 code</span>
+<span class="c1"># Adzuna gives pay in the currency of the country, and does not name it.</span>
+<span class="n">COUNTRY_CURRENCIES</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s2">"at"</span><span class="p">:</span> <span class="s2">"EUR"</span><span class="p">,</span>
+    <span class="s2">"au"</span><span class="p">:</span> <span class="s2">"AUD"</span><span class="p">,</span>
+    <span class="s2">"be"</span><span class="p">:</span> <span class="s2">"EUR"</span><span class="p">,</span>
+    <span class="s2">"br"</span><span class="p">:</span> <span class="s2">"BRL"</span><span class="p">,</span>
+    <span class="s2">"ca"</span><span class="p">:</span> <span class="s2">"CAD"</span><span class="p">,</span>
+    <span class="s2">"ch"</span><span class="p">:</span> <span class="s2">"CHF"</span><span class="p">,</span>
+    <span class="s2">"de"</span><span class="p">:</span> <span class="s2">"EUR"</span><span class="p">,</span>
+    <span class="s2">"es"</span><span class="p">:</span> <span class="s2">"EUR"</span><span class="p">,</span>
+    <span class="s2">"fr"</span><span class="p">:</span> <span class="s2">"EUR"</span><span class="p">,</span>
+    <span class="s2">"gb"</span><span class="p">:</span> <span class="s2">"GBP"</span><span class="p">,</span>
+    <span class="s2">"in"</span><span class="p">:</span> <span class="s2">"INR"</span><span class="p">,</span>
+    <span class="s2">"it"</span><span class="p">:</span> <span class="s2">"EUR"</span><span class="p">,</span>
+    <span class="s2">"mx"</span><span class="p">:</span> <span class="s2">"MXN"</span><span class="p">,</span>
+    <span class="s2">"nl"</span><span class="p">:</span> <span class="s2">"EUR"</span><span class="p">,</span>
+    <span class="s2">"nz"</span><span class="p">:</span> <span class="s2">"NZD"</span><span class="p">,</span>
+    <span class="s2">"pl"</span><span class="p">:</span> <span class="s2">"PLN"</span><span class="p">,</span>
+    <span class="s2">"sg"</span><span class="p">:</span> <span class="s2">"SGD"</span><span class="p">,</span>
+    <span class="s2">"us"</span><span class="p">:</span> <span class="s2">"USD"</span><span class="p">,</span>
+    <span class="s2">"za"</span><span class="p">:</span> <span class="s2">"ZAR"</span><span class="p">,</span>
+<span class="p">}</span>
 
 
 <div class="viewcode-block" id="AdzunaSource">
@@ -824,6 +846,12 @@ window.runMermaid = runMermaid;</script>
 <span class="s2">"""</span></div>
 
 
+    <span class="nd">@property</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_country_code</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""The country as Adzuna writes it."""</span>
+        <span class="n">country</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_country</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+        <span class="k">return</span> <span class="n">COUNTRY_ALIASES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">country</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>
+
     <span class="k">def</span><span class="w"> </span><span class="nf">_make_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">endpoint</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">params</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
 <span class="w">        </span><span class="sd">"""</span>
 <span class="sd">        Make a request to the Adzuna API.</span>
@@ -843,9 +871,7 @@ window.runMermaid = runMermaid;</script>
         <span class="n">params</span><span class="p">[</span><span class="s2">"app_id"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_app_id</span>
         <span class="n">params</span><span class="p">[</span><span class="s2">"app_key"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_app_key</span>
 
-        <span class="n">country</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_country</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
-        <span class="n">country</span> <span class="o">=</span> <span class="n">COUNTRY_ALIASES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">country</span><span class="p">,</span> <span class="n">country</span><span class="p">)</span>
-        <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">API_BASE_URL</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="n">country</span><span class="si">}{</span><span class="n">endpoint</span><span class="si">}</span><span class="s2">"</span>
+        <span class="n">url</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">API_BASE_URL</span><span class="si">}</span><span class="s2">/</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">_country_code</span><span class="si">}{</span><span class="n">endpoint</span><span class="si">}</span><span class="s2">"</span>
 
         <span class="k">try</span><span class="p">:</span>
             <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">params</span><span class="o">=</span><span class="n">params</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30</span><span class="p">)</span>
@@ -919,7 +945,7 @@ window.runMermaid = runMermaid;</script>
         <span class="k">return</span> <span class="n">CompensationInfo</span><span class="p">(</span>
             <span class="n">min_amount</span><span class="o">=</span><span class="n">salary_min</span><span class="p">,</span>
             <span class="n">max_amount</span><span class="o">=</span><span class="n">salary_max</span><span class="p">,</span>
-            <span class="n">currency</span><span class="o">=</span><span class="s2">"USD"</span> <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_country</span> <span class="o">==</span> <span class="s2">"us"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">,</span>
+            <span class="n">currency</span><span class="o">=</span><span class="n">COUNTRY_CURRENCIES</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_country_code</span><span class="p">),</span>
             <span class="n">interval</span><span class="o">=</span><span class="s2">"yearly"</span><span class="p">,</span>
         <span class="p">)</span>
 
