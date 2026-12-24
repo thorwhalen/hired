@@ -25,6 +25,28 @@ from hired.search.base import (
 KM_PER_MILE = 1.609344
 MAX_PAGE_SIZE = 50  # Adzuna gives no more results in one answer
 COUNTRY_ALIASES = {"uk": "gb"}  # Adzuna knows a country by its ISO 3166 code
+# Adzuna gives pay in the currency of the country, and does not name it.
+COUNTRY_CURRENCIES = {
+    "at": "EUR",
+    "au": "AUD",
+    "be": "EUR",
+    "br": "BRL",
+    "ca": "CAD",
+    "ch": "CHF",
+    "de": "EUR",
+    "es": "EUR",
+    "fr": "EUR",
+    "gb": "GBP",
+    "in": "INR",
+    "it": "EUR",
+    "mx": "MXN",
+    "nl": "EUR",
+    "nz": "NZD",
+    "pl": "PLN",
+    "sg": "SGD",
+    "us": "USD",
+    "za": "ZAR",
+}
 
 
 class AdzunaSource(JobSearchSource):
@@ -102,6 +124,12 @@ Documentation:
     https://developer.adzuna.com/docs/search
 """
 
+    @property
+    def _country_code(self) -> str:
+        """The country as Adzuna writes it."""
+        country = self._country.lower()
+        return COUNTRY_ALIASES.get(country, country)
+
     def _make_request(self, endpoint: str, params: Dict[str, Any]) -> Dict[str, Any]:
         """
         Make a request to the Adzuna API.
@@ -121,9 +149,7 @@ Documentation:
         params["app_id"] = self._app_id
         params["app_key"] = self._app_key
 
-        country = self._country.lower()
-        country = COUNTRY_ALIASES.get(country, country)
-        url = f"{self.API_BASE_URL}/{country}{endpoint}"
+        url = f"{self.API_BASE_URL}/{self._country_code}{endpoint}"
 
         try:
             response = requests.get(url, params=params, timeout=30)
@@ -197,7 +223,7 @@ Documentation:
         return CompensationInfo(
             min_amount=salary_min,
             max_amount=salary_max,
-            currency="USD" if self._country == "us" else None,
+            currency=COUNTRY_CURRENCIES.get(self._country_code),
             interval="yearly",
         )
 

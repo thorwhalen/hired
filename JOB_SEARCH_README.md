@@ -238,9 +238,11 @@ with open("jobs.csv", "w", newline="", encoding="utf-8") as f:
 
     for job in results:
         salary = ""
-        if job.compensation:
-            if job.compensation.min_amount and job.compensation.max_amount:
-                salary = f"${job.compensation.min_amount:,.0f} - ${job.compensation.max_amount:,.0f}"
+        pay = job.compensation
+        if pay and pay.min_amount and pay.max_amount:
+            salary = (
+                f"{pay.min_amount:,.0f} - {pay.max_amount:,.0f} {pay.currency or ''}"
+            )
 
         location = job.location.raw if job.location else ""
 
