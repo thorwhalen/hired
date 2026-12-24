@@ -148,3 +148,13 @@ def test_css_leaves_text_that_is_not_html_as_it_is(tmp_path) -> None:
         format="html", custom_template=str(tmp_path / "cv.md"), custom_css="p {}"
     )
     assert mk_resume({"basics": {"name": "A"}}, config) == b"# A"
+
+
+def test_css_goes_in_the_head_itself(tmp_path) -> None:
+    head = '<HEAD><!-- </head> --><script>let s = "</head>"</script>'
+    (tmp_path / "cv.html").write_text(head + "</HEAD><p>x</p>")
+    config = RenderingConfig(
+        format="html", custom_template=str(tmp_path / "cv.html"), custom_css="p {}"
+    )
+    out = mk_resume({"basics": {"name": "A"}}, config).decode()
+    assert out == head + "<style>p {}</style></HEAD><p>x</p>"

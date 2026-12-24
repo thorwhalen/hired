@@ -389,6 +389,12 @@ class HTMLRenderer:
 # ---------------------------- helpers ---------------------------- #
 
 
+# The end of the head, past any "</head>" written in a comment or a script
+_HEAD_END = re.compile(
+    r"<!--.*?-->|<script\b.*?</script\s*>|(</head\s*>)", re.IGNORECASE | re.DOTALL
+)
+
+
 def _with_css(html: str, css: str) -> str:
     """``html`` with ``css`` at the end of its head, over the template's own styles.
 
@@ -399,11 +405,11 @@ def _with_css(html: str, css: str) -> str:
     >>> _with_css("# Title", "p {color: red}")
     '# Title'
     """
-    head_end = re.search(r"</head\s*>", html, re.IGNORECASE)
-    if not (css and head_end):
+    ends = (m.start(1) for m in _HEAD_END.finditer(html) if m.group(1))
+    at = next(ends, None)
+    if not css or at is None:
         return html
     css = css.replace("</", r"<\/")  # "</style" in a comment or string would end it
-    at = head_end.start()
     return f"{html[:at]}<style>{css}</style>{html[at:]}"
 
 
